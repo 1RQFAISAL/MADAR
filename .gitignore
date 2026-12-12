@@ -2,3 +2,6 @@
 .audio_cache/
 __pycache__/
 .DS_Store
+*.onnx
+*.tar.bz2
+server_config.json

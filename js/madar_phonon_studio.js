@@ -24,8 +24,8 @@
     { code: "no", bcp: "nb-NO", flag: "🇳🇴", ar: "النرويجية (جديدة)", en: "Norwegian", repo: "gradium/phonon-40m-no", size: "74 MB (q8)", gated: true, engine: "phonon", sample: "Regelmessig øving gir rask og tydelig fremgang i språk." },
     { code: "fi", bcp: "fi-FI", flag: "🇫🇮", ar: "الفنلندية (جديدة)", en: "Finnish", repo: "gradium/phonon-40m-fi", size: "74 MB (q8)", gated: true, engine: "phonon", sample: "Päivittäinen harjoittelu tekee oppimisesta sujuvaa ja tehokasta." },
     { code: "hi", bcp: "hi-IN", flag: "🇮🇳", ar: "الهندية (جديدة)", en: "Hindi", repo: "gradium/phonon-40m-hi", size: "74 MB (q8)", gated: true, engine: "phonon", sample: "नियमित अभ्यास से हर भाषा को सहजता और सटीकता से सीखा जा सकता है।" },
-    { code: "zh", bcp: "zh-CN", flag: "🇨🇳", ar: "الصينية (ماندرين)", en: "Mandarin Chinese", repo: "Neural Studio HD", size: "مدمج HD", gated: false, engine: "neural", sample: "每天坚持学习，让多种语言成为你最强大的日常工具。" },
-    { code: "ru", bcp: "ru-RU", flag: "🇷🇺", ar: "الروسية", en: "Russian", repo: "Neural Studio HD", size: "مدمج HD", gated: false, engine: "neural", sample: "Ежедневная практика делает изучение языков быстрым, точным и увлекательным." }
+    { code: "zh", bcp: "zh-CN", flag: "🇨🇳", ar: "الصينية (ماندرين)", en: "Mandarin Chinese", repo: "Kokoro-82M v1.1 INT8 (أوفلاين M2)", size: "110 MB (int8)", gated: false, engine: "sherpa", sample: "每天坚持学习，让多种语言成为你最强大的日常工具。" },
+    { code: "ru", bcp: "ru-RU", flag: "🇷🇺", ar: "الروسية", en: "Russian", repo: "Piper Neural Irina (أوفلاين M2)", size: "63 MB (onnx)", gated: false, engine: "sherpa", sample: "Ежедневная практика делает изучение языков быстрым, точным и увлекательным." }
   ];
 
   let cfg = (() => {
@@ -253,10 +253,11 @@
     stopWaveAnim();
     if (studioAudioEl) { try { studioAudioEl.pause(); } catch (_) {} }
 
-    // 0. If running on Faisal's M2 Mac server (ptts installed!), synthesize locally at 120x speed (0.37s)!
-    if (!window.MADAR_IS_STATIC && meta.engine === "phonon") {
+    // 0. If running on Faisal's M2 Mac server (Gradium Phonon 15-lang + Kokoro-82M ZH + Piper Neural RU!), synthesize 100% locally!
+    if (!window.MADAR_IS_STATIC) {
       try {
-        updateStatusUi(`⚡ جاري التوليد على معالج M2 عبر Gradium Phonon (${meta.ar} • 24 kHz)...`, 60);
+        const engLabel = meta.code === "zh" ? "Kokoro-82M v1.1" : (meta.code === "ru" ? "Piper Neural" : "Gradium Phonon");
+        updateStatusUi(`⚡ جاري التوليد 100% محلياً على M2 عبر ${engLabel} (${meta.ar})...`, 60);
         const t0 = performance.now();
         const resp = await fetch("/api/phonon/synth", {
           method: "POST",
@@ -265,10 +266,11 @@
         });
         if (resp.ok && (resp.headers.get("Content-Type") || "").includes("audio/")) {
           const blob = await resp.blob();
+          const spk = resp.headers.get("X-Audio-Speaker") || engLabel;
           const ms = Math.round(performance.now() - t0);
           if (lastWavUrl) try { URL.revokeObjectURL(lastWavUrl); } catch (_) {}
           lastWavUrl = URL.createObjectURL(blob);
-          updateStatusUi(`✅ تم التوليد على Apple M2 بـ Gradium Phonon خلال ${ms}ms (24 kHz WAV)!`, 100);
+          updateStatusUi(`✅ تم التوليد 100% أوفلاين على Apple M2 بـ ${spk} خلال ${ms}ms (WAV جاهز للتحميل)!`, 100);
           await playBlobWithAnalyser(lastWavUrl, words);
           renderIntoHost();
           return;

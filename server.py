@@ -524,6 +524,109 @@ def synthesize_phonon_wav(text: str, lang_prefix: str, hf_token: str = ""):
     return wav_path
 
 
+# ==================== LOCAL OFFLINE NEURAL TTS FOR CHINESE (KOKORO-82M) & RUSSIAN (PIPER) ====================
+try:
+    import sherpa_onnx as _sherpa_mod
+    import numpy as _np_mod
+    import wave as _wave_mod
+except Exception:
+    _sherpa_mod = None
+    _np_mod = None
+    _wave_mod = None
+
+SHERPA_MODELS_DIR = CACHE_DIR / "sherpa_models"
+_SHERPA_INSTANCES = {}
+_SHERPA_LOCK = threading.Lock()
+
+
+def _write_pcm16_wav(samples, sample_rate: int, out_path: Path):
+    arr = _np_mod.asarray(samples, dtype=_np_mod.float32)
+    pcm = (_np_mod.clip(arr, -1.0, 1.0) * 32767.0).astype("<i2")
+    tmp = out_path.with_suffix(".tmp.wav")
+    with _wave_mod.open(str(tmp), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(int(sample_rate))
+        wf.writeframes(pcm.tobytes())
+    tmp.replace(out_path)
+
+
+def _get_sherpa_engine(pfx: str):
+    if _sherpa_mod is None or _np_mod is None:
+        return None
+    if pfx in _SHERPA_INSTANCES:
+        return _SHERPA_INSTANCES[pfx]
+    if pfx == "zh":
+        mdir = SHERPA_MODELS_DIR / "kokoro-int8-multi-lang-v1_1"
+        model_file = mdir / "model.int8.onnx"
+        if not model_file.exists():
+            return None
+        lex_list = [str(mdir / f) for f in ("lexicon-us-en.txt", "lexicon-zh.txt") if (mdir / f).exists()]
+        fst_list = [str(mdir / f) for f in ("date-zh.fst", "number-zh.fst", "phone-zh.fst") if (mdir / f).exists()]
+        kokoro_kw = dict(
+            model=str(model_file),
+            voices=str(mdir / "voices.bin"),
+            tokens=str(mdir / "tokens.txt"),
+            data_dir=str(mdir / "espeak-ng-data"),
+            lexicon=",".join(lex_list),
+        )
+        if (mdir / "dict").exists():
+            try:
+                kokoro_cfg = _sherpa_mod.OfflineTtsKokoroModelConfig(dict_dir=str(mdir / "dict"), **kokoro_kw)
+            except TypeError:
+                kokoro_cfg = _sherpa_mod.OfflineTtsKokoroModelConfig(**kokoro_kw)
+        else:
+            kokoro_cfg = _sherpa_mod.OfflineTtsKokoroModelConfig(**kokoro_kw)
+        cfg = _sherpa_mod.OfflineTtsConfig(
+            model=_sherpa_mod.OfflineTtsModelConfig(kokoro=kokoro_cfg, num_threads=4, provider="cpu"),
+            rule_fsts=",".join(fst_list),
+            max_num_sentences=1,
+        )
+        inst = _sherpa_mod.OfflineTts(cfg)
+        _SHERPA_INSTANCES["zh"] = inst
+        return inst
+    if pfx == "ru":
+        mdir = SHERPA_MODELS_DIR / "vits-piper-ru_RU-irina-medium"
+        model_file = mdir / "ru_RU-irina-medium.onnx"
+        if not model_file.exists():
+            return None
+        vits_cfg = _sherpa_mod.OfflineTtsVitsModelConfig(
+            model=str(model_file),
+            tokens=str(mdir / "tokens.txt"),
+            data_dir=str(mdir / "espeak-ng-data"),
+        )
+        cfg = _sherpa_mod.OfflineTtsConfig(
+            model=_sherpa_mod.OfflineTtsModelConfig(vits=vits_cfg, num_threads=4, provider="cpu"),
+            max_num_sentences=1,
+        )
+        inst = _sherpa_mod.OfflineTts(cfg)
+        _SHERPA_INSTANCES["ru"] = inst
+        return inst
+    return None
+
+
+def synthesize_sherpa_zh_ru_wav(text: str, lang_prefix: str, gender: str = "female", speed: float = 1.0):
+    pfx = (lang_prefix or "").split("-")[0].lower()
+    if pfx not in ("zh", "ru") or _sherpa_mod is None:
+        return None, ""
+    sid = (95 if gender == "male" else 45) if pfx == "zh" else 0
+    spd = max(0.6, min(1.5, float(speed or 1.0)))
+    ck = hashlib.sha256(f"sherpa|{pfx}|{sid}|{spd:.2f}|{text}".encode("utf-8")).hexdigest()[:28]
+    wav_path = PHONON_CACHE_DIR / f"sh_{ck}.wav"
+    label = "Kokoro-82M v1.1 (ZH 24kHz M2)" if pfx == "zh" else "Piper Neural Irina (RU 22kHz M2)"
+    if wav_path.exists() and wav_path.stat().st_size > 100:
+        return wav_path, label
+    with _SHERPA_LOCK:
+        inst = _get_sherpa_engine(pfx)
+        if inst is None:
+            return None, ""
+        audio = inst.generate(text, sid=sid, speed=spd)
+        if not audio or not getattr(audio, "samples", None):
+            return None, ""
+        _write_pcm16_wav(audio.samples, audio.sample_rate, wav_path)
+    return wav_path, label
+
+
 WIKT_LANG_NAMES = {
     "de": "German",
     "zh": "Chinese",
@@ -1749,12 +1852,22 @@ class QuinqueHandler(http.server.SimpleHTTPRequestHandler):
                 self.send_json(404, {"ok": False, "reason": "no_human_recording"})
                 return
 
-            # 1B) Try Local Gradium Phonon (15 languages, 0.37s on M2 CPU, 24kHz WAV!)
+            # 1B) Try Local 100% Offline Neural Engines on Apple M2:
+            # - Gradium Phonon (15 languages, 0.37s on M2 CPU, 24kHz WAV)
+            # - Kokoro-82M v1.1 INT8 (Chinese Mandarin) & Piper Neural Irina (Russian)
             if _ptts_mod is not None and prefix in PHONON_LANG_MODELS:
                 try:
                     ph_wav = synthesize_phonon_wav(text, prefix)
                     if ph_wav and ph_wav.exists():
-                        self.send_audio_bytes(ph_wav.read_bytes(), "audio/wav", "phonon-local", f"Gradium Phonon ({prefix.upper()} • 24kHz)")
+                        self.send_audio_bytes(ph_wav.read_bytes(), "audio/wav", "phonon-local", f"Gradium Phonon ({prefix.upper()} 24kHz)")
+                        return
+                except Exception:
+                    pass
+            if _sherpa_mod is not None and prefix in ("zh", "ru"):
+                try:
+                    sh_wav, sh_lbl = synthesize_sherpa_zh_ru_wav(text, prefix, gender, rate_val)
+                    if sh_wav and sh_wav.exists():
+                        self.send_audio_bytes(sh_wav.read_bytes(), "audio/wav", "sherpa-local", sh_lbl)
                         return
                 except Exception:
                     pass
@@ -2217,24 +2330,29 @@ class QuinqueHandler(http.server.SimpleHTTPRequestHandler):
                 txt = (payload.get("text") or "").strip()
                 lang = (payload.get("lang") or "en").strip()
                 hf_tok = (payload.get("hfToken") or "").strip()
+                gender = (payload.get("gender") or "female").strip()
                 if not txt:
                     self.send_json(400, {"ok": False, "error": "Missing text"})
                     return
-                if _ptts_mod is None:
-                    self.send_json(503, {"ok": False, "error": "ptts not installed"})
-                    return
-                wav_path = synthesize_phonon_wav(txt, lang, hf_tok)
+                pfx = lang.split("-")[0].lower()
+                wav_path = None
+                src_hdr = "gradium-phonon-local"
+                spk_hdr = f"Gradium Phonon ({pfx.upper()} 24kHz M2)"
+                if pfx in ("zh", "ru") and _sherpa_mod is not None:
+                    wav_path, spk_hdr = synthesize_sherpa_zh_ru_wav(txt, pfx, gender, 1.0)
+                    src_hdr = "sherpa-local"
+                elif _ptts_mod is not None and pfx in PHONON_LANG_MODELS:
+                    wav_path = synthesize_phonon_wav(txt, lang, hf_tok)
                 if not wav_path or not wav_path.exists():
-                    self.send_json(404, {"ok": False, "error": "Language not supported by Gradium Phonon"})
+                    self.send_json(503, {"ok": False, "error": "Offline TTS engine not ready for this language"})
                     return
                 data = wav_path.read_bytes()
-                pfx = lang.split("-")[0].lower()
                 self.send_response(200)
                 self.send_header("Content-Type", "audio/wav")
                 self.send_header("Content-Length", str(len(data)))
                 self.send_header("Cache-Control", "public, max-age=86400")
-                self.send_header("X-Audio-Source", "gradium-phonon-local")
-                self.send_header("X-Audio-Speaker", f"Gradium Phonon ({pfx.upper()} 24kHz M2)")
+                self.send_header("X-Audio-Source", src_hdr)
+                self.send_header("X-Audio-Speaker", spk_hdr)
                 self.end_headers()
                 self.wfile.write(data)
             except Exception as exc:
