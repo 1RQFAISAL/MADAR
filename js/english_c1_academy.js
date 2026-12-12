@@ -156,6 +156,10 @@
 
   function speakEn(txt) {
     const lang = st.accent || "en-GB";
+    if (window.QuinqueAudio && window.QuinqueAudio.speak) {
+      window.QuinqueAudio.speak(txt, lang, 0.96);
+      return;
+    }
     if (typeof window.speakPhrase === "function") {
       window.speakPhrase(txt, lang);
       return;
@@ -165,6 +169,7 @@
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(txt);
         u.lang = lang;
+        u.rate = 0.96;
         window.speechSynthesis.speak(u);
       } catch (_) {}
     }

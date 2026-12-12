@@ -42,13 +42,20 @@
     customCount: 0
   };
 
+  const PRO_VOICE_KEY = "madar_pro_voice_v64";
+  const savedProVoice = (() => {
+    try { return JSON.parse(localStorage.getItem(PRO_VOICE_KEY) || "{}"); } catch (_) { return {}; }
+  })();
+
   let voiceConfig = {
     preferredVoices: {},
-    neuralGender: { de: "female", zh: "female", ru: "female", fr: "female", it: "female" },
+    neuralGender: { en: "male", de: "female", zh: "female", ru: "female", fr: "female", it: "female" },
     preferHuman: true,
     humanOnly: false,
-    openaiApiKey: "",
-    openaiVoice: "nova"
+    openaiApiKey: savedProVoice.openaiApiKey || "",
+    openaiVoice: savedProVoice.openaiVoice || "nova",
+    elevenLabsKey: savedProVoice.elevenLabsKey || "",
+    elevenLabsVoiceId: savedProVoice.elevenLabsVoiceId || "pNInz6obpgDQGcFmaJgB" // Adam (Studio Executive Multilingual v2)
   };
 
   const NOVELTY_BLOCKLIST = [
@@ -59,6 +66,8 @@
   ];
 
   const PREFERRED_HUMAN_NAMES = {
+    en: ["zoe", "jamie", "serena", "daniel", "ava", "samantha", "stephanie", "karen", "arthur", "martha", "google uk", "google us"],
+    ar: ["majed", "laila", "maged", "tarik", "hamed", "zariyah"],
     de: ["anna", "petra", "markus", "viktor", "helena", "katja", "conrad", "amala"],
     zh: ["tingting", "ting-ting", "xiaoxiao", "yunxi", "meijia", "sinji", "lili"],
     ru: ["milena", "svetlana", "dmitry", "yuri", "katya", "dariya"],
@@ -376,6 +385,30 @@
     return entry;
   }
 
+  async function fetchElevenLabsAudio(cleaned) {
+    const vid = voiceConfig.elevenLabsVoiceId || "pNInz6obpgDQGcFmaJgB";
+    const key = `11l|${vid}|${cleaned}`;
+    if (audioBlobCache.has(key)) return audioBlobCache.get(key);
+    const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(vid)}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "audio/mpeg",
+        "xi-api-key": voiceConfig.elevenLabsKey
+      },
+      body: JSON.stringify({
+        text: cleaned,
+        model_id: "eleven_multilingual_v2",
+        voice_settings: { stability: 0.52, similarity_boost: 0.78, style: 0.18, use_speaker_boost: true }
+      })
+    });
+    if (!res.ok) throw new Error(`ElevenLabs HTTP ${res.status}`);
+    const blob = await res.blob();
+    const entry = { url: URL.createObjectURL(blob), source: "elevenlabs-studio", speaker: "ElevenLabs Studio HD", isHuman: true };
+    audioBlobCache.set(key, entry);
+    return entry;
+  }
+
   async function fetchOpenAiAudio(cleaned, rate) {
     const key = `oai|${voiceConfig.openaiVoice}|${rate}|${cleaned}`;
     if (audioBlobCache.has(key)) return audioBlobCache.get(key);
@@ -386,7 +419,7 @@
         Authorization: `Bearer ${voiceConfig.openaiApiKey}`
       },
       body: JSON.stringify({
-        model: "tts-1",
+        model: "tts-1-hd",
         voice: voiceConfig.openaiVoice || "nova",
         input: cleaned,
         speed: Math.max(0.5, Math.min(1.5, rate))
@@ -394,7 +427,7 @@
     });
     if (!res.ok) throw new Error(`OpenAI HTTP ${res.status}`);
     const blob = await res.blob();
-    const entry = { url: URL.createObjectURL(blob), source: "openai-tts", speaker: `OpenAI (${voiceConfig.openaiVoice})`, isHuman: false };
+    const entry = { url: URL.createObjectURL(blob), source: "openai-tts-hd", speaker: `OpenAI HD (${voiceConfig.openaiVoice})`, isHuman: true };
     audioBlobCache.set(key, entry);
     return entry;
   }
@@ -504,7 +537,13 @@
     while (playQueue.length > 0 && token === queueToken) {
       const job = playQueue.shift();
       try {
-        if (neuralServer.available) {
+        if (voiceConfig.elevenLabsKey) {
+          const entry = await fetchElevenLabsAudio(job.cleaned);
+          await playAudioEntry(entry, job.rate, token);
+        } else if (voiceConfig.openaiApiKey) {
+          const entry = await fetchOpenAiAudio(job.cleaned, job.rate);
+          await playAudioEntry(entry, job.rate, token);
+        } else if (neuralServer.available) {
           const cachedRam = ramBuffers.get(ramKey(job.cleaned, job.langCode));
           if (cachedRam) {
             await playFromRamBuffer(cachedRam, job.rate, token);
@@ -513,9 +552,6 @@
             preloadOne(job.cleaned, job.langCode);
             await playDirectServerAudio(job.cleaned, job.langCode, job.rate, token, job.options);
           }
-        } else if (voiceConfig.openaiApiKey) {
-          const entry = await fetchOpenAiAudio(job.cleaned, job.rate);
-          await playAudioEntry(entry, job.rate, token);
         } else {
           await speakBrowserPromise(job.cleaned, job.langCode, job.rate, job.options, token);
         }
@@ -666,6 +702,43 @@
     }
   }
 
+  function saveProVoiceFromModal() {
+    const kEl = document.getElementById("elevenLabsKeyIn");
+    const vEl = document.getElementById("elevenLabsVoiceSel");
+    const oEl = document.getElementById("openaiTtsKey");
+    const ovEl = document.getElementById("openaiTtsVoice");
+    if (kEl) voiceConfig.elevenLabsKey = (kEl.value || "").trim();
+    if (vEl && vEl.value) voiceConfig.elevenLabsVoiceId = vEl.value;
+    if (oEl && oEl.value.trim()) voiceConfig.openaiApiKey = oEl.value.trim();
+    if (ovEl && ovEl.value) voiceConfig.openaiVoice = ovEl.value;
+    clearAudioCache();
+    try {
+      localStorage.setItem(PRO_VOICE_KEY, JSON.stringify({
+        elevenLabsKey: voiceConfig.elevenLabsKey,
+        elevenLabsVoiceId: voiceConfig.elevenLabsVoiceId,
+        openaiApiKey: voiceConfig.openaiApiKey,
+        openaiVoice: voiceConfig.openaiVoice
+      }));
+    } catch (_) {}
+    if (typeof window.showToast === "function") {
+      window.showToast(
+        voiceConfig.elevenLabsKey
+          ? "🎙️ تم تفعيل أصوات استوديو ElevenLabs Ultra-Realistic بنجاح للغات الست!"
+          : "🎙️ تم حفظ إعدادات الأصوات الاحترافية!",
+        "ok"
+      );
+    }
+  }
+
+  if (typeof document !== "undefined") {
+    document.addEventListener("DOMContentLoaded", () => {
+      const kEl = document.getElementById("elevenLabsKeyIn");
+      const vEl = document.getElementById("elevenLabsVoiceSel");
+      if (kEl && voiceConfig.elevenLabsKey) kEl.value = voiceConfig.elevenLabsKey;
+      if (vEl && voiceConfig.elevenLabsVoiceId) vEl.value = voiceConfig.elevenLabsVoiceId;
+    });
+  }
+
   window.QuinqueAudio = {
     detectNeuralServer,
     getNeuralServerInfo,
@@ -674,6 +747,7 @@
     preloadOne,
     preloadBatch,
     setConfig,
+    saveProVoiceFromModal,
     refreshVoices,
     getVoicesForLang,
     findBestVoice,

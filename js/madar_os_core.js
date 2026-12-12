@@ -294,9 +294,9 @@
       const ar = document.documentElement.lang === "ar";
       return {
         englishSession: true,
-        badge: ar ? "جلسة اليوم: إنجليزي · ٢٥ دقيقة" : "Today’s English session · 25 minutes",
-        title: ar ? "تدريب على القراءة والكتابة" : "Reading and writing practice",
-        ctaLabel: ar ? "ابدأ جلسة الإنجليزية" : "Start English session",
+        badge: ar ? "جلسة اليوم: الإنجليزية C1 — 25 دقيقة" : "Today’s English session — 25 minutes",
+        title: ar ? "تدريب مركّز على القراءة والكتابة (خطة الوصول لـ C1)" : "Focused reading & writing practice (C1 roadmap)",
+        ctaLabel: ar ? "🎯 ابدأ جلسة الإنجليزية" : "🎯 Start English session",
         ctaFn: "QOS.enterLectureFocus()"
       };
     }

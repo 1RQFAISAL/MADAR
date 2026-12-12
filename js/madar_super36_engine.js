@@ -100,6 +100,10 @@
   function toast(m, k) { if (typeof window.showToast === "function") window.showToast(m, k); }
 
   function speak(text, bcp) {
+    if (window.QuinqueAudio && window.QuinqueAudio.speak) {
+      window.QuinqueAudio.speak(text, bcp || "en-GB", 0.96);
+      return;
+    }
     if (typeof window.speakPhrase === "function") {
       window.speakPhrase(text, bcp || "en-GB");
       return;
@@ -109,6 +113,7 @@
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
         u.lang = bcp || "en-GB";
+        u.rate = 0.96;
         window.speechSynthesis.speak(u);
       } catch (_) {}
     }
@@ -541,9 +546,9 @@
     host.innerHTML = `
       <div class="lounge-hero" style="margin-bottom:14px;">
         <div>
-          <span class="kicker">🌍 MADAR GLOBAL 600 BENCHMARK ENGINE — 36 SUPER-FEATURES LIVE!</span>
-          <h2>🚀 مختبر النخبة العالمي: أقوى 36 ميزة مقطّرة من أفضل 600 تطبيق وموقع للغات الست</h2>
-          <p>LingQ + FSRS + Duolingo Max Ollama + Clozemaster + Conjuguemos + Kindle Word Wise + Manchester Phrasebank + Flo-Joe CAE + Du Chinese 4-Tone + Duden + La Dictée + Doppie + OpenRussian — كلها حية وتفاعلية 100% داخل مَدار!</p>
+          <span class="kicker">🌍 مختبر مَدار العالمي للغات الست • 600 تطبيق × 46 أداة تفاعلية</span>
+          <h2>🚀 مختبر النخبة العالمي: أفضل 600 موقع وتطبيق للغات الست في مكان واحد</h2>
+          <p>LingQ • FSRS • Duolingo Max • Clozemaster • Conjuguemos • Kindle Word Wise • Manchester Phrasebank • Flo-Joe CAE • Du Chinese • Duden • La Dictée • Doppie • OpenRussian — كلها حية وتفاعلية 100% داخل مَدار!</p>
         </div>
         <div class="uni-kpi-strip">
           <div class="uni-kpi"><span>كلماتك المتقنة (LingQ)</span><strong>${ks.known} ✅</strong></div>
@@ -647,15 +652,15 @@
           </select>
         </div>
       </div>
-      <div class="os-grid-3">
+      <div class="dir600-grid">
         ${filtered.slice(0, 120).map((x) => `
-          <div class="pro-card" style="padding:11px 12px;display:flex;flex-direction:column;gap:6px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-              <span class="archive-pill">${flags[x.lang] || ""} #${x.num} • ${catNames[x.cat] || x.cat}</span>
-              <button type="button" class="navy mini" onclick="Q36.launchAppFeatureInMadar('${x.lang}','${x.cat}')">⚡ شغّل ميزته</button>
+          <div class="pro-card dir600-card">
+            <div class="dir600-top">
+              <span class="dir600-pill">${flags[x.lang] || ""} #${x.num} • ${catNames[x.cat] || x.cat}</span>
             </div>
-            <strong style="direction:ltr;text-align:right;font-size:0.9rem;">${esc(x.name)}</strong>
-            <div class="muted" style="font-size:0.79rem;line-height:1.55;">${esc(x.strength)}</div>
+            <div class="dir600-name">${esc(x.name)}</div>
+            <div class="muted dir600-desc">${esc(x.strength)}</div>
+            <button type="button" class="navy mini dir600-launch" onclick="Q36.launchAppFeatureInMadar('${x.lang}','${x.cat}')">⚡ شغّل ميزته في مَدار</button>
           </div>
         `).join("")}
       </div>

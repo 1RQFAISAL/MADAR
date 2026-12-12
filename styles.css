@@ -5149,17 +5149,20 @@ html[data-realm="eclipse"] .arc-ctrl-row-sun {
 
 
 /* ============================================================================
- * MADAR v47 — F9 BESPOKE ROYAL TYPOGRAPHY (AMIRI DISPLAY + IBM PLEX ARABIC UI)
- * Classical Royal Amiri for headings & brand prestige + crisp IBM Plex Sans
- * Arabic for UI, dashboards, KPIs, schedules, GRC & 5-Language study decks
+ * MADAR v64 — 100% UNIFIED EXECUTIVE TYPOGRAPHY + POLISHED LAYOUTS
+ * Unified IBM Plex Sans Arabic across ALL headings, cards, tabs, buttons, KPIs
+ * & inputs (zero font clashes!) — Royal Amiri reserved strictly for brand title
  * ============================================================================ */
 html,
 body,
+h1, h2, h3, h4, h5, h6,
+p, span, strong, small, label, li, a, td, th,
 button,
 input,
 select,
 textarea,
 .arc-rail,
+.arc-brand-title,
 .arc-nav-item,
 .tool-chip,
 .qx-tabs-bar button,
@@ -5168,13 +5171,7 @@ textarea,
 .uni-kpi,
 .pro-card,
 .panel,
-.modal {
-  font-family: "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
-}
-
-/* Majestic Amiri Serif for Display Titles, Brand Identity & Diplomas */
-.top-header h1,
-.arc-brand-title,
+.modal,
 .lounge-hero h2,
 .lounge-h2,
 .folio-banner h2,
@@ -5183,26 +5180,108 @@ textarea,
 .pm-title,
 .p19-title,
 .pro-card h2,
-.panel > h2 {
-  font-family: "Amiri", Georgia, "Times New Roman", serif !important;
-  font-weight: 700 !important;
+.pro-card h3,
+.panel > h2,
+.panel h3,
+.english-session .mts-main strong {
+  font-family: "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
   letter-spacing: 0 !important;
 }
+
+/* Signature Royal Brand Wordmark only */
 .top-header .title-row h1 {
+  font-family: "Amiri", Georgia, "Times New Roman", serif !important;
+  font-weight: 700 !important;
   font-size: 1.72rem !important;
   line-height: 1.22 !important;
 }
 .arc-brand-title {
-  font-size: 1.12rem !important;
+  font-size: 1.02rem !important;
+  font-weight: 700 !important;
   line-height: 1.25 !important;
+  white-space: nowrap !important;
 }
 .lounge-hero h2 {
-  font-size: 1.58rem !important;
-  line-height: 1.42 !important;
+  font-size: 1.46rem !important;
+  font-weight: 700 !important;
+  line-height: 1.45 !important;
 }
 .pro-card h3,
 .panel h3 {
-  font-family: "IBM Plex Sans Arabic", -apple-system, sans-serif !important;
+  font-weight: 700 !important;
+}
+
+/* Clean Wrapping Tabs Bar (zero clipped horizontal overflow!) */
+.qx-tabs-bar {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  overflow-x: visible !important;
+  gap: 7px !important;
+  align-items: center !important;
+}
+.qx-tabs-bar button {
+  white-space: nowrap !important;
+  flex: 0 0 auto !important;
+}
+
+/* Crisp 3-Column 600-App Directory Grid (zero squished vertical pills!) */
+.dir600-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 14px;
+}
+.dir600-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 15px 16px !important;
+  border-radius: 16px !important;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.dir600-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(234, 179, 8, 0.55) !important;
+}
+.dir600-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.dir600-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(15, 76, 58, 0.12);
+  color: #0f4c3a;
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+[data-theme="dark"] .dir600-pill {
+  background: rgba(16, 185, 129, 0.18);
+  color: #a7f3d0;
+}
+.dir600-name {
+  font-size: 0.98rem;
+  font-weight: 700;
+  direction: ltr;
+  text-align: right;
+  line-height: 1.35;
+}
+.dir600-desc {
+  font-size: 0.82rem;
+  line-height: 1.65;
+  flex: 1;
+}
+.dir600-launch {
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px 12px !important;
+  border-radius: 11px !important;
+  white-space: nowrap !important;
   font-weight: 700 !important;
 }
 

@@ -9,14 +9,14 @@
   <meta name="theme-color" content="#071124" />
   <meta name="description" content="مَدار | MADAR — منصة شاملة تجمع عالم الشمس للغات الخمس وعالم الكسوف لجامعة أمن الطاقة والحوكمة (Sec+ & GRC 2027) متجاوبة للآيفون والآيباد والماك." />
   <title>مَدار | MADAR — اللغات وجامعة أمن الطاقة</title>
-  <link id="madarFavicon" rel="icon" type="image/png" href="assets/madar_logo_sun.png?v=61" />
-  <link rel="apple-touch-icon" sizes="512x512" href="assets/apple-touch-icon.png?v=61" />
-  <link rel="manifest" href="manifest.json?v=61" />
-  <link rel="stylesheet" href="assets/fonts/madar_fonts.css?v=61" />
+  <link id="madarFavicon" rel="icon" type="image/png" href="assets/madar_logo_sun.png?v=64" />
+  <link rel="apple-touch-icon" sizes="512x512" href="assets/apple-touch-icon.png?v=64" />
+  <link rel="manifest" href="manifest.json?v=64" />
+  <link rel="stylesheet" href="assets/fonts/madar_fonts.css?v=64" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=61" />
+  <link rel="stylesheet" href="styles.css?v=64" />
 </head>
 <body>
   <div class="arc-shell">
@@ -56,7 +56,7 @@
       <nav class="arc-nav" aria-label="Arc Primary Links">
         <div class="arc-nav-sec" id="arcSecMain">Core Workspace</div>
         <button type="button" class="arc-nav-item arc-nav-english-c1" data-arc-view="englishC1" onclick="switchView('englishC1')"><span id="arcNavEnglishC1">🇬🇧 الإنجليزية → C1 (التركيز)</span><span class="arc-nav-badge">C1</span></button>
-        <button type="button" class="arc-nav-item" data-arc-view="super36" onclick="switchView('super36')"><span id="arcNavSuper36">🚀 مختبر الـ 600 تطبيق (46 ميزة)</span><span class="arc-nav-badge">600</span></button>
+        <button type="button" class="arc-nav-item" data-arc-view="super36" onclick="switchView('super36')"><span id="arcNavSuper36">🚀 مختبر الـ 600 تطبيق</span><span class="arc-nav-badge">600</span></button>
         <button type="button" class="arc-nav-item" data-arc-view="langAcademy" onclick="switchView('langAcademy')"><span id="arcNavLangAcademy">🎓 أكاديمية اللغات (جدول + شهادات)</span><span class="arc-nav-badge">15h</span></button>
         <button type="button" class="arc-nav-item" data-arc-view="sunElite" onclick="switchView('sunElite')"><span id="arcNavSunElite">🌟 استوديو النخبة للغات (سيارة/OCR/قلم)</span><span class="arc-nav-badge">OS</span></button>
         <button type="button" class="arc-nav-item active" data-arc-view="curriculum" onclick="switchView('curriculum')"><span id="arcNavCurriculum">📚 Daily Curriculum</span><span class="arc-nav-badge">28d</span></button>
@@ -592,9 +592,38 @@
         </label>
       </div>
 
+      <div class="practice-card" style="margin-bottom:14px;border:1.5px solid rgba(234,179,8,0.45);">
+        <div class="section-head"><div class="section-title">🎙️ استوديو الأصوات الاحترافية العالمية (ElevenLabs Ultra-Realistic — يعمل أونلاين للغات الست!)</div></div>
+        <p class="subtitle" style="margin-bottom:10px;">أقوى وأواقعي أصوات بشرية في العالم (نموذج <code>eleven_multilingual_v2</code>) تعمل مباشرةً على آيفونك وآيبادك وماكك على الإنترنت بدون سيرفر محلي! كما يمكنك تفعيل أصوات Apple Siri Premium مجاناً من إعدادات الماك/الآيفون.</p>
+        <div class="form-grid">
+          <label class="field-label">مفتاح ElevenLabs API (اختياري — يُحفظ على جهازك فقط)
+            <input id="elevenLabsKeyIn" type="password" class="input-field" placeholder="sk_... (من elevenlabs.io)" />
+          </label>
+          <label class="field-label">الشخصية الصوتية الاحترافية
+            <select id="elevenLabsVoiceSel" class="filter-select">
+              <option value="pNInz6obpgDQGcFmaJgB">Adam — صوت رجولي تنفيذي عميق (ممتاز للإنجليزية واللغات)</option>
+              <option value="onwK4e9ZLuTAKqWW03F9">Daniel — لهجة بريطانية BBC فخمة (C1/IELTS)</option>
+              <option value="21m00Tcm4TlvDq8ikWAM">Rachel — صوت دافئ وواضح جداً</option>
+              <option value="EXAVITQu4vr4xnSDxMaL">Sarah — نطق استوديو طبيعي وهادئ</option>
+              <option value="TX3LPaxmHKxFdv7VOQHJ">Liam — صوت شبابي طبيعي للبودكاست</option>
+              <option value="XB0fDUnXU5powFXDhCwa">Charlotte — صوت أوروبي راقٍ</option>
+            </select>
+          </label>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+          <button type="button" class="navy mini" onclick="QuinqueAudio && QuinqueAudio.saveProVoiceFromModal()">💾 حفظ وتفعيل الصوت الاحترافي</button>
+          <button type="button" class="mini" onclick="QuinqueAudio && QuinqueAudio.speak('Rarely have resilient systems warranted such meticulous scrutiny.','en-GB',0.96)">🔊 تجربة 🇬🇧</button>
+          <button type="button" class="mini" onclick="QuinqueAudio && QuinqueAudio.speak('你好，我每天学习五种语言。','zh-CN',0.96)">🔊 تجربة 🇨🇳</button>
+          <button type="button" class="mini" onclick="QuinqueAudio && QuinqueAudio.speak('Guten Abend, ich arbeite im Energiesektor.','de-DE',0.96)">🔊 تجربة 🇩🇪</button>
+          <button type="button" class="mini" onclick="QuinqueAudio && QuinqueAudio.speak('Bonjour, je maîtrise la cybersécurité.','fr-FR',0.96)">🔊 تجربة 🇫🇷</button>
+          <button type="button" class="mini" onclick="QuinqueAudio && QuinqueAudio.speak('Buonasera, parlo italiano con fluidità.','it-IT',0.96)">🔊 تجربة 🇮🇹</button>
+          <button type="button" class="mini" onclick="QuinqueAudio && QuinqueAudio.speak('Добрый вечер, я изучаю кибербезопасность.','ru-RU',0.96)">🔊 تجربة 🇷🇺</button>
+        </div>
+      </div>
+
       <div class="practice-card" style="margin-bottom:14px;">
-        <div class="section-head"><div class="section-title">Optional: Studio Neural TTS (OpenAI tts-1)</div></div>
-        <p class="subtitle" style="margin-bottom:10px;">Want human-grade studio pronunciation across all 5 languages? Paste an optional OpenAI API key (stored only on your device).</p>
+        <div class="section-head"><div class="section-title">Optional: Studio Neural TTS (OpenAI tts-1-hd)</div></div>
+        <p class="subtitle" style="margin-bottom:10px;">Want human-grade studio HD pronunciation across all 6 languages? Paste an optional OpenAI API key (stored only on your device).</p>
         <div class="form-grid">
           <label class="field-label">OpenAI API Key (Optional)
             <input id="openaiTtsKey" type="password" class="input-field" placeholder="sk-..." />
@@ -724,7 +753,7 @@
   <script src="data/madar_600_directory.js?v=63"></script>
   <script src="data/secplus_90_bank.js?v=53"></script>
   <script src="js/srs.js?v=17"></script>
-  <script src="js/audio.js?v=17"></script>
+  <script src="js/audio.js?v=64"></script>
   <script src="js/suite.js?v=18"></script>
   <script src="js/lounge.js?v=62"></script>
   <script src="js/pro_suite.js?v=25"></script>
@@ -740,11 +769,11 @@
   <script src="js/lang_academy.js?v=51"></script>
   <script src="js/uni_powerups.js?v=29"></script>
   <script src="js/nca_encyclopedia.js?v=61"></script>
-  <script src="js/madar_os_core.js?v=61"></script>
+  <script src="js/madar_os_core.js?v=64"></script>
   <script src="js/madar_eclipse_elite.js?v=61"></script>
   <script src="js/madar_sun_elite.js?v=62"></script>
-  <script src="js/madar_super36_engine.js?v=63"></script>
-  <script src="js/english_c1_academy.js?v=62"></script>
+  <script src="js/madar_super36_engine.js?v=64"></script>
+  <script src="js/english_c1_academy.js?v=64"></script>
   <script src="js/university.js?v=61"></script>
   <script src="js/solar_eclipse.js?v=61"></script>
   <script src="js/mobile_widgets.js?v=48"></script>
