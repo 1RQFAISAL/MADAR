@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="madarBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071124"/>
+      <stop offset="55%" stop-color="#0f2b3c"/>
+      <stop offset="100%" stop-color="#0f4c3a"/>
+    </linearGradient>
+    <linearGradient id="madarGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="50%" stop-color="#eab308"/>
+      <stop offset="100%" stop-color="#ca8a04"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="30" fill="url(#madarBg)"/>
+  <ellipse cx="64" cy="64" rx="48" ry="22" transform="rotate(-24 64 64)" fill="none" stroke="url(#madarGold)" stroke-width="3.5" opacity="0.82"/>
+  <circle cx="64" cy="64" r="24" fill="url(#madarGold)"/>
+  <circle cx="71" cy="60" r="20" fill="#091529"/>
+  <circle cx="101" cy="48" r="5" fill="#fef08a"/>
+</svg>

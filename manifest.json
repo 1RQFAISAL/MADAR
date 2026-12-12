@@ -1,0 +1,24 @@
+{
+  "name": "مَدار | MADAR — اللغات وجامعة أمن الطاقة",
+  "short_name": "مَدار MADAR",
+  "description": "منصة مَدار الشاملة: عالم الشمس لأكاديمية اللغات الخمس وعالم الكسوف لجامعة أمن الطاقة والحوكمة 2027.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070e1f",
+  "theme_color": "#070e1f",
+  "icons": [
+    {
+      "src": "assets/apple-touch-icon.png?v=48",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/madar_logo_sun.png?v=48",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
