@@ -465,6 +465,65 @@ async def synthesize_neural_mp3(text: str, voice: str, rate_str: str, out_path: 
     tmp_path.replace(out_path)
 
 
+# ==================== GRADIUM PHONON 15-LANGUAGE LOCAL ENGINE (v66) ====================
+try:
+    import ptts as _ptts_mod
+except Exception:
+    _ptts_mod = None
+
+PHONON_LANG_MODELS = {
+    "en": "hf://gradium/phonon-31m-en",
+    "ar": "hf://gradium/phonon-40m-ar",
+    "fr": "hf://gradium/phonon-40m-fr",
+    "de": "hf://gradium/phonon-40m-de",
+    "it": "hf://gradium/phonon-40m-it",
+    "es": "hf://gradium/phonon-40m-es",
+    "pt": "hf://gradium/phonon-40m-pt",
+    "ja": "hf://gradium/phonon-40m-ja",
+    "ko": "hf://gradium/phonon-40m-ko",
+    "nl": "hf://gradium/phonon-40m-nl",
+    "pl": "hf://gradium/phonon-40m-pl",
+    "sv": "hf://gradium/phonon-40m-sv",
+    "no": "hf://gradium/phonon-40m-no",
+    "fi": "hf://gradium/phonon-40m-fi",
+    "hi": "hf://gradium/phonon-40m-hi",
+}
+_PHONON_INSTANCES = {}
+_PHONON_LOCK = threading.Lock()
+PHONON_CACHE_DIR = CACHE_DIR / "phonon"
+PHONON_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def synthesize_phonon_wav(text: str, lang_prefix: str, hf_token: str = ""):
+    if _ptts_mod is None:
+        return None
+    pfx = (lang_prefix or "en").split("-")[0].lower()
+    repo = PHONON_LANG_MODELS.get(pfx)
+    if not repo:
+        return None
+    cfg = load_json_file(SERVER_CONFIG_PATH, {})
+    tok = (hf_token or cfg.get("hfToken") or os.environ.get("HF_TOKEN") or "").strip()
+    if pfx != "en" and not tok:
+        # Gated 40M checkpoints require HF_TOKEN unless already cached locally
+        pass
+    ck = hashlib.sha256(f"phonon|{pfx}|{text}".encode("utf-8")).hexdigest()[:28]
+    wav_path = PHONON_CACHE_DIR / f"{ck}.wav"
+    if wav_path.exists() and wav_path.stat().st_size > 100:
+        return wav_path
+    with _PHONON_LOCK:
+        if tok:
+            os.environ["HF_TOKEN"] = tok
+        inst = _PHONON_INSTANCES.get(pfx)
+        if inst is None:
+            model_ref = _ptts_mod.DEFAULT_MODEL if pfx == "en" else repo
+            inst = _ptts_mod.TTS(model_ref, lang=pfx, quant="q8_0", device="cpu")
+            _PHONON_INSTANCES[pfx] = inst
+        tmp_wav = wav_path.with_suffix(".tmp.wav")
+        inst.save(str(tmp_wav), text)
+        tmp_wav.replace(wav_path)
+    return wav_path
+
+
 WIKT_LANG_NAMES = {
     "de": "German",
     "zh": "Chinese",
@@ -1690,6 +1749,16 @@ class QuinqueHandler(http.server.SimpleHTTPRequestHandler):
                 self.send_json(404, {"ok": False, "reason": "no_human_recording"})
                 return
 
+            # 1B) Try Local Gradium Phonon (15 languages, 0.37s on M2 CPU, 24kHz WAV!)
+            if _ptts_mod is not None and prefix in PHONON_LANG_MODELS:
+                try:
+                    ph_wav = synthesize_phonon_wav(text, prefix)
+                    if ph_wav and ph_wav.exists():
+                        self.send_audio_bytes(ph_wav.read_bytes(), "audio/wav", "phonon-local", f"Gradium Phonon ({prefix.upper()} • 24kHz)")
+                        return
+                except Exception:
+                    pass
+
             # 2) Fallback: Studio Neural HD Backup (supports regional dialect override)
             dialect = (params.get("dialect", [""])[0] or "").strip()
             voice = DIALECT_VOICES.get(dialect) or resolve_neural_voice(lang, gender)
@@ -2118,6 +2187,11 @@ class QuinqueHandler(http.server.SimpleHTTPRequestHandler):
                 cfg = load_json_file(SERVER_CONFIG_PATH, {})
                 if "forvoApiKey" in payload:
                     cfg["forvoApiKey"] = str(payload.get("forvoApiKey") or "").strip()
+                if "hfToken" in payload:
+                    hf_tok = str(payload.get("hfToken") or "").strip()
+                    cfg["hfToken"] = hf_tok
+                    if hf_tok:
+                        os.environ["HF_TOKEN"] = hf_tok
                 save_json_file(SERVER_CONFIG_PATH, cfg)
                 try:
                     os.chmod(SERVER_CONFIG_PATH, 0o600)
@@ -2126,9 +2200,45 @@ class QuinqueHandler(http.server.SimpleHTTPRequestHandler):
                 # Clear negative misses so Forvo can be queried for previously missed words
                 if cfg.get("forvoApiKey") and MISS_CACHE_PATH.exists():
                     MISS_CACHE_PATH.unlink()
-                self.send_json(200, {"ok": True, "hasForvoKey": bool(cfg.get("forvoApiKey"))})
+                self.send_json(200, {
+                    "ok": True,
+                    "hasForvoKey": bool(cfg.get("forvoApiKey")),
+                    "hfConfigured": bool(cfg.get("hfToken") or os.environ.get("HF_TOKEN")),
+                    "phononInstalled": bool(_ptts_mod is not None),
+                })
             except Exception as exc:
                 self.send_json(500, {"ok": False, "error": str(exc)})
+            return
+
+        if parsed.path == "/api/phonon/synth":
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                payload = json.loads(self.rfile.read(length).decode("utf-8")) if length > 0 else {}
+                txt = (payload.get("text") or "").strip()
+                lang = (payload.get("lang") or "en").strip()
+                hf_tok = (payload.get("hfToken") or "").strip()
+                if not txt:
+                    self.send_json(400, {"ok": False, "error": "Missing text"})
+                    return
+                if _ptts_mod is None:
+                    self.send_json(503, {"ok": False, "error": "ptts not installed"})
+                    return
+                wav_path = synthesize_phonon_wav(txt, lang, hf_tok)
+                if not wav_path or not wav_path.exists():
+                    self.send_json(404, {"ok": False, "error": "Language not supported by Gradium Phonon"})
+                    return
+                data = wav_path.read_bytes()
+                pfx = lang.split("-")[0].lower()
+                self.send_response(200)
+                self.send_header("Content-Type", "audio/wav")
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Cache-Control", "public, max-age=86400")
+                self.send_header("X-Audio-Source", "gradium-phonon-local")
+                self.send_header("X-Audio-Speaker", f"Gradium Phonon ({pfx.upper()} 24kHz M2)")
+                self.end_headers()
+                self.wfile.write(data)
+            except Exception as exc:
+                self.send_json(503, {"ok": False, "error": str(exc)})
             return
 
         if parsed.path == "/api/translate_lines":

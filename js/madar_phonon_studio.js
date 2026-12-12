@@ -30,9 +30,9 @@
 
   let cfg = (() => {
     try {
-      return Object.assign({ enabled: true, customModelBaseUrl: "", activeLang: "en" }, JSON.parse(localStorage.getItem(STORE_KEY) || "{}"));
+      return Object.assign({ enabled: true, customModelBaseUrl: "", hfToken: "", activeLang: "en" }, JSON.parse(localStorage.getItem(STORE_KEY) || "{}"));
     } catch (_) {
-      return { enabled: true, customModelBaseUrl: "", activeLang: "en" };
+      return { enabled: true, customModelBaseUrl: "", hfToken: "", activeLang: "en" };
     }
   })();
 
@@ -253,6 +253,29 @@
     stopWaveAnim();
     if (studioAudioEl) { try { studioAudioEl.pause(); } catch (_) {} }
 
+    // 0. If running on Faisal's M2 Mac server (ptts installed!), synthesize locally at 120x speed (0.37s)!
+    if (!window.MADAR_IS_STATIC && meta.engine === "phonon") {
+      try {
+        updateStatusUi(`⚡ جاري التوليد على معالج M2 عبر Gradium Phonon (${meta.ar} • 24 kHz)...`, 60);
+        const t0 = performance.now();
+        const resp = await fetch("/api/phonon/synth", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: studioText, lang: meta.code, hfToken: cfg.hfToken || "" })
+        });
+        if (resp.ok && (resp.headers.get("Content-Type") || "").includes("audio/")) {
+          const blob = await resp.blob();
+          const ms = Math.round(performance.now() - t0);
+          if (lastWavUrl) try { URL.revokeObjectURL(lastWavUrl); } catch (_) {}
+          lastWavUrl = URL.createObjectURL(blob);
+          updateStatusUi(`✅ تم التوليد على Apple M2 بـ Gradium Phonon خلال ${ms}ms (24 kHz WAV)!`, 100);
+          await playBlobWithAnalyser(lastWavUrl, words);
+          renderIntoHost();
+          return;
+        }
+      } catch (_) {}
+    }
+
     // 1. Try Browser-Native Gradium Phonon WASM/WebGPU (instant ungated EN 31M, or custom-hosted 40M!)
     if (meta.engine === "phonon" && (!meta.gated || cfg.customModelBaseUrl)) {
       try {
@@ -375,6 +398,11 @@
 
         <textarea id="qphInputText" class="input-field" rows="3" style="width:100%;direction:${isRtl ? "rtl" : "ltr"};margin-bottom:10px;" placeholder="اكتب أي نص بأي لغة من الـ 17 لغة لتوليده بصوت احترافي..." oninput="QPHONON.setText(this.value)">${esc(studioText)}</textarea>
 
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+          <input id="qphHfTokenIn" type="password" class="input-field" style="flex:1;min-width:220px;direction:ltr;" value="${esc(cfg.hfToken || "")}" placeholder="🔑 مفتاح Hugging Face (hf_...) لفتح الـ 14 لغة الإضافية في Phonon 40M (العربية، الفرنسية، الألمانية، اليابانية...)" />
+          <button type="button" class="navy mini" onclick="QPHONON.saveHfToken()">💾 حفظ المفتاح وتفعيل الـ 15 لغة</button>
+        </div>
+
         <div style="padding:11px 13px;border-radius:12px;background:rgba(15,76,58,0.08);font-size:0.8rem;line-height:1.7;">
           <strong>💡 كيف يعمل Gradium Phonon في جميع اللغات الـ 17؟</strong><br/>
           • <strong>🇬🇧 الإنجليزية (<code>gradium/phonon-31m-en</code> • Apache 2.0):</strong> تعمل <strong>فوراً 100% داخل متصفحك على الإنترنت بدون أي مفتاح أو سيرفر</strong> (تحمّل 64 MB مرة واحدة وتُحفظ أوفلاين للأبد!).<br/>
@@ -412,6 +440,21 @@
       renderIntoHost();
     },
     setText(v) { studioText = v; },
+    async saveHfToken() {
+      const val = ((document.getElementById("qphHfTokenIn") || {}).value || "").trim();
+      cfg.hfToken = val;
+      saveCfg();
+      if (!window.MADAR_IS_STATIC) {
+        try {
+          await fetch("/api/audio/config", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ hfToken: val })
+          });
+        } catch (_) {}
+      }
+      toast(val ? "✅ تم حفظ مفتاح Hugging Face — جاهز لتشغيل جميع الـ 15 لغة في Gradium Phonon 40M!" : "تم مسح المفتاح.", "ok");
+    },
     toggleGlobal(on) {
       cfg.enabled = !!on;
       saveCfg();
