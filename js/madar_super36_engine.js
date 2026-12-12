@@ -54,6 +54,16 @@
   let deSplitInput = "Informationssicherheitsrichtlinie";
   let ruStressInput = "Привет! Сегодня утром я изучаю язык и безопасность. Хорошо работать в городе.";
   let upgraderInput = "We have a very big problem because of bad policies, and we need to use many tools to reduce risk.";
+  // v63: Extra 10 specialized tools + 600-App Directory state
+  let dirLang = "en";
+  let dirSearch = "";
+  let dirCat = "all";
+  let ruTypeIdx = 0;
+  let ruTypeFb = "";
+  let delfTimerSecs = 600;
+  let delfTimerIv = null;
+  let delfPromptIdx = 0;
+  let ukUsSample = "We must optimise and analyse our organisation's defense program and prioritise color standards.";
 
   // S12: Live Audio Waveform & Filler Word Counter
   let waveStream = null;
@@ -554,6 +564,7 @@
     if (!tabsEl || !body) return;
 
     const TABS = [
+      ["dir600", "🌐 دليل الـ 600 تطبيق (100×6)"],
       ["universal", "🌍 شاملة للغات الـ 6 (S01–S12)"],
       ["en_c1", "🇬🇧 الإنجليزية C1 (S13–S20)"],
       ["zh_lab", "🇨🇳 الصينية HSK (S21–S24)"],
@@ -561,20 +572,214 @@
       ["fr_lab", "🇫🇷 الفرنسية (S29–S32)"],
       ["it_lab", "🇮🇹 الإيطالية (S33–S34)"],
       ["ru_lab", "🇷🇺 الروسية (S35–S36)"],
+      ["extra10", "⚡ الـ 10 أدوات المتخصصة (S37–S46)"],
       ["vault", "✨ الجمل الذهبية + الأخطاء + FSRS"]
     ];
     tabsEl.innerHTML = TABS.map(([id, lbl]) =>
       `<button type="button" class="${activeTab === id ? "navy" : "mini"}" onclick="Q36.setTab('${id}')">${lbl}</button>`
     ).join("");
 
-    if (activeTab === "universal") renderUniversalTab(body);
+    if (activeTab === "dir600") renderDir600Tab(body);
+    else if (activeTab === "universal") renderUniversalTab(body);
     else if (activeTab === "en_c1") renderEnglishC1Tab(body);
     else if (activeTab === "zh_lab") renderChineseTab(body);
     else if (activeTab === "de_lab") renderGermanTab(body);
     else if (activeTab === "fr_lab") renderFrenchTab(body);
     else if (activeTab === "it_lab") renderItalianTab(body);
     else if (activeTab === "ru_lab") renderRussianTab(body);
+    else if (activeTab === "extra10") renderExtra10Tab(body);
     else renderVaultTab(body);
+  }
+
+  // -------------------- TAB 0: FULL 600 APPS & SITES DIRECTORY (100 × 6) --------------------
+  function launchAppFeatureInMadar(lang, cat) {
+    if (cat === "video") { if (typeof switchView === "function") switchView("sunElite"); if (window.QSE_LANG) QSE_LANG.setTab("youtube"); return; }
+    if (cat === "literature" || (cat === "listening" && lang !== "en")) { if (typeof switchView === "function") switchView("lounge"); return; }
+    if (lang === "en") {
+      if (cat === "exams" || cat === "reading") { if (typeof switchView === "function") switchView("englishC1"); return; }
+      activeTab = "en_c1"; renderSub(); return;
+    }
+    const map = { zh: "zh_lab", de: "de_lab", fr: "fr_lab", it: "it_lab", ru: "ru_lab" };
+    activeTab = map[lang] || "universal";
+    renderSub();
+    toast("⚡ تم فتح الأداة التفاعلية المقابلة داخل مَدار!", "ok");
+  }
+
+  function renderDir600Tab(body) {
+    const dir = window.MADAR_600_DIR || {};
+    const langMeta = [
+      ["all", "🌍 الكل (600)"], ["en", "🇬🇧 الإنجليزية (100)"], ["zh", "🇨🇳 الصينية (100)"],
+      ["de", "🇩🇪 الألمانية (100)"], ["fr", "🇫🇷 الفرنسية (100)"], ["it", "🇮🇹 الإيطالية (100)"], ["ru", "🇷🇺 الروسية (100)"]
+    ];
+    const flags = { en: "🇬🇧", zh: "🇨🇳", de: "🇩🇪", fr: "🇫🇷", it: "🇮🇹", ru: "🇷🇺" };
+    const catNames = {
+      all: "كل التصنيفات", reading: "📖 قراءة", listening: "🎧 استماع", pronunciation: "🎙️ نطق",
+      grammar: "✍️ قواعد", vocab: "📚 معاجم", exams: "🏆 اختبارات", video: "🎬 فيديو",
+      speaking: "🗣️ محادثة", literature: "🏛️ أدب", specialized: "⚡ متخصصة"
+    };
+    const flat = [];
+    Object.entries(dir).forEach(([lc, arr]) => {
+      (arr || []).forEach((it, idx) => flat.push({ lang: lc, num: idx + 1, name: it[0], cat: it[1], strength: it[2] }));
+    });
+    const q = (dirSearch || "").trim().toLowerCase();
+    const filtered = flat.filter((x) => {
+      if (dirLang !== "all" && x.lang !== dirLang) return false;
+      if (dirCat !== "all" && x.cat !== dirCat) return false;
+      if (q && !(x.name + " " + x.strength).toLowerCase().includes(q)) return false;
+      return true;
+    });
+    body.innerHTML = `
+      <div class="pro-card" style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <div>
+            <h3 style="margin:0;">🌐 دليل الـ 600 موقع وتطبيق عالمي داخل مَدار (100 لكل لغة × 6 لغات)</h3>
+            <p class="muted" style="margin:2px 0 0;font-size:0.8rem;">كل منصة من الـ 600 مربوطة مباشرةً بأداتها التفاعلية الحية داخل منصتك مَدار — ابحث واضغط «⚡ شغّل ميزته»!</p>
+          </div>
+          <span class="archive-pill">الظاهر الآن: ${filtered.length} / ${flat.length}</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+          ${langMeta.map(([k, lbl]) => `<button type="button" class="${dirLang === k ? "navy" : "mini"}" onclick="Q36.setDirLang('${k}')">${lbl}</button>`).join("")}
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input class="input-field" style="flex:1;min-width:210px;" placeholder="🔍 ابحث باسم أي تطبيق من الـ 600 (LingQ, Pleco, Duden, Kwiziq, OpenRussian...)..." value="${esc(dirSearch)}" oninput="Q36.setDirSearch(this.value)" />
+          <select class="input-field" onchange="Q36.setDirCat(this.value)">
+            ${Object.entries(catNames).map(([k, v]) => `<option value="${k}" ${dirCat === k ? "selected" : ""}>${v}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+      <div class="os-grid-3">
+        ${filtered.slice(0, 120).map((x) => `
+          <div class="pro-card" style="padding:11px 12px;display:flex;flex-direction:column;gap:6px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span class="archive-pill">${flags[x.lang] || ""} #${x.num} • ${catNames[x.cat] || x.cat}</span>
+              <button type="button" class="navy mini" onclick="Q36.launchAppFeatureInMadar('${x.lang}','${x.cat}')">⚡ شغّل ميزته</button>
+            </div>
+            <strong style="direction:ltr;text-align:right;font-size:0.9rem;">${esc(x.name)}</strong>
+            <div class="muted" style="font-size:0.79rem;line-height:1.55;">${esc(x.strength)}</div>
+          </div>
+        `).join("")}
+      </div>
+      ${filtered.length > 120 ? `<div class="muted" style="text-align:center;margin-top:10px;font-size:0.82rem;">تم عرض أول 120 نتيجة — اختر لغة محددة (100 تطبيق) أو استخدم البحث للوصول الفوري لأي تطبيق من الـ 600!</div>` : ""}
+    `;
+  }
+
+  // -------------------- TAB 9: 10 REMAINING SPECIALIZED TOOLS (S37–S46) --------------------
+  function renderExtra10Tab(body) {
+    const E = window.MADAR_S46_EXTRA || {};
+    const ukHits = (E.ukUsPairs || []).filter(([uk]) => new RegExp("\\b" + uk.split(" ")[0] + "\\b", "i").test(ukUsSample));
+    const usHits = (E.ukUsPairs || []).filter(([, us]) => new RegExp("\\b" + us + "\\b", "i").test(ukUsSample));
+    const ruTw = (E.ruTypingWords || [])[ruTypeIdx % Math.max(1, (E.ruTypingWords || []).length)];
+    const delfP = (E.frDelfB1Prompts || [])[delfPromptIdx % Math.max(1, (E.frDelfB1Prompts || []).length)];
+
+    body.innerHTML = `
+      <div class="os-grid-2" style="margin-bottom:12px;">
+        <!-- S37 Phrasal Verb Logic + Synonym Nuance -->
+        <div class="pro-card">
+          <h3 style="margin-top:0;">🇬🇧 S37 خريطة منطق Phrasal Verbs + فروق المترادفات الدقيقة</h3>
+          ${(E.phrasalLogic || []).map((p) => `<div style="padding:7px 9px;border-radius:9px;background:rgba(15,76,58,0.08);margin-bottom:6px;font-size:0.8rem;"><strong>${esc(p.prep)}</strong><div style="direction:ltr;margin-top:2px;">${esc(p.exs.join(" • "))}</div></div>`).join("")}
+          <strong style="display:block;margin:8px 0 5px;font-size:0.84rem;">💎 فروق المترادفات (Merriam-Webster C1):</strong>
+          ${(E.synonymNuances || []).map((s) => `<div style="padding:7px 9px;border-radius:9px;background:rgba(234,179,8,0.1);margin-bottom:5px;font-size:0.78rem;white-space:pre-wrap;"><strong style="direction:ltr;">${esc(s.group)}</strong> (${esc(s.ar)})\n${esc(s.notes)}</div>`).join("")}
+        </div>
+
+        <!-- S38 UK vs US Consistency + Top Arabic-Speaker Pitfalls -->
+        <div class="pro-card">
+          <h3 style="margin-top:0;">🇬🇧 S38 فحص اتساق اللهجة (UK vs US) + أشهر أخطاء المتحدث العربي</h3>
+          <textarea class="input-field" rows="2" style="width:100%;direction:ltr;margin-bottom:6px;" oninput="Q36.setUkUsSample(this.value)">${esc(ukUsSample)}</textarea>
+          <div style="padding:8px 10px;border-radius:9px;background:rgba(15,76,58,0.1);font-size:0.8rem;margin-bottom:10px;">
+            🇬🇧 كلمات بريطانية: <strong>${ukHits.map((x) => x[0]).join(", ") || "لا يوجد"}</strong> • 🇺🇸 أمريكية: <strong>${usHits.map((x) => x[1]).join(", ") || "لا يوجد"}</strong>
+            ${ukHits.length && usHits.length ? `<div style="color:#ef4444;font-weight:800;margin-top:3px;">⚠️ تنبيه خلط اللهجتين! في IELTS/EF SET اختر إما بريطاني 100% أو أمريكي 100%.</div>` : `<div style="color:#10b981;font-weight:800;margin-top:3px;">✅ اتساق إملائي سليم!</div>`}
+          </div>
+          <div style="max-height:245px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;">
+            ${(E.arabicPitfallsEn || []).map((p) => `<div style="padding:7px 9px;border-radius:9px;background:rgba(239,68,68,0.08);font-size:0.79rem;"><div style="direction:ltr;color:#ef4444;text-decoration:line-through;">${esc(p.wrong)}</div><div style="direction:ltr;color:#10b981;font-weight:800;">✅ ${esc(p.right)}</div><div class="muted">${esc(p.why)}</div></div>`).join("")}
+          </div>
+        </div>
+      </div>
+
+      <div class="os-grid-2" style="margin-bottom:12px;">
+        <!-- S39-S40 Chinese Pinyin Soundboard + Chengyu + Tricky Minimal Sounds -->
+        <div class="pro-card">
+          <h3 style="margin-top:0;">🇨🇳 S39–S40 لوحة Pinyin الصوتية (4 نغمات) + الأمثال الصينية Chengyu</h3>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;">
+            ${(E.zhPinyinBoard || []).map(([t1, t2, t3, t4, ar]) => `
+              <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;font-size:0.8rem;">
+                ${[t1, t2, t3, t4].map((py) => `<button type="button" class="mini" onclick="Q36.speak('${esc(py)}','zh-CN')">🔊 ${esc(py)}</button>`).join("")}
+                <span class="muted">${esc(ar)}</span>
+              </div>
+            `).join("")}
+          </div>
+          <strong style="font-size:0.83rem;">🏛️ أمثال صينية (Chengyu 成语) + الأصوات الصعبة:</strong>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;">
+            ${(E.zhChengyu || []).map((c) => `<button type="button" class="mini" style="text-align:right;padding:7px;" onclick="Q36.speak('${esc(c.hz)}','zh-CN')"><strong>${esc(c.hz)}</strong> <small>(${esc(c.py)})</small><div class="muted" style="font-size:0.73rem;">${esc(c.ar)}</div></button>`).join("")}
+          </div>
+          ${(E.zhTrickySounds || []).map((s) => `<div style="margin-top:6px;font-size:0.78rem;padding:6px 8px;border-radius:8px;background:rgba(234,179,8,0.1);"><button type="button" class="mini" onclick="Q36.speak('${esc(s.a.split(" ")[0])}','zh-CN')">🔊 ${esc(s.a)}</button> ⇄ <button type="button" class="mini" onclick="Q36.speak('${esc(s.b.split(" ")[0])}','zh-CN')">🔊 ${esc(s.b)}</button> — ${esc(s.tip)}</div>`).join("")}
+        </div>
+
+        <!-- S41 German Formal Engineering Emails + Confusable Verbs -->
+        <div class="pro-card">
+          <h3 style="margin-top:0;">🇩🇪 S41 قوالب الإيميل الألماني الرسمي للهندسة + الأفعال المتشابهة</h3>
+          ${(E.deEmailTemplates || []).map((em) => `
+            <div style="padding:9px;border-radius:10px;background:rgba(15,76,58,0.08);margin-bottom:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                <strong style="font-size:0.82rem;">${esc(em.title)}</strong>
+                <button type="button" class="mini navy" onclick="Q36.copyPhrase('${esc(em.text).replace(/'/g, "\\'").replace(/\n/g, "\\n")}')">📋 نسخ القالب</button>
+              </div>
+              <pre style="margin:0;white-space:pre-wrap;direction:ltr;font-family:inherit;font-size:0.78rem;">${esc(em.text)}</pre>
+            </div>
+          `).join("")}
+          ${(E.deConfusables || []).map(([pair, note]) => `<div style="padding:6px 9px;border-radius:8px;background:rgba(234,179,8,0.1);margin-bottom:5px;font-size:0.79rem;"><strong style="direction:ltr;">${esc(pair)}:</strong> ${esc(note)}</div>`).join("")}
+        </div>
+      </div>
+
+      <div class="os-grid-2">
+        <!-- S42-S44 French Etiquette, PC vs Imp, DELF B1 10-Min Sim + Italian Expressions -->
+        <div class="pro-card">
+          <h3 style="margin-top:0;">🇫🇷 S42–S43 الإتيكيت الفرنسي + Passé Composé vs Imparfait + محاكي DELF B1</h3>
+          ${(E.frEtiquette || []).map(([t, d]) => `<div style="font-size:0.8rem;margin-bottom:5px;"><strong>• ${esc(t)}:</strong> ${esc(d)}</div>`).join("")}
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0;">
+            ${(E.frPcVsImp || []).map((x) => `<div style="padding:8px;border-radius:9px;background:rgba(15,76,58,0.08);font-size:0.78rem;"><strong>${esc(x.tense)}</strong><div style="direction:ltr;margin:3px 0;font-weight:700;">${esc(x.ex)}</div><div class="muted">${esc(x.rule)}</div></div>`).join("")}
+          </div>
+          <div style="padding:10px;border-radius:10px;background:rgba(234,179,8,0.12);margin-bottom:10px;font-size:0.81rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+              <strong>🎤 محاكي التحدث DELF B1 (تحضير 10 دقائق):</strong>
+              <strong id="q36DelfClock" style="color:#eab308;">${Math.floor(delfTimerSecs / 60)}:${String(delfTimerSecs % 60).padStart(2, "0")}</strong>
+            </div>
+            <div style="direction:ltr;margin:6px 0;font-weight:700;">${esc(delfP || "")}</div>
+            <div style="display:flex;gap:6px;"><button type="button" class="navy mini" onclick="Q36.toggleDelfTimer()">${delfTimerIv ? "⏹️ إيقاف" : "⏱️ ابدأ مؤقت 10 د"}</button><button type="button" class="mini" onclick="Q36.nextDelfPrompt()">⏭️ موضوع آخر</button></div>
+          </div>
+          <h4 style="margin:6px 0;">🇮🇹 S44 التعابير الإيطالية الحية + أشهر الأخطاء:</h4>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px;">
+            ${(E.itExpressions || []).map(([ex, ar]) => `<button type="button" class="mini" onclick="Q36.speak('${esc(ex)}','it-IT')">🔊 <strong>${esc(ex)}</strong> — ${esc(ar)}</button>`).join("")}
+          </div>
+          ${(E.itCommonMistakes || []).map(([w, r]) => `<div style="font-size:0.78rem;margin-top:3px;"><span style="color:#ef4444;">${esc(w)}</span> ← <strong style="color:#10b981;">${esc(r)}</strong></div>`).join("")}
+        </div>
+
+        <!-- S45-S46 Russian Cyrillic Typing Trainer (ЙЦУКЕН) + Minimal Pairs + Cognates -->
+        <div class="pro-card">
+          <h3 style="margin-top:0;">🇷🇺 S45–S46 مدرب لوحة المفاتيح الروسية (ЙЦУКЕН) + الأزواج الصوتية + Cognates</h3>
+          ${ruTw ? `
+            <div style="padding:11px;border-radius:11px;background:rgba(15,76,58,0.1);margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:1.3rem;direction:ltr;">${esc(ruTw.ru)} <span class="muted" style="font-size:0.85rem;">(${esc(ruTw.hint)})</span></strong>
+                <button type="button" class="mini" onclick="Q36.speak('${esc(ruTw.ru)}','ru-RU')">🔊</button>
+              </div>
+              <div class="muted" style="font-size:0.76rem;margin:4px 0;">مفاتيح لوحة Mac الإنجليزية المقابلة: <code style="direction:ltr;">${esc(ruTw.keys)}</code></div>
+              <div style="display:flex;gap:6px;margin-top:6px;">
+                <input id="q36RuTypeIn" class="input-field" style="flex:1;direction:ltr;" placeholder="اكتب الكلمة بالسيريلية هنا..." onkeydown="if(event.key==='Enter') Q36.checkRuType()" />
+                <button type="button" class="navy mini" onclick="Q36.checkRuType()">✓ تحقق</button>
+                <button type="button" class="mini" onclick="Q36.nextRuType()">⏭️</button>
+              </div>
+              ${ruTypeFb ? `<div style="margin-top:6px;font-size:0.82rem;font-weight:700;">${ruTypeFb}</div>` : ""}
+            </div>
+          ` : ""}
+          <strong style="font-size:0.82rem;">🎙️ الأزواج الصوتية الدقيقة (ш vs щ • ы vs и):</strong>
+          ${(E.ruMinimalPairs || []).map((p) => `<div style="padding:6px 8px;border-radius:8px;background:rgba(234,179,8,0.1);margin:5px 0;font-size:0.79rem;"><button type="button" class="mini" onclick="Q36.speak('${esc(p.a.split("(")[0])}','ru-RU')">🔊 ${esc(p.a)}</button> ⇄ <button type="button" class="mini" onclick="Q36.speak('${esc(p.b.split("(")[0])}','ru-RU')">🔊 ${esc(p.b)}</button><div class="muted" style="margin-top:2px;">${esc(p.tip)}</div></div>`).join("")}
+          <strong style="display:block;margin:8px 0 4px;font-size:0.82rem;">⚡ 12 كلمة روسية تعرفها فعلاً (Cognates):</strong>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;">
+            ${(E.ruCognates || []).map(([ru, ar]) => `<button type="button" class="mini" onclick="Q36.speak('${esc(ru)}','ru-RU')">🔊 ${esc(ru)} (${esc(ar)})</button>`).join("")}
+          </div>
+        </div>
+      </div>
+    `;
   }
 
   // -------------------- TAB 1: UNIVERSAL S01–S12 --------------------
@@ -1333,6 +1538,33 @@
     },
     delGolden(i) { st.goldenSentences.splice(i, 1); saveState(); renderSub(); },
     markMistakeFixed(i) { st.mistakes.splice(i, 1); saveState(); toast("🎉 ممتاز! أُزيل الخطأ بعد إتقانه.", "ok"); renderSub(); },
-    clearMistakes() { st.mistakes = []; saveState(); renderSub(); }
+    clearMistakes() { st.mistakes = []; saveState(); renderSub(); },
+    setDirLang(l) { dirLang = l; renderSub(); },
+    setDirSearch(v) { dirSearch = v; renderSub(); },
+    setDirCat(c) { dirCat = c; renderSub(); },
+    launchAppFeatureInMadar,
+    setUkUsSample(v) { ukUsSample = v; renderSub(); },
+    toggleDelfTimer() {
+      if (delfTimerIv) { clearInterval(delfTimerIv); delfTimerIv = null; renderSub(); return; }
+      delfTimerSecs = 600;
+      delfTimerIv = setInterval(() => {
+        delfTimerSecs--;
+        const el = document.getElementById("q36DelfClock");
+        if (el) el.textContent = `${Math.floor(delfTimerSecs / 60)}:${String(delfTimerSecs % 60).padStart(2, "0")}`;
+        if (delfTimerSecs <= 0) { clearInterval(delfTimerIv); delfTimerIv = null; toast("🎤 انتهت الـ 10 دقائق — ابدأ عرض رأيك بالفرنسية الآن!", "ok"); renderSub(); }
+      }, 1000);
+      renderSub();
+    },
+    nextDelfPrompt() { delfPromptIdx++; renderSub(); },
+    checkRuType() {
+      const list = (window.MADAR_S46_EXTRA && window.MADAR_S46_EXTRA.ruTypingWords) || [];
+      const cur = list[ruTypeIdx % Math.max(1, list.length)];
+      const val = ((document.getElementById("q36RuTypeIn") || {}).value || "").trim().toLowerCase();
+      if (!cur || !val) return;
+      if (val === cur.ru.toLowerCase()) { ruTypeFb = "✅ طباعة سيريلية دقيقة 100%!"; toast("✅ ممتاز!", "ok"); }
+      else ruTypeFb = `❌ الصحيح: ${cur.ru}`;
+      renderSub();
+    },
+    nextRuType() { ruTypeIdx++; ruTypeFb = ""; renderSub(); }
   };
 })();

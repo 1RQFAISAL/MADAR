@@ -1,4 +1,4 @@
-const CACHE_NAME = "madar-platform-v62";
+const CACHE_NAME = "madar-platform-v63";
 const ASSETS = [
   "./",
   "./index.html",
@@ -6,6 +6,7 @@ const ASSETS = [
   "./assets/madar_logo_sun.png",
   "./assets/madar_logo_eclipse.png",
   "./assets/apple-touch-icon.png",
+  "./js/madar_cloud_adapter.js",
   "./curriculum.js",
   "./data/curriculum_weeks2_4.js",
   "./data/scripts_and_roleplay.js",
@@ -21,6 +22,8 @@ const ASSETS = [
   "./data/english_c1_bank.js",
   "./data/english_c1_real_engine.js",
   "./data/madar_super36_bank.js",
+  "./data/madar_s46_extra.js",
+  "./data/madar_600_directory.js",
   "./data/secplus_90_bank.js",
   "./js/srs.js",
   "./js/audio.js",
