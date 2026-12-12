@@ -537,7 +537,14 @@
     while (playQueue.length > 0 && token === queueToken) {
       const job = playQueue.shift();
       try {
-        if (voiceConfig.elevenLabsKey) {
+        if (window.QPHONON && window.QPHONON.canSpeakBrowserPhonon && window.QPHONON.canSpeakBrowserPhonon(job.langCode)) {
+          const entry = await window.QPHONON.synthToBlobUrl(job.cleaned, job.langCode);
+          if (entry) {
+            await playAudioEntry(entry, job.rate, token);
+          } else {
+            await speakBrowserPromise(job.cleaned, job.langCode, job.rate, job.options, token);
+          }
+        } else if (voiceConfig.elevenLabsKey) {
           const entry = await fetchElevenLabsAudio(job.cleaned);
           await playAudioEntry(entry, job.rate, token);
         } else if (voiceConfig.openaiApiKey) {

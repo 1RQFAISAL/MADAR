@@ -569,6 +569,7 @@
     if (!tabsEl || !body) return;
 
     const TABS = [
+      ["phonon", "🎙️ استوديو Phonon (17 لغة)"],
       ["dir600", "🌐 دليل الـ 600 تطبيق (100×6)"],
       ["universal", "🌍 شاملة للغات الـ 6 (S01–S12)"],
       ["en_c1", "🇬🇧 الإنجليزية C1 (S13–S20)"],
@@ -584,7 +585,8 @@
       `<button type="button" class="${activeTab === id ? "navy" : "mini"}" onclick="Q36.setTab('${id}')">${lbl}</button>`
     ).join("");
 
-    if (activeTab === "dir600") renderDir600Tab(body);
+    if (activeTab === "phonon" && window.QPHONON) window.QPHONON.renderStudio(body);
+    else if (activeTab === "dir600") renderDir600Tab(body);
     else if (activeTab === "universal") renderUniversalTab(body);
     else if (activeTab === "en_c1") renderEnglishC1Tab(body);
     else if (activeTab === "zh_lab") renderChineseTab(body);

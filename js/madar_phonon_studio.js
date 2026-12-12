@@ -1,0 +1,421 @@
+/* ============================================================================
+ * MADAR PHONON STUDIO — 17-LANGUAGE ON-DEVICE NEURAL VOICE ENGINE (v65 — window.QPHONON)
+ * Powered by Gradium Phonon (31M Apache 2.0 + 40M 15-Language Open Weights via
+ * WebAssembly/WebGPU `phonon-tts`) + Seamless Neural HD for Chinese & Russian!
+ * Features Turki-Style Midnight-Gold Cinema Waveform & Live Word-Glow Visualizer.
+ * ============================================================================ */
+(function () {
+  "use strict";
+
+  const STORE_KEY = "madar_phonon_cfg_v65";
+  const LANGUAGES_17 = [
+    { code: "en", bcp: "en-GB", flag: "🇬🇧", ar: "الإنجليزية", en: "English", repo: "gradium/phonon-31m-en", size: "64 MB (q8)", gated: false, engine: "phonon", sample: "Rarely have resilient platforms transformed daily learning with such remarkable speed and clarity." },
+    { code: "ar", bcp: "ar-SA", flag: "🇸🇦", ar: "العربية", en: "Arabic", repo: "gradium/phonon-40m-ar", size: "74 MB (q8)", gated: true, engine: "phonon", sample: "بل أصبح أداةً يوميةً نصنع بها أعمالنا بسرعةٍ ودقةٍ أكبر." },
+    { code: "fr", bcp: "fr-FR", flag: "🇫🇷", ar: "الفرنسية", en: "French", repo: "gradium/phonon-40m-fr", size: "74 MB (q8)", gated: true, engine: "phonon", sample: "La pratique quotidienne garantit une maîtrise naturelle et élégante de la langue française." },
+    { code: "de", bcp: "de-DE", flag: "🇩🇪", ar: "الألمانية", en: "German", repo: "gradium/phonon-40m-de", size: "74 MB (q8)", gated: true, engine: "phonon", sample: "Sichere Energienetze erfordern präzise Planung und klare internationale Zusammenarbeit." },
+    { code: "it", bcp: "it-IT", flag: "🇮🇹", ar: "الإيطالية", en: "Italian", repo: "gradium/phonon-40m-it", size: "74 MB (q8)", gated: true, engine: "phonon", sample: "La lingua italiana scorre come musica chiara, viva e piena di armonia." },
+    { code: "es", bcp: "es-ES", flag: "🇪🇸", ar: "الإسبانية (جديدة)", en: "Spanish", repo: "gradium/phonon-40m-es", size: "74 MB (q8)", gated: true, engine: "phonon", sample: "El aprendizaje constante abre las puertas del mundo entero con confianza y claridad." },
+    { code: "pt", bcp: "pt-BR", flag: "🇵🇹", ar: "البرتغالية (جديدة)", en: "Portuguese", repo: "gradium/phonon-40m-pt", size: "74 MB (q8)", gated: true, engine: "phonon", sample: "A tecnologia moderna transforma o aprendizado de idiomas numa experiência diária incrível." },
+    { code: "ja", bcp: "ja-JP", flag: "🇯🇵", ar: "اليابانية (جديدة)", en: "Japanese", repo: "gradium/phonon-40m-ja", size: "74 MB (q8)", gated: true, engine: "phonon", sample: "毎日の小さな積み重ねが、大きな力と自信につながります。" },
+    { code: "ko", bcp: "ko-KR", flag: "🇰🇷", ar: "الكورية (جديدة)", en: "Korean", repo: "gradium/phonon-40m-ko", size: "74 MB (q8)", gated: true, engine: "phonon", sample: "꾸준한 연습이 자연스럽고 유창한 언어 실력을 만듭니다." },
+    { code: "nl", bcp: "nl-NL", flag: "🇳🇱", ar: "الهولندية (جديدة)", en: "Dutch", repo: "gradium/phonon-40m-nl", size: "74 MB (q8)", gated: true, engine: "phonon", sample: "Elke dag een paar minuten oefenen maakt het verschil." },
+    { code: "pl", bcp: "pl-PL", flag: "🇵🇱", ar: "البولندية (جديدة)", en: "Polish", repo: "gradium/phonon-40m-pl", size: "74 MB (q8)", gated: true, engine: "phonon", sample: "Codzienna nauka języków otwiera nowe horyzonty na całym świecie." },
+    { code: "sv", bcp: "sv-SE", flag: "🇸🇪", ar: "السويدية (جديدة)", en: "Swedish", repo: "gradium/phonon-40m-sv", size: "74 MB (q8)", gated: true, engine: "phonon", sample: "Daglig träning gör språkinlärningen både enkel och inspirerande." },
+    { code: "no", bcp: "nb-NO", flag: "🇳🇴", ar: "النرويجية (جديدة)", en: "Norwegian", repo: "gradium/phonon-40m-no", size: "74 MB (q8)", gated: true, engine: "phonon", sample: "Regelmessig øving gir rask og tydelig fremgang i språk." },
+    { code: "fi", bcp: "fi-FI", flag: "🇫🇮", ar: "الفنلندية (جديدة)", en: "Finnish", repo: "gradium/phonon-40m-fi", size: "74 MB (q8)", gated: true, engine: "phonon", sample: "Päivittäinen harjoittelu tekee oppimisesta sujuvaa ja tehokasta." },
+    { code: "hi", bcp: "hi-IN", flag: "🇮🇳", ar: "الهندية (جديدة)", en: "Hindi", repo: "gradium/phonon-40m-hi", size: "74 MB (q8)", gated: true, engine: "phonon", sample: "नियमित अभ्यास से हर भाषा को सहजता और सटीकता से सीखा जा सकता है।" },
+    { code: "zh", bcp: "zh-CN", flag: "🇨🇳", ar: "الصينية (ماندرين)", en: "Mandarin Chinese", repo: "Neural Studio HD", size: "مدمج HD", gated: false, engine: "neural", sample: "每天坚持学习，让多种语言成为你最强大的日常工具。" },
+    { code: "ru", bcp: "ru-RU", flag: "🇷🇺", ar: "الروسية", en: "Russian", repo: "Neural Studio HD", size: "مدمج HD", gated: false, engine: "neural", sample: "Ежедневная практика делает изучение языков быстрым, точным и увлекательным." }
+  ];
+
+  let cfg = (() => {
+    try {
+      return Object.assign({ enabled: true, customModelBaseUrl: "", activeLang: "en" }, JSON.parse(localStorage.getItem(STORE_KEY) || "{}"));
+    } catch (_) {
+      return { enabled: true, customModelBaseUrl: "", activeLang: "en" };
+    }
+  })();
+
+  function saveCfg() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(cfg)); } catch (_) {}
+  }
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]); }
+  function toast(m, k) { if (typeof window.showToast === "function") window.showToast(m, k); }
+
+  // Cached browser WASM Phonon instances per language code
+  const loadedEngines = {};
+  const loadingPromises = {};
+  let phononModule = null;
+  let studioText = LANGUAGES_17[1].sample; // Default showcase: Turki's exact Arabic sentence or active lang sample!
+  let activeLang = "en";
+  let loadPct = 0;
+  let loadStatus = "جاهز — اضغط «▶ توليد ونطق فوري» لتجربة الصوت والموجة الذهبية!";
+  let lastWavUrl = "";
+  let isPlaying = false;
+  let activeWordIdx = -1;
+  let animRaf = null;
+  let studioAudioEl = null;
+  let studioAudioCtx = null;
+  let studioAnalyser = null;
+
+  async function importPhononPkg() {
+    if (phononModule) return phononModule;
+    const urls = [
+      "https://esm.sh/phonon-tts",
+      "https://cdn.jsdelivr.net/npm/phonon-tts/+esm"
+    ];
+    for (const u of urls) {
+      try {
+        const mod = await import(u);
+        if (mod && mod.PhononTTS) {
+          phononModule = mod;
+          return mod;
+        }
+      } catch (_) {}
+    }
+    throw new Error("تعذر تحميل حزمة phonon-tts WASM من CDN");
+  }
+
+  function getLangMeta(code) {
+    const pfx = String(code || "en").split("-")[0].toLowerCase();
+    return LANGUAGES_17.find((l) => l.code === pfx) || LANGUAGES_17[0];
+  }
+
+  async function ensurePhononLang(langCode, onStatus) {
+    const meta = getLangMeta(langCode);
+    if (meta.engine !== "phonon") return null;
+    if (loadedEngines[meta.code]) return loadedEngines[meta.code];
+    if (loadingPromises[meta.code]) return loadingPromises[meta.code];
+
+    // Gated 40M repos require either a self-hosted base URL OR local server ptts
+    if (meta.gated && !cfg.customModelBaseUrl) {
+      return null;
+    }
+
+    loadingPromises[meta.code] = (async () => {
+      try {
+        if (onStatus) onStatus(`⏳ جاري تحميل محرك Gradium Phonon (${meta.size}) إلى متصفحك (يُحفظ أوفلاين بعد أول مرة)...`, 12);
+        const { PhononTTS } = await importPhononPkg();
+        const opts = {
+          lang: meta.code,
+          quant: "q8",
+          device: "auto",
+          onProgress: (p) => {
+            if (!p) return;
+            const pct = p.total ? Math.min(99, Math.round((p.loaded / p.total) * 100)) : 55;
+            loadPct = pct;
+            if (onStatus) onStatus(`⬇️ تحميل أوزان Phonon (${meta.code.toUpperCase()}): ${pct}% ${p.cached ? "(من الكاش ⚡)" : ""}`, pct);
+          }
+        };
+        if (meta.gated && cfg.customModelBaseUrl) {
+          const base = cfg.customModelBaseUrl.replace(/\/+$/, "") + "/" + meta.code;
+          opts.model = {
+            weights: { q8: `${base}/model.q8.gguf` },
+            tokenizer: `${base}/tokenizer.json`,
+            config: `${base}/config.json`
+          };
+        }
+        const instance = await PhononTTS.load(opts);
+        loadedEngines[meta.code] = instance;
+        if (onStatus) onStatus(`✅ Gradium Phonon (${meta.ar}) جاهز 100% محلياً داخل متصفحك (24 kHz)!`, 100);
+        return instance;
+      } catch (err) {
+        delete loadingPromises[meta.code];
+        throw err;
+      }
+    })();
+
+    return loadingPromises[meta.code];
+  }
+
+  // Public bridge for js/audio.js so ALL MADAR clicks can use Phonon WASM automatically!
+  function canSpeakBrowserPhonon(langCode) {
+    if (!cfg.enabled) return false;
+    const meta = getLangMeta(langCode);
+    if (meta.engine !== "phonon") return false;
+    if (loadedEngines[meta.code]) return true;
+    // Auto-allow ungated Phonon 31M English once user loaded it, or any loaded language
+    return false;
+  }
+
+  async function synthToBlobUrl(text, langCode) {
+    const meta = getLangMeta(langCode);
+    const engine = await ensurePhononLang(meta.code);
+    if (!engine) return null;
+    const wavBlob = await engine.synthWav(text);
+    const blob = wavBlob instanceof Blob ? wavBlob : new Blob([wavBlob], { type: "audio/wav" });
+    return { url: URL.createObjectURL(blob), source: "phonon-wasm", speaker: `Gradium Phonon (${meta.code.toUpperCase()} • 24kHz)`, isHuman: true };
+  }
+
+  // ==================== TURKI-STYLE GOLDEN SYMMETRICAL WAVEFORM & KARAOKE ====================
+  function stopWaveAnim() {
+    isPlaying = false;
+    activeWordIdx = -1;
+    if (animRaf) cancelAnimationFrame(animRaf);
+    animRaf = null;
+    drawIdleWave();
+  }
+
+  function drawIdleWave() {
+    const cv = document.getElementById("qphWaveCanvas");
+    if (!cv) return;
+    const ctx = cv.getContext("2d");
+    const W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+    const bars = 68;
+    const step = W / bars;
+    for (let i = 0; i < bars; i++) {
+      const dist = Math.abs(i - bars / 2) / (bars / 2);
+      const h = Math.max(4, (1 - dist * 0.72) * 14);
+      const x = i * step + step * 0.25;
+      ctx.fillStyle = "rgba(234, 179, 8, 0.42)";
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(x, (H - h) / 2, Math.max(3, step * 0.48), h, 3) : ctx.fillRect(x, (H - h) / 2, Math.max(3, step * 0.48), h);
+      ctx.fill();
+    }
+  }
+
+  function startGoldenWaveAnim(words, durationSec, analyser) {
+    const cv = document.getElementById("qphWaveCanvas");
+    if (!cv) return;
+    const ctx = cv.getContext("2d");
+    const W = cv.width, H = cv.height;
+    const startTs = performance.now();
+    const freqData = analyser ? new Uint8Array(analyser.frequencyBinCount) : null;
+    isPlaying = true;
+
+    const tick = (now) => {
+      if (!isPlaying) return;
+      const elapsed = (now - startTs) / 1000;
+      const prog = Math.min(1, elapsed / Math.max(1.2, durationSec || 4));
+      const newIdx = Math.min(words.length - 1, Math.floor(prog * words.length));
+      if (newIdx !== activeWordIdx) {
+        activeWordIdx = newIdx;
+        updateKaraokeHighlight();
+      }
+
+      ctx.clearRect(0, 0, W, H);
+      if (analyser && freqData) analyser.getByteFrequencyData(freqData);
+      const bars = 68;
+      const step = W / bars;
+      for (let i = 0; i < bars; i++) {
+        const mirrorIdx = Math.abs(i - bars / 2);
+        const edgeFade = Math.max(0.18, 1 - (mirrorIdx / (bars / 2)) * 0.85);
+        let amp = 0.25;
+        if (freqData) {
+          const bin = Math.min(freqData.length - 1, Math.floor((mirrorIdx / (bars / 2)) * (freqData.length * 0.65)));
+          amp = Math.max(0.12, freqData[bin] / 255);
+        } else {
+          amp = 0.25 + 0.68 * Math.abs(Math.sin(elapsed * 9 + i * 0.42) * Math.cos(elapsed * 4.7 - i * 0.21));
+        }
+        const h = Math.max(5, amp * edgeFade * (H - 12));
+        const x = i * step + step * 0.25;
+        const grad = ctx.createLinearGradient(0, (H - h) / 2, 0, (H + h) / 2);
+        grad.addColorStop(0, "#fef08a");
+        grad.addColorStop(0.5, "#eab308");
+        grad.addColorStop(1, "#b45309");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(x, (H - h) / 2, Math.max(3, step * 0.48), h, 3) : ctx.fillRect(x, (H - h) / 2, Math.max(3, step * 0.48), h);
+        ctx.fill();
+      }
+      animRaf = requestAnimationFrame(tick);
+    };
+    animRaf = requestAnimationFrame(tick);
+  }
+
+  function updateKaraokeHighlight() {
+    const host = document.getElementById("qphKaraokeText");
+    if (!host) return;
+    host.querySelectorAll("span[data-wi]").forEach((sp) => {
+      const i = Number(sp.dataset.wi);
+      const active = i <= activeWordIdx;
+      sp.style.color = active ? "#facc15" : "#f8fafc";
+      sp.style.textShadow = active ? "0 0 18px rgba(250,204,21,0.55)" : "none";
+    });
+  }
+
+  function updateStatusUi(msg, pct) {
+    loadStatus = msg;
+    if (typeof pct === "number") loadPct = pct;
+    const sEl = document.getElementById("qphStatusLine");
+    const bEl = document.getElementById("qphProgressFill");
+    if (sEl) sEl.textContent = msg;
+    if (bEl && typeof pct === "number") bEl.style.width = pct + "%";
+  }
+
+  async function playStudioNow() {
+    const ta = document.getElementById("qphInputText");
+    if (ta) studioText = ta.value.trim() || studioText;
+    const meta = getLangMeta(activeLang);
+    const words = studioText.split(/\s+/).filter(Boolean);
+    stopWaveAnim();
+    if (studioAudioEl) { try { studioAudioEl.pause(); } catch (_) {} }
+
+    // 1. Try Browser-Native Gradium Phonon WASM/WebGPU (instant ungated EN 31M, or custom-hosted 40M!)
+    if (meta.engine === "phonon" && (!meta.gated || cfg.customModelBaseUrl)) {
+      try {
+        const engine = await ensurePhononLang(meta.code, updateStatusUi);
+        if (engine) {
+          updateStatusUi(`⚡ جاري توليد الصوت عبر Gradium Phonon (${meta.ar} • 24 kHz)...`, 100);
+          const t0 = performance.now();
+          const wav = await engine.synthWav(studioText);
+          const ms = Math.round(performance.now() - t0);
+          const blob = wav instanceof Blob ? wav : new Blob([wav], { type: "audio/wav" });
+          if (lastWavUrl) try { URL.revokeObjectURL(lastWavUrl); } catch (_) {}
+          lastWavUrl = URL.createObjectURL(blob);
+          updateStatusUi(`✅ تم التوليد محلياً بـ Gradium Phonon خلال ${ms}ms (24 kHz WAV جاهز للتحميل)!`, 100);
+          await playBlobWithAnalyser(lastWavUrl, words);
+          renderIntoHost();
+          return;
+        }
+      } catch (e) {
+        updateStatusUi(`⚠️ تعذر تشغيل Phonon WASM في هذا المتصفح (${e.message || ""}) — التبديل تلقائياً لصوت الاستوديو البديل!`, 0);
+      }
+    }
+
+    // 2. Fallback seamlessly to MADAR Pro Audio Engine (ElevenLabs / OpenAI HD / Local ptts/Edge-TTS / Apple Siri Premium)
+    updateStatusUi(`🎙️ جاري التشغيل بصوت الاستوديو الاحترافي (${meta.flag} ${meta.ar})...`, 100);
+    const estDur = Math.max(2.2, words.length * 0.45);
+    startGoldenWaveAnim(words, estDur, null);
+    if (window.QuinqueAudio && window.QuinqueAudio.speak) {
+      window.QuinqueAudio.speak(studioText, meta.bcp, 0.96, {
+        onEnd: () => stopWaveAnim()
+      });
+    } else if (window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(studioText);
+      u.lang = meta.bcp;
+      u.rate = 0.96;
+      u.onend = () => stopWaveAnim();
+      window.speechSynthesis.speak(u);
+    }
+  }
+
+  async function playBlobWithAnalyser(url, words) {
+    const audio = new Audio(url);
+    studioAudioEl = audio;
+    let analyser = null;
+    try {
+      if (!studioAudioCtx) studioAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (studioAudioCtx.state === "suspended") await studioAudioCtx.resume();
+      const src = studioAudioCtx.createMediaElementSource(audio);
+      analyser = studioAudioCtx.createAnalyser();
+      analyser.fftSize = 256;
+      src.connect(analyser);
+      analyser.connect(studioAudioCtx.destination);
+      studioAnalyser = analyser;
+    } catch (_) {}
+    audio.onloadedmetadata = () => {
+      startGoldenWaveAnim(words, audio.duration || 4, analyser);
+    };
+    audio.onended = () => stopWaveAnim();
+    await audio.play();
+    if (!isPlaying) startGoldenWaveAnim(words, 4, analyser);
+  }
+
+  // ==================== RENDER STUDIO UI ====================
+  let lastHostEl = null;
+
+  function renderStudio(hostEl) {
+    if (hostEl) lastHostEl = hostEl;
+    const host = lastHostEl;
+    if (!host) return;
+    const meta = getLangMeta(activeLang);
+    const isRtl = meta.code === "ar";
+    const words = studioText.split(/\s+/).filter(Boolean);
+
+    host.innerHTML = `
+      <!-- TURKI-STYLE MIDNIGHT-GOLD CINEMA PHONON PLAYER -->
+      <div style="background:radial-gradient(circle at 50% 25%, #112240 0%, #060d1c 100%);color:#f8fafc;border-radius:22px;padding:24px 22px;border:1.5px solid rgba(234,179,8,0.45);box-shadow:0 18px 48px rgba(0,0,0,0.42);margin-bottom:14px;text-align:center;">
+        <div style="display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border-radius:999px;background:rgba(234,179,8,0.14);border:1px solid rgba(234,179,8,0.45);color:#fef08a;font-size:0.78rem;font-weight:700;margin-bottom:16px;">
+          • Gradium Phonon Studio • ${meta.flag} ${esc(meta.ar)} (${esc(meta.repo)}) • ${esc(meta.size)}
+        </div>
+
+        <div id="qphKaraokeText" style="font-size:clamp(1.18rem, 2.3vw, 1.68rem);font-weight:700;line-height:1.75;max-width:780px;margin:0 auto 18px;direction:${isRtl ? "rtl" : "ltr"};">
+          ${words.map((w, i) => `<span data-wi="${i}" style="transition:color 0.14s ease,text-shadow 0.14s ease;">${esc(w)}</span>`).join(" ")}
+        </div>
+
+        <canvas id="qphWaveCanvas" width="760" height="76" style="width:100%;max-width:740px;height:76px;display:block;margin:0 auto 14px;"></canvas>
+
+        <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <button type="button" class="navy" style="background:linear-gradient(135deg,#b45309,#eab308);color:#09111f;border-color:#fef08a;font-weight:800;" onclick="QPHONON.playStudioNow()">▶ توليد ونطق فوري بصوت استوديو</button>
+          <button type="button" class="mini" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.22);" onclick="QPHONON.stopAll()">⏹️ إيقاف</button>
+          ${lastWavUrl ? `<a href="${lastWavUrl}" download="madar_phonon_${meta.code}.wav" class="mini" style="text-decoration:none;background:rgba(16,185,129,0.22);color:#a7f3d0;border:1px solid #10b981;padding:7px 12px;border-radius:10px;font-weight:700;">⬇️ تحميل الملف الصوتي WAV</a>` : ""}
+        </div>
+
+        <div style="max-width:540px;margin:0 auto 8px;height:6px;border-radius:99px;background:rgba(255,255,255,0.1);overflow:hidden;">
+          <div id="qphProgressFill" style="height:100%;width:${loadPct}%;background:linear-gradient(90deg,#eab308,#10b981);transition:width 0.2s;"></div>
+        </div>
+        <div id="qphStatusLine" style="font-size:0.78rem;color:#cbd5e1;">${esc(loadStatus)}</div>
+        <div style="font-size:0.72rem;color:#94a3b8;margin-top:8px;">74 MB (q8) • يعمل محلياً داخل المتصفح (WASM/WebGPU) و Apple Silicon M2 • صوت نقي 24 kHz بدون موسيقى • 17 لغة عالمية</div>
+      </div>
+
+      <!-- 17-LANGUAGE SELECTOR (ALL 15 PHONON LANGUAGES + CHINESE + RUSSIAN!) -->
+      <div class="pro-card" style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <div>
+            <h3 style="margin:0;">🌍 اختر أي لغة من الـ 17 لغة (حتى اللغات التي لم تُضف لمنهجك بعد!)</h3>
+            <p class="muted" style="margin:2px 0 0;font-size:0.8rem;">يشمل الـ 15 لغة الرسمية لمحرك <strong>Gradium Phonon</strong> (إنجليزي، عربي، فرنسي، ألماني، إيطالي، إسباني، برتغالي، ياباني، كوري، هولندي، بولندي، سويدي، نرويجي، فنلندي، هندي) + <strong>الصينية والروسية</strong>!</p>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.8rem;font-weight:700;cursor:pointer;">
+            <input type="checkbox" ${cfg.enabled ? "checked" : ""} onchange="QPHONON.toggleGlobal(this.checked)" />
+            ⚡ تفعيل Phonon كمحرك افتراضي بالمنصة
+          </label>
+        </div>
+
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+          ${LANGUAGES_17.map((l) => `
+            <button type="button" class="${activeLang === l.code ? "navy" : "mini"}" onclick="QPHONON.selectLang('${l.code}')">
+              ${l.flag} ${esc(l.ar)} ${loadedEngines[l.code] ? "✅" : (l.code === "en" ? "⚡" : "")}
+            </button>
+          `).join("")}
+        </div>
+
+        <textarea id="qphInputText" class="input-field" rows="3" style="width:100%;direction:${isRtl ? "rtl" : "ltr"};margin-bottom:10px;" placeholder="اكتب أي نص بأي لغة من الـ 17 لغة لتوليده بصوت احترافي..." oninput="QPHONON.setText(this.value)">${esc(studioText)}</textarea>
+
+        <div style="padding:11px 13px;border-radius:12px;background:rgba(15,76,58,0.08);font-size:0.8rem;line-height:1.7;">
+          <strong>💡 كيف يعمل Gradium Phonon في جميع اللغات الـ 17؟</strong><br/>
+          • <strong>🇬🇧 الإنجليزية (<code>gradium/phonon-31m-en</code> • Apache 2.0):</strong> تعمل <strong>فوراً 100% داخل متصفحك على الإنترنت بدون أي مفتاح أو سيرفر</strong> (تحمّل 64 MB مرة واحدة وتُحفظ أوفلاين للأبد!).<br/>
+          • <strong>🇸🇦 العربية وباقي الـ 14 لغة في <code>Phonon 40M</code> (CC BY-NC 4.0):</strong> لأن Gradium قفل تحميلها بقبول شروط Hugging Face، تشتغل أونلاين تلقائياً بأصوات الاستوديو (ElevenLabs / OpenAI HD / Apple Siri Premium)، ولتشغيل <strong>أوزان Phonon 40M الـ 15 محلياً على جهازك M2 بسرعة 120×</strong> شغّل السكربت الجاهز: <code style="direction:ltr;">bash /Users/vr/Desktop/MADAR/scripts/install_phonon_tts.sh</code>
+        </div>
+      </div>
+    `;
+    setTimeout(drawIdleWave, 30);
+  }
+
+  function renderIntoHost() {
+    if (lastHostEl) renderStudio(lastHostEl);
+  }
+
+  window.QPHONON = {
+    LANGUAGES_17,
+    renderStudio,
+    canSpeakBrowserPhonon,
+    synthToBlobUrl,
+    playStudioNow,
+    stopAll() {
+      stopWaveAnim();
+      if (studioAudioEl) { try { studioAudioEl.pause(); } catch (_) {} }
+      if (window.QuinqueAudio) window.QuinqueAudio.stopSpeech();
+    },
+    selectLang(code) {
+      activeLang = code;
+      const meta = getLangMeta(code);
+      studioText = meta.sample;
+      lastWavUrl = "";
+      loadPct = loadedEngines[code] ? 100 : 0;
+      loadStatus = loadedEngines[code]
+        ? `✅ Gradium Phonon (${meta.ar}) محمّل وجاهز 100% محلياً!`
+        : (code === "en" ? "⚡ اضغط «▶ توليد ونطق فوري» لتشغيل Gradium Phonon 31M مباشرةً داخل المتصفح!" : `🎙️ جاهز للنطق الاحترافي (${meta.flag} ${meta.ar})!`);
+      renderIntoHost();
+    },
+    setText(v) { studioText = v; },
+    toggleGlobal(on) {
+      cfg.enabled = !!on;
+      saveCfg();
+      toast(cfg.enabled ? "⚡ تم تفعيل Gradium Phonon كمحرك النطق المفضل في مَدار!" : "تم إيقاف التفعيل التلقائي لـ Phonon.", "ok");
+    }
+  };
+})();
