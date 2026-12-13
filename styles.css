@@ -6081,3 +6081,95 @@ html[data-realm="eclipse"] #arcMoreLabsGroup {
   color: #fde68a;
   white-space: nowrap;
 }
+
+/* ============================================================================
+ * MADAR v83 — PURE BOOK MODE + SIDEBAR LANGUAGE PROGRESS BARS
+ * ============================================================================ */
+html.madar-pure-book-mode .arc-rail,
+html.madar-pure-book-mode .arc-rail-edge-tab,
+html.madar-pure-book-mode .top-header,
+html.madar-pure-book-mode .qse-orb-dock,
+html.madar-pure-book-mode .lounge-hero,
+html.madar-pure-book-mode .qx-tabs-bar,
+html.madar-pure-book-mode #madarTonightStrip,
+html.madar-pure-book-mode .en-hero-banner,
+html.madar-pure-book-mode .en-hold-banner,
+html.madar-pure-book-mode .en-subtabs-card {
+  display: none !important;
+}
+html.madar-pure-book-mode .arc-shell {
+  grid-template-columns: minmax(0, 1fr) !important;
+  padding: 0 !important;
+  gap: 0 !important;
+}
+html.madar-pure-book-mode .arc-canvas {
+  border-radius: 0 !important;
+  min-height: 100vh !important;
+  padding: 18px 16px 96px !important;
+}
+html.madar-pure-book-mode .container {
+  max-width: 1180px !important;
+}
+.qr-pure-exit-pill {
+  position: fixed;
+  top: 14px;
+  inset-inline-end: 16px;
+  z-index: 100005;
+  padding: 8px 15px;
+  border-radius: 999px;
+  background: rgba(11, 18, 32, 0.92);
+  color: #fef08a;
+  border: 1.5px solid rgba(234, 179, 8, 0.65);
+  font-size: 0.78rem;
+  font-weight: 800;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+}
+.qr-pure-exit-pill:hover {
+  background: #eab308;
+  color: #09111f;
+}
+
+/* #6 Live Language Progress Mini-Bars inside Sidebar Accordion */
+.arc-lang-prog-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+}
+.arc-lang-pct {
+  font-size: 0.64rem;
+  font-weight: 800;
+  color: rgba(209, 250, 229, 0.82);
+  font-variant-numeric: tabular-nums;
+}
+.arc-lang-due-dot {
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 99px;
+  background: #f59e0b;
+  color: #09111f;
+  font-size: 0.6rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.arc-lang-pill {
+  margin-inline-start: 4px !important;
+}
+.arc-lang-prog {
+  height: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  margin: 0 10px 5px;
+  border-radius: 99px;
+  overflow: hidden;
+}
+.arc-lang-prog-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #10b981, #eab308);
+  border-radius: 99px;
+  transition: width 0.35s ease;
+}

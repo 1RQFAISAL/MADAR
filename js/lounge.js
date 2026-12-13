@@ -1027,6 +1027,7 @@
         <div class="p1-wave" title="اضغط للتقديم أو الترجيع">${barsHtml}</div>
         <div class="p1-time ltr-text">${esc(currentTrack.remaining)}</div>
         <div class="p1-actions">
+          <button type="button" class="p1-ico" onclick="QL.rewindThreeOrRepeat()" title="تكرار آخر عبارة أو الرجوع 3 ثوانٍ">⏪ 3ث</button>
           <button type="button" id="p1SpeedTriggerBtn" data-madar-speed-trigger="1" class="p1-ico ${playbackSpeed !== 1 ? "on" : ""}" onclick="QL.cycleSpeed(event)" title="شريط سرعة النطق التدريجي (0.1× – 2.0×)">⏱️ ${Number(playbackSpeed.toFixed(2))}×</button>
           <button type="button" class="p1-ico ${abLoop.active || abLoop.a !== null ? "on" : ""}" onclick="QL.toggleABLoop()" title="تكرار مقطع A-B">${abLabel}</button>
           <button type="button" class="p1-ico ${shuffleMode ? "on" : ""}" onclick="QL.toggleShuffle()" title="تشغيل عشوائي">⇄</button>
@@ -2488,6 +2489,25 @@
       } else {
         el.style.borderColor = "#eab308";
       }
+    },
+    rewindThreeOrRepeat() {
+      try {
+        if (ytPlayer && ytPlayer.getCurrentTime && ytPlayer.seekTo && currentTrack.kind === "yt") {
+          ytPlayer.seekTo(Math.max(0, ytPlayer.getCurrentTime() - 3), true);
+          toast("⏪ رجوع 3 ثوانٍ للاستماع والترديد!", "ok");
+          return;
+        }
+        if (fallbackAudio && fallbackAudio.src && !isNaN(fallbackAudio.currentTime)) {
+          fallbackAudio.currentTime = Math.max(0, fallbackAudio.currentTime - 3);
+          toast("⏪ رجوع 3 ثوانٍ!", "ok");
+          return;
+        }
+        if (window.QuinqueAudio && typeof window.QuinqueAudio.replayLast === "function" && window.QuinqueAudio.replayLast(playbackSpeed)) {
+          toast(`🔁 إعادة آخر عبارة بسرعة ${Number(playbackSpeed.toFixed(2))}×`, "info");
+          return;
+        }
+        toast("⏪ شغّل أي جملة أو مقطع أولاً لتكراره!", "info");
+      } catch (_) {}
     },
     rewindFiveSecs() {
       try {

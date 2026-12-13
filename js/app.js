@@ -1220,6 +1220,52 @@
     dueEl.classList.toggle("due", dueCount > 0);
   }
 
+  // #6 LIVE PROGRESS BAR & SRS DUE BADGES INSIDE THE 5-LANGUAGE SIDEBAR ACCORDION
+  function syncSidebarLangProgress() {
+    try {
+      const groups = document.querySelectorAll("#arcLangAccordion .arc-lang-group[data-lang-id]");
+      if (!groups.length) return;
+      const doneMap = (state && state.completed) || {};
+      const srsStore = (window.QuinqueSRS && typeof window.QuinqueSRS.getDueCards === "function") ? window.QuinqueSRS : null;
+      const readerRaw = (() => { try { return JSON.parse(localStorage.getItem("madar_classic_reader_v74") || "{}"); } catch (_) { return {}; } })();
+      const doneChKeys = Object.keys(readerRaw.doneChapters || {}).filter((k) => readerRaw.doneChapters[k]);
+
+      groups.forEach((grp) => {
+        const lid = grp.getAttribute("data-lang-id");
+        const sum = grp.querySelector(".arc-lang-summary");
+        if (!lid || !sum) return;
+        let doneDays = 0;
+        for (let d = 1; d <= 28; d++) {
+          if (doneMap[`${lid}_day_${d}`] || doneMap[`${lid}_${d}`]) doneDays++;
+        }
+        const chBonus = doneChKeys.filter((k) => k.startsWith(lid + "_")).length;
+        const pct = Math.min(100, Math.round(((doneDays + chBonus * 0.5) / 28) * 100));
+        let dueCount = 0;
+        if (srsStore) {
+          try { dueCount = srsStore.getDueCards(lid).length; } catch (_) {}
+        }
+        let meta = sum.querySelector(".arc-lang-prog-wrap");
+        if (!meta) {
+          meta = document.createElement("span");
+          meta.className = "arc-lang-prog-wrap";
+          const pill = sum.querySelector(".arc-lang-pill");
+          if (pill) pill.before(meta);
+          else sum.appendChild(meta);
+        }
+        meta.innerHTML = `<span class="arc-lang-pct">${pct}%</span>${dueCount > 0 ? `<span class="arc-lang-due-dot" title="${dueCount} بطاقة SRS مستحقة">${dueCount}</span>` : ""}`;
+        let bar = grp.querySelector(".arc-lang-prog");
+        if (!bar) {
+          bar = document.createElement("div");
+          bar.className = "arc-lang-prog";
+          bar.innerHTML = `<div class="arc-lang-prog-fill"></div>`;
+          sum.after(bar);
+        }
+        const fill = bar.querySelector(".arc-lang-prog-fill");
+        if (fill) fill.style.width = `${Math.max(4, pct)}%`;
+      });
+    } catch (_) {}
+  }
+
   // ==================== 1. CURRICULUM VIEW ====================
   function renderAll() {
     const d = state.activeDay;
@@ -1231,6 +1277,7 @@
     }
 
     updateBadges();
+    syncSidebarLangProgress();
 
     // Week switcher pills
     const weekBar = document.getElementById("weekBar");
