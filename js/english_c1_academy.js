@@ -501,7 +501,7 @@
 
     const TABS = [
       ["overview", label("🏆 شهادتك وخطة 12 أسبوعاً", "Certificate and 12-week plan")],
-      ["classics", label("📚 قارئ الكلاسيكيات (War & Peace)", "Classic Books Reader")],
+      ["classics", label("📚 مكتبة الكلاسيكيات العالمية (6 لغات)", "World Classics Library (6 Languages)")],
       ["reading", label("📖 القراءة الطويلة TFNG + WPM (أولوية #1)", "Reading practice")],
       ["oxford500", label("📦 بنك 500 كلمة Oxford C1", "Oxford C1 vocabulary")],
       ["writing", label("✍️ مصحّح المقالات C1 (أولوية #2)", "Essay feedback")],

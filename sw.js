@@ -1,4 +1,4 @@
-const CACHE_NAME = "madar-platform-v76";
+const CACHE_NAME = "madar-platform-v77";
 const ASSETS = [
   "./",
   "./index.html",
@@ -9,6 +9,7 @@ const ASSETS = [
   "./js/madar_cloud_adapter.js",
   "./js/madar_phonon_studio.js",
   "./data/c1_literary_glossary.js",
+  "./data/classics_5langs_meta.js",
   "./js/madar_classic_reader.js",
   "./curriculum.js",
   "./data/curriculum_weeks2_4.js",

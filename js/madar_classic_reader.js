@@ -503,6 +503,7 @@
         showC1Inline: true, // Clarify ALL C1 words right inside the text!
         autoBookTheme: true,
         diffFilter: "all", // all | B1 | B2 | C1 | C2
+        langFilter: "en", // en | de | fr | it | ru | zh
         theme: "forest",
         layout: "single",
         font: "source_serif",
@@ -534,7 +535,27 @@
   function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (_) {} }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]); }
   function toast(m, k) { if (typeof window.showToast === "function") window.showToast(m, k); }
-  function getBook() { return BOOKS.find((b) => b.id === st.bookId) || BOOKS[BOOKS.length - 2]; }
+  const LANGS_6 = [
+    { code: "en", bcp: "en-GB", flag: "🇬🇧", ar: "الإنجليزية", mt: "en" },
+    { code: "de", bcp: "de-DE", flag: "🇩🇪", ar: "الألمانية", mt: "de" },
+    { code: "fr", bcp: "fr-FR", flag: "🇫🇷", ar: "الفرنسية", mt: "fr" },
+    { code: "it", bcp: "it-IT", flag: "🇮🇹", ar: "الإيطالية", mt: "it" },
+    { code: "ru", bcp: "ru-RU", flag: "🇷🇺", ar: "الروسية", mt: "ru" },
+    { code: "zh", bcp: "zh-CN", flag: "🇨🇳", ar: "الصينية", mt: "zh-CN" }
+  ];
+
+  function getAllBooks() {
+    const enBooks = BOOKS.map((b) => Object.assign({ lang: "en", bcp: "en-GB" }, b));
+    const extra = Array.isArray(window.MADAR_CLASSICS_5LANGS) ? window.MADAR_CLASSICS_5LANGS : [];
+    return enBooks.concat(extra);
+  }
+  function getBook() {
+    const all = getAllBooks();
+    return all.find((b) => b.id === st.bookId) || all.find((b) => b.id === "war_and_peace") || all[0];
+  }
+  function getLangInfo(code) {
+    return LANGS_6.find((l) => l.code === code) || LANGS_6[0];
+  }
   function getChapters(book) {
     const full = loadedFullBooks[book.id];
     return (full && full.length >= book.chapters.length) ? full : book.chapters;
@@ -584,12 +605,14 @@
   }
 
   function speak(text, onEnd) {
+    const b = getBook();
+    const bcp = (b && b.bcp) || "en-GB";
     if (window.QuinqueAudio && window.QuinqueAudio.speak) {
-      window.QuinqueAudio.speak(text, "en-GB", st.readRate || 0.96, { onEnd });
+      window.QuinqueAudio.speak(text, bcp, st.readRate || 0.96, { onEnd });
     } else if (window.speechSynthesis) {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = "en-GB";
+      u.lang = bcp;
       u.rate = st.readRate || 0.96;
       if (onEnd) u.onend = onEnd;
       window.speechSynthesis.speak(u);
@@ -619,12 +642,30 @@
     const s = document.createElement("style");
     s.id = "madarClassicReaderCss";
     s.textContent = `
+      .qr-root { display:flex; flex-direction:column; gap:12px; }
       .qr-card { border-radius: 18px; padding: 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease; }
+      .qr-btn {
+        display:inline-flex; align-items:center; gap:5px; padding:7px 12px; border-radius:10px;
+        font-size:0.79rem; font-weight:700; cursor:pointer; transition:all 0.16s ease;
+        background: var(--qr-btn-bg, rgba(15,23,42,0.06)) !important;
+        color: var(--qr-ink, #1f1a14) !important;
+        border: 1px solid var(--qr-border, rgba(184,134,11,0.34)) !important;
+      }
+      .qr-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+      .qr-btn:disabled { opacity: 0.42; cursor: not-allowed; transform: none; }
+      .qr-btn-active {
+        display:inline-flex; align-items:center; gap:5px; padding:7px 13px; border-radius:10px;
+        font-size:0.79rem; font-weight:800; cursor:pointer; transition:all 0.16s ease;
+        background: var(--qr-accent, #B8860B) !important;
+        color: #0b1120 !important;
+        border: 1px solid var(--qr-accent, #B8860B) !important;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+      }
       .qr-book-p, .qr-book-p .qr-word { font-family: var(--qr-font, 'Source Serif 4', Georgia, serif) !important; }
       .qr-dropcap-p::first-letter {
         float: left;
         font-family: 'Source Serif 4', 'Amiri', Georgia, serif !important;
-        font-size: 3.4em;
+        font-size: 3.35em;
         line-height: 0.82;
         padding: 3px 8px 0 0;
         margin: 0;
@@ -638,20 +679,30 @@
   }
 
   function renderClickableWords(enText, useDropCap, th) {
-    const gloss = getC1Glossary();
+    const b = getBook();
+    const isZh = b && b.lang === "zh";
+    if (isZh) {
+      return enText.split(/([，。！？；：、“”‘’（）\s]+)/).map((seg) => {
+        if (!seg || /^[，。！？；：、“”‘’（）\s]+$/.test(seg)) return esc(seg);
+        const chunks = seg.match(/.{1,2}/g) || [seg];
+        return chunks.map((tok) => `<span class="qr-word" style="cursor:pointer;border-radius:4px;padding:0 1px;" onclick="QREADER.inspectWord('${esc(tok).replace(/'/g, "\\'")}')">${esc(tok)}</span>`).join("");
+      }).join("");
+    }
+    const isEn = !b || b.lang === "en";
+    const gloss = isEn ? getC1Glossary() : {};
     return enText.split(/(\s+)/).map((tok) => {
       if (/^\s+$/.test(tok)) return tok;
-      const clean = tok.replace(/^[^A-Za-zÀ-ÿ'-]+|[^A-Za-zÀ-ÿ'-]+$/g, "");
+      const clean = tok.replace(/^[^A-Za-zÀ-ÿ\u0400-\u04FF'-]+|[^A-Za-zÀ-ÿ\u0400-\u04FF'-]+$/g, "");
       if (!clean || clean.length < 2) return esc(tok);
       const low = clean.toLowerCase();
-      const c1Hit = gloss[low];
+      const c1Hit = isEn ? gloss[low] : null;
       const ws = st.wordStatus[low] || "";
       let style = "cursor:pointer;border-radius:5px;padding:0 2px;transition:background 0.14s;";
       if (ws === "known") style += "background:rgba(16,185,129,0.2);";
       else if (ws === "learning") style += "background:rgba(234,179,8,0.3);border-bottom:1.5px solid #eab308;";
       else if (c1Hit) style += `background:${th.isDark ? "rgba(234,179,8,0.18)" : "rgba(217,119,6,0.13)"};border-bottom:1.5px solid ${th.accent};font-weight:600;`;
 
-      const inlineGloss = (st.showC1Inline && c1Hit && ws !== "known")
+      const inlineGloss = (isEn && st.showC1Inline && c1Hit && ws !== "known")
         ? `<sup class="qr-c1-sup" style="font-size:0.62em;font-weight:700;color:${th.accent};margin-inline:3px;padding:1px 6px;border-radius:6px;background:${th.isDark ? "rgba(234,179,8,0.2)" : "rgba(184,134,11,0.14)"};white-space:nowrap;vertical-align:super;">${esc(c1Hit.ar.split("/")[0].trim())} · ${esc(c1Hit.level)}</sup>`
         : "";
 
@@ -662,17 +713,19 @@
   async function inspectWord(rawWord) {
     const clean = String(rawWord || "").trim();
     if (!clean) return;
+    const b = getBook();
+    const langInfo = getLangInfo(b.lang || "en");
     const low = clean.toLowerCase();
-    const hit = getC1Glossary()[low];
+    const hit = (b.lang === "en") ? getC1Glossary()[low] : null;
     selectedWord = hit
       ? { word: clean, ar: hit.ar, level: hit.level, note: hit.note, loading: false }
-      : { word: clean, ar: "⏳ جاري الترجمة الفورية...", level: "EN", note: "اضغط 🔊 للنطق أو ⭐ للحفظ في SRS", loading: true };
+      : { word: clean, ar: "⏳ جاري الترجمة الفورية...", level: langInfo.code.toUpperCase(), note: `${langInfo.flag} ${langInfo.ar} — اضغط 🔊 للنطق أو ⭐ للحفظ في SRS`, loading: true };
     if (!st.wordStatus[low]) { st.wordStatus[low] = "learning"; save(); }
     render();
     speak(clean);
     if (!hit) {
       try {
-        const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=en|ar`).then((x) => x.json());
+        const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=${encodeURIComponent(langInfo.mt)}|ar`).then((x) => x.json());
         const tr = r && r.responseData && r.responseData.translatedText;
         if (selectedWord && selectedWord.word.toLowerCase() === low) {
           selectedWord.ar = tr || "لم تتوفر ترجمة — اضغط 🔊 للنطق";
@@ -743,13 +796,15 @@
   }
 
   async function translateParagraphLive(pIdx) {
-    const ch = getChapters(getBook())[st.chIdx];
+    const b = getBook();
+    const langInfo = getLangInfo(b.lang || "en");
+    const ch = getChapters(b)[st.chIdx];
     const p = ch && ch.paragraphs && ch.paragraphs[pIdx];
     if (!p || p.ar) return;
     translatingParaIdx = pIdx;
     render();
     try {
-      const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(p.en.slice(0, 480))}&langpair=en|ar`).then((x) => x.json());
+      const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(p.en.slice(0, 480))}&langpair=${encodeURIComponent(langInfo.mt)}|ar`).then((x) => x.json());
       p.ar = (r && r.responseData && r.responseData.translatedText) || "تعذّرت الترجمة اللحظية لهذه الفقرة.";
     } catch (_) {
       p.ar = "تعذّرت الترجمة اللحظية (تحقق من الاتصال).";
@@ -808,40 +863,52 @@
   function renderDrawerPanel(book, chapters, ch, c1Words, th) {
     if (!drawerMode) return "";
     if (drawerMode === "shelf") {
-      const filtered = BOOKS.filter((b) => st.diffFilter === "all" || b.cefr === st.diffFilter);
-      const totalChAll = BOOKS.reduce((acc, b) => acc + b.totalChaptersHint, 0);
+      const allBooks = getAllBooks();
+      const langScoped = allBooks.filter((b) => st.langFilter === "all" || (b.lang || "en") === st.langFilter);
+      const filtered = langScoped.filter((b) => st.diffFilter === "all" || b.cefr === st.diffFilter);
+      const totalChAll = allBooks.reduce((acc, b) => acc + b.totalChaptersHint, 0);
       return `
-        <div class="qr-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};margin-bottom:14px;">
+        <div class="qr-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};margin-bottom:4px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
             <div>
-              <strong style="font-size:1rem;">📊 فهرس الروايات الـ ${BOOKS.length} من حيث الصعوبة (${totalChAll} فصل كامل محمّل بثيماته!)</strong>
-              <div style="font-size:0.76rem;color:${th.muted};">مرتّبة تصاعدياً من الأسهل <strong>(B1)</strong> إلى الأعلى أدبياً <strong>(C2)</strong> — كل رواية تفتح تلقائياً بثيمها الخاص وبكامل فصولها!</div>
+              <strong style="font-size:1rem;">📊 فهرس الروايات الـ ${allBooks.length} عبر 6 لغات — مرتّبة حسب الصعوبة (${totalChAll} فصل محمّل!)</strong>
+              <div style="font-size:0.76rem;color:${th.muted};">مرتّبة من الأسهل <strong>(B1)</strong> إلى الأعلى <strong>(C2)</strong> — كل رواية تفتح بثيمها المخصص وصوت لغتها الأصلي!</div>
             </div>
-            <button type="button" class="mini" onclick="QREADER.setDrawer('')">✕ إغلاق</button>
+            <button type="button" class="qr-btn" onclick="QREADER.setDrawer('')">✕ إغلاق</button>
+          </div>
+
+          <!-- 6-LANGUAGE FILTER PILLS -->
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+            <button type="button" class="${st.langFilter === "all" ? "qr-btn-active" : "qr-btn"}" onclick="QREADER.setLangFilter('all')">🌍 كل اللغات (${allBooks.length})</button>
+            ${LANGS_6.map((l) => {
+              const cnt = allBooks.filter((b) => (b.lang || "en") === l.code).length;
+              return `<button type="button" class="${st.langFilter === l.code ? "qr-btn-active" : "qr-btn"}" onclick="QREADER.setLangFilter('${l.code}')">${l.flag} ${l.ar} (${cnt})</button>`;
+            }).join("")}
           </div>
 
           <!-- DIFFICULTY FILTER PILLS -->
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
             ${[
-              ["all", `🌍 الكل (${BOOKS.length} رواية • ${totalChAll} فصل)`],
-              ["B1", "🟢 B1 تمهيدي (2)"],
-              ["B2", "🔵 B2 متوسط عالٍ — مرحلتك (4)"],
-              ["C1", "🟠 C1 متقدم — هدفك (4)"],
-              ["C2", "🟣 C2 قمة الأدب (2)"]
-            ].map(([k, lbl]) => `<button type="button" class="${st.diffFilter === k ? "navy" : "mini"}" onclick="QREADER.setDiffFilter('${k}')">${lbl}</button>`).join("")}
+              ["all", `الكل (${langScoped.length})`],
+              ["B1", "🟢 B1 تمهيدي"],
+              ["B2", "🔵 B2 متوسط عالٍ"],
+              ["C1", "🟠 C1 متقدم"],
+              ["C2", "🟣 C2 قمة الأدب"]
+            ].map(([k, lbl]) => `<button type="button" class="${st.diffFilter === k ? "qr-btn-active" : "qr-btn"}" onclick="QREADER.setDiffFilter('${k}')">${lbl}</button>`).join("")}
           </div>
 
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:12px;">
             ${filtered.map((b) => {
               const bTheme = THEMES[b.defaultTheme] || THEMES.parchment;
+              const bLang = getLangInfo(b.lang || "en");
               const diffColor = b.cefr === "B1" ? "#10b981" : (b.cefr === "B2" ? "#3b82f6" : (b.cefr === "C1" ? "#f59e0b" : "#a855f7"));
               return `
                 <div onclick="QREADER.selectBook('${b.id}')" style="cursor:pointer;border-radius:15px;overflow:hidden;background:${th.bg};border:2px solid ${b.id === book.id ? th.accent : th.border};display:flex;flex-direction:column;">
                   <div style="height:126px;overflow:hidden;position:relative;">
                     <img src="${esc(b.coverImg)}" alt="${esc(b.title)}" style="width:100%;height:100%;object-fit:cover;display:block;" loading="lazy" />
-                    <span style="position:absolute;top:8px;left:8px;background:${diffColor};color:#fff;padding:3px 9px;border-radius:99px;font-size:0.7rem;font-weight:900;box-shadow:0 2px 8px rgba(0,0,0,0.35);">#${b.diffRank} • ${b.cefr} (${b.diffScore}/10)</span>
-                    <span style="position:absolute;top:8px;right:8px;background:rgba(10,15,28,0.82);color:#fef08a;padding:3px 8px;border-radius:99px;font-size:0.68rem;font-weight:800;">📚 ${b.totalChaptersHint} فصل</span>
-                    <span style="position:absolute;bottom:8px;left:8px;background:${bTheme.bg};color:${bTheme.ink};border:1.5px solid ${bTheme.accent};padding:2px 8px;border-radius:99px;font-size:0.68rem;font-weight:800;">🎨 ثيم: ${esc(bTheme.name)}</span>
+                    <span style="position:absolute;top:8px;left:8px;background:${diffColor};color:#fff;padding:3px 9px;border-radius:99px;font-size:0.7rem;font-weight:900;box-shadow:0 2px 8px rgba(0,0,0,0.35);">${bLang.flag} ${b.cefr} (${b.diffScore}/10)</span>
+                    <span style="position:absolute;top:8px;right:8px;background:rgba(10,15,28,0.84);color:#fef08a;padding:3px 8px;border-radius:99px;font-size:0.68rem;font-weight:800;">📚 ${b.totalChaptersHint} فصل</span>
+                    <span style="position:absolute;bottom:8px;left:8px;background:${bTheme.bg};color:${bTheme.ink};border:1.5px solid ${bTheme.accent};padding:2px 8px;border-radius:99px;font-size:0.68rem;font-weight:800;">🎨 ${esc(bTheme.name)}</span>
                   </div>
                   <div style="padding:11px 12px;flex:1;display:flex;flex-direction:column;gap:4px;">
                     <div style="font-weight:900;font-size:0.92rem;direction:ltr;text-align:left;">${esc(b.title)}</div>
@@ -867,8 +934,8 @@
               <div style="font-size:0.76rem;color:${th.muted};">مُدمجة مع بنك Oxford 5000 C1 + المعجم الأدبي الكلاسيكي — اضغط 🔊 للنطق أو احفظها كلها في SRS!</div>
             </div>
             <div style="display:flex;gap:6px;">
-              <button type="button" class="navy mini" onclick="QREADER.saveAllC1()">⭐ احفظ الكل في SRS (${c1Words.length})</button>
-              <button type="button" class="mini" onclick="QREADER.setDrawer('')">✕ إغلاق</button>
+              <button type="button" class="qr-btn-active" onclick="QREADER.saveAllC1()">⭐ احفظ الكل في SRS (${c1Words.length})</button>
+              <button type="button" class="qr-btn" onclick="QREADER.setDrawer('')">✕ إغلاق</button>
             </div>
           </div>
           ${c1Words.length ? `
@@ -882,8 +949,8 @@
                   <div style="font-size:0.84rem;font-weight:700;color:${th.accent};">${esc(w.ar)}</div>
                   <div style="font-size:0.72rem;color:${th.muted};direction:ltr;text-align:left;">${esc(w.note)}</div>
                   <div style="display:flex;gap:5px;margin-top:4px;">
-                    <button type="button" class="mini" style="font-size:0.72rem;" onclick="QREADER.speakWord('${esc(w.word).replace(/'/g, "\\'")}')">🔊 نطق</button>
-                    <button type="button" class="mini" style="font-size:0.72rem;" onclick="QREADER.saveWord('${esc(w.word).replace(/'/g, "\\'")}','${esc(w.ar).replace(/'/g, "\\'")}')">⭐ SRS</button>
+                    <button type="button" class="qr-btn" style="font-size:0.72rem;" onclick="QREADER.speakWord('${esc(w.word).replace(/'/g, "\\'")}')">🔊 نطق</button>
+                    <button type="button" class="qr-btn" style="font-size:0.72rem;" onclick="QREADER.saveWord('${esc(w.word).replace(/'/g, "\\'")}','${esc(w.ar).replace(/'/g, "\\'")}')">⭐ SRS</button>
                   </div>
                 </div>
               `).join("")}
@@ -897,7 +964,7 @@
         <div class="qr-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};margin-bottom:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
             <strong style="font-size:0.96rem;">🎨 استوديو الثيمات والخطوط وتخطيط الكتاب</strong>
-            <button type="button" class="mini" onclick="QREADER.setDrawer('')">✕ إغلاق</button>
+            <button type="button" class="qr-btn" onclick="QREADER.setDrawer('')">✕ إغلاق</button>
           </div>
           <div style="margin-bottom:12px;">
             <div style="font-size:0.78rem;font-weight:700;margin-bottom:6px;color:${th.muted};">1) اختر ثيم الكتاب (أو اتركه يتغيّر تلقائياً حسب ثيم كل رواية!):</div>
@@ -928,11 +995,11 @@
             <div>
               <div style="font-size:0.78rem;font-weight:700;margin-bottom:6px;color:${th.muted};">4) الحجم والتباعد:</div>
               <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
-                <button type="button" class="mini" onclick="QREADER.stepFont(-0.08)">A-</button>
+                <button type="button" class="qr-btn" onclick="QREADER.stepFont(-0.08)">A-</button>
                 <span style="font-size:0.78rem;font-weight:700;">${Math.round(st.fontSize * 100)}%</span>
-                <button type="button" class="mini" onclick="QREADER.stepFont(0.08)">A+</button>
-                <button type="button" class="mini" onclick="QREADER.cycleLineHeight()">↕ ${st.lineHeight}</button>
-                <button type="button" class="mini" onclick="QREADER.cycleWidth()">↔ ${st.pageWidth}px</button>
+                <button type="button" class="qr-btn" onclick="QREADER.stepFont(0.08)">A+</button>
+                <button type="button" class="qr-btn" onclick="QREADER.cycleLineHeight()">↕ ${st.lineHeight}</button>
+                <button type="button" class="qr-btn" onclick="QREADER.cycleWidth()">↔ ${st.pageWidth}px</button>
               </div>
             </div>
           </div>
@@ -944,7 +1011,7 @@
         <div class="qr-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};margin-bottom:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
             <strong style="font-size:0.96rem;">📑 فهرس فصول «${esc(book.titleAr)}» (${chapters.length} فصل جاهز محلياً)</strong>
-            <button type="button" class="mini" onclick="QREADER.setDrawer('')">✕ إغلاق</button>
+            <button type="button" class="qr-btn" onclick="QREADER.setDrawer('')">✕ إغلاق</button>
           </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;max-height:340px;overflow-y:auto;">
             ${chapters.map((c, idx) => `
@@ -965,7 +1032,7 @@
         <div class="qr-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};margin-bottom:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
             <strong style="font-size:0.96rem;">👥 موسوعة الشخصيات المصوّرة (${esc(book.titleAr)})</strong>
-            <button type="button" class="mini" onclick="QREADER.setDrawer('')">✕ إغلاق</button>
+            <button type="button" class="qr-btn" onclick="QREADER.setDrawer('')">✕ إغلاق</button>
           </div>
           ${chars.length ? `
             <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;">
@@ -981,7 +1048,7 @@
                   </div>
                   <div style="font-size:0.8rem;line-height:1.68;">${esc(c.bioAr)}</div>
                   <div style="display:flex;gap:5px;flex-wrap:wrap;">
-                    ${c.c1Words.map((w) => `<button type="button" class="mini" style="font-size:0.72rem;direction:ltr;" onclick="QREADER.inspectWord('${w}')">✨ ${w}</button>`).join("")}
+                    ${c.c1Words.map((w) => `<button type="button" class="qr-btn" style="font-size:0.72rem;direction:ltr;" onclick="QREADER.inspectWord('${w}')">✨ ${w}</button>`).join("")}
                   </div>
                 </div>
               `).join("")}
@@ -996,7 +1063,7 @@
         <div class="qr-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};margin-bottom:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
             <strong style="font-size:0.96rem;">🖍️ اقتباساتك وتظليلاتك الذهبية (${items.length})</strong>
-            <button type="button" class="mini" onclick="QREADER.setDrawer('')">✕ إغلاق</button>
+            <button type="button" class="qr-btn" onclick="QREADER.setDrawer('')">✕ إغلاق</button>
           </div>
           ${items.length ? items.map(([k, h]) => `
             <div style="padding:10px 12px;border-radius:11px;background:${th.bg};border-inline-start:4px solid ${h.color === "emerald" ? "#10b981" : "#eab308"};margin-bottom:8px;">
@@ -1004,8 +1071,8 @@
               <div style="font-family:${getFont().css};font-size:0.88rem;direction:ltr;text-align:left;line-height:1.6;">“${esc(h.text)}...”</div>
               ${h.ar ? `<div style="font-size:0.8rem;margin-top:4px;opacity:0.86;">${esc(h.ar)}</div>` : ""}
               <div style="display:flex;gap:6px;margin-top:6px;">
-                <button type="button" class="mini" onclick="QREADER.speakWord('${esc(h.text).replace(/'/g, "\\'")}')">🔊 استمع</button>
-                <button type="button" class="mini" onclick="QREADER.deleteHighlight('${esc(k)}')">🗑️ حذف</button>
+                <button type="button" class="qr-btn" onclick="QREADER.speakWord('${esc(h.text).replace(/'/g, "\\'")}')">🔊 استمع</button>
+                <button type="button" class="qr-btn" onclick="QREADER.deleteHighlight('${esc(k)}')">🗑️ حذف</button>
               </div>
             </div>
           `).join("") : `<div style="font-size:0.84rem;color:${th.muted};">اضغط <strong>🖍️</strong> بجانب أي فقرة لحفظ اقتباسك هنا!</div>`}
@@ -1038,51 +1105,73 @@
     const chars = CHARACTERS[book.id] || [];
     const hlCount = Object.keys(st.highlights || {}).length;
 
-    host.innerHTML = `
-      <div style="height:4px;border-radius:99px;background:rgba(148,163,184,0.2);overflow:hidden;margin-bottom:10px;">
-        <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,${th.accent},#10b981);transition:width 0.3s;"></div>
-      </div>
+    const allBooks = getAllBooks();
+    const totalChAll = allBooks.reduce((acc, b) => acc + b.totalChaptersHint, 0);
+    const curLangInfo = getLangInfo(book.lang || "en");
+    const btnBg = th.isDark ? "rgba(255,255,255,0.08)" : "rgba(15,23,42,0.05)";
 
-      <!-- EDITORIAL HEADER & NAVIGATION TOOLBAR -->
-      <div class="qr-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};margin-bottom:12px;padding:12px 14px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-            <img src="${esc(ch.img || book.coverImg)}" alt="" style="width:46px;height:46px;border-radius:10px;object-fit:cover;border:2px solid ${th.accent};flex:0 0 auto;" />
-            <div style="min-width:0;">
-              <div style="font-size:0.72rem;color:${th.accent};font-weight:800;">${esc(book.diffBadge)} • ${chapters.length} فصل جاهز • ${esc(book.audioHrs)}</div>
-              <div style="font-weight:900;font-size:1.04rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(book.title)} — ${esc(book.titleAr)}</div>
+    host.innerHTML = `
+      <div class="qr-root" style="--qr-bg:${th.bg};--qr-surface:${th.surface};--qr-ink:${th.ink};--qr-muted:${th.muted};--qr-accent:${th.accent};--qr-border:${th.border};--qr-btn-bg:${btnBg};--qr-font:${font.css};">
+        <div style="height:4px;border-radius:99px;background:rgba(148,163,184,0.2);overflow:hidden;">
+          <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,${th.accent},#10b981);transition:width 0.3s;"></div>
+        </div>
+
+        <!-- EXECUTIVE 2-TIER LIBRARY MASTHEAD & ACTIVE BOOK BAR -->
+        <div class="qr-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};padding:16px 18px;">
+          <!-- TIER 1: LIBRARY BRAND TITLE + 6-LANGUAGE SELECTOR -->
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-bottom:12px;border-bottom:1px solid ${th.border};">
+            <div>
+              <div style="font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;color:${th.accent};font-weight:800;">MADAR GRAND CLASSICS • ${allBooks.length} COMPLETE WORKS • ${totalChAll} CHAPTERS</div>
+              <div style="font-size:1.18rem;font-weight:900;margin-top:2px;">📚 مكتبة مَدار للكلاسيكيات العالمية (6 لغات أصلية)</div>
+            </div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              ${LANGS_6.map((l) => {
+                const cnt = allBooks.filter((b) => (b.lang || "en") === l.code).length;
+                const isCur = (book.lang || "en") === l.code;
+                return `<button type="button" class="${isCur ? "qr-btn-active" : "qr-btn"}" onclick="QREADER.switchLanguage('${l.code}')">${l.flag} ${l.ar} (${cnt})</button>`;
+              }).join("")}
             </div>
           </div>
 
-          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            <button type="button" class="${drawerMode === "shelf" ? "navy" : "mini"}" onclick="QREADER.setDrawer('shelf')">📊 فهرس الصعوبة والمكتبة (${BOOKS.length} رواية)</button>
-            <button type="button" class="${drawerMode === "toc" ? "navy" : "mini"}" onclick="QREADER.setDrawer('toc')">📑 الفصول (${chapters.length})</button>
-            <button type="button" class="${drawerMode === "c1list" ? "navy" : "mini"}" onclick="QREADER.setDrawer('c1list')">✨ كلمات C1 بالفصل (${c1Words.length})</button>
-            ${chars.length ? `<button type="button" class="${drawerMode === "chars" ? "navy" : "mini"}" onclick="QREADER.setDrawer('chars')">👥 الشخصيات (${chars.length})</button>` : ""}
-            <button type="button" class="${drawerMode === "design" ? "navy" : "mini"}" onclick="QREADER.setDrawer('design')">🎨 الثيم (${esc(th.name)})</button>
-            <button type="button" class="${drawerMode === "highlights" ? "navy" : "mini"}" onclick="QREADER.setDrawer('highlights')">🖍️ (${hlCount})</button>
-          </div>
-        </div>
+          <!-- TIER 2: SUBORDINATE ACTIVE BOOK BREADCRUMB + CLEAN THEME-ADAPTIVE ACTIONS -->
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 0;border-bottom:1px solid ${th.border};">
+            <div style="display:flex;align-items:center;gap:11px;min-width:0;">
+              <img src="${esc(ch.img || book.coverImg)}" alt="" style="width:44px;height:44px;border-radius:10px;object-fit:cover;border:1.5px solid ${th.accent};flex:0 0 auto;" />
+              <div style="min-width:0;">
+                <div style="font-size:0.74rem;color:${th.muted};">الكتاب المفتوح حالياً • ${curLangInfo.flag} ${curLangInfo.ar} • <strong style="color:${th.accent};">${esc(book.cefr)} (${book.diffScore}/10)</strong> • ${chapters.length} فصل</div>
+                <div style="font-weight:800;font-size:0.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(book.titleAr)} <span style="opacity:0.7;font-weight:600;direction:ltr;display:inline-block;">(${esc(book.title)} — ${esc(book.author)})</span></div>
+              </div>
+            </div>
 
-        <!-- QUICK CONTROLS: PHONON AUDIO + INLINE C1 CLARIFIER + THEME SWATCHES + LAYOUTS -->
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid ${th.border};">
-          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            ${readAlongActive
-              ? `<button type="button" class="navy mini" style="background:#dc2626;" onclick="QREADER.stopReadAlong()">⏹️ إيقاف الاستماع</button>`
-              : `<button type="button" class="navy mini" onclick="QREADER.startReadAlong(0)">🎙️ استمع (Phonon 24kHz)</button>`}
-            <button type="button" class="${st.showC1Inline ? "navy" : "mini"}" onclick="QREADER.toggleC1Inline()">✨ توضيح C1 داخل النص: ${st.showC1Inline ? "مفعّل" : "مغلق"}</button>
-            <button type="button" class="mini" onclick="QREADER.toggleAr()">${st.showAr ? "🌍 العربية: ظاهرة" : "🌍 العربية: مخفية"}</button>
-            <button type="button" class="mini" onclick="QREADER.cycleRate()">⚡ ${st.readRate}×</button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <button type="button" class="${drawerMode === "shelf" ? "qr-btn-active" : "qr-btn"}" onclick="QREADER.setDrawer('shelf')">📊 فهرس الصعوبة (${allBooks.length})</button>
+              <button type="button" class="${drawerMode === "toc" ? "qr-btn-active" : "qr-btn"}" onclick="QREADER.setDrawer('toc')">📑 الفصول (${chapters.length})</button>
+              ${(book.lang || "en") === "en" ? `<button type="button" class="${drawerMode === "c1list" ? "qr-btn-active" : "qr-btn"}" onclick="QREADER.setDrawer('c1list')">✨ كلمات C1 (${c1Words.length})</button>` : ""}
+              ${chars.length ? `<button type="button" class="${drawerMode === "chars" ? "qr-btn-active" : "qr-btn"}" onclick="QREADER.setDrawer('chars')">👥 الشخصيات (${chars.length})</button>` : ""}
+              <button type="button" class="${drawerMode === "design" ? "qr-btn-active" : "qr-btn"}" onclick="QREADER.setDrawer('design')">🎨 الثيم (${esc(th.name)})</button>
+              <button type="button" class="${drawerMode === "highlights" ? "qr-btn-active" : "qr-btn"}" onclick="QREADER.setDrawer('highlights')">🖍️ (${hlCount})</button>
+            </div>
           </div>
-          <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
-            ${Object.values(THEMES).map((t) => `<button type="button" title="${esc(t.name)}" onclick="QREADER.setTheme('${t.id}')" style="width:22px;height:22px;border-radius:999px;background:${t.swatch};border:2.5px solid ${st.theme === t.id ? t.accent : "rgba(148,163,184,0.5)"};cursor:pointer;padding:0;box-shadow:${st.theme === t.id ? "0 0 0 2px " + t.accent : "none"};"></button>`).join("")}
-            <span style="opacity:0.4;margin:0 2px;">|</span>
-            <button type="button" class="${st.layout === "single" ? "navy" : "mini"}" style="padding:5px 9px;" title="صفحة كتاب" onclick="QREADER.setLayout('single')">📖</button>
-            <button type="button" class="${st.layout === "spread" ? "navy" : "mini"}" style="padding:5px 9px;" title="صفحتان متقابلتان EN | AR" onclick="QREADER.setLayout('spread')">📑</button>
-            <button type="button" class="${st.layout === "cinema" ? "navy" : "mini"}" style="padding:5px 9px;" title="وضع السينما الصوتي" onclick="QREADER.setLayout('cinema')">🎬</button>
+
+          <!-- TIER 3: AUDIO + C1 INLINE + ARABIC TOGGLE + THEME SWATCHES + LAYOUTS -->
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-top:11px;">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              ${readAlongActive
+                ? `<button type="button" class="qr-btn-active" style="background:#dc2626 !important;color:#fff !important;border-color:#ef4444 !important;" onclick="QREADER.stopReadAlong()">⏹️ إيقاف الاستماع</button>`
+                : `<button type="button" class="qr-btn-active" onclick="QREADER.startReadAlong(0)">🎙️ استمع بصوت ${curLangInfo.ar} (24kHz)</button>`}
+              ${(book.lang || "en") === "en" ? `<button type="button" class="${st.showC1Inline ? "qr-btn-active" : "qr-btn"}" onclick="QREADER.toggleC1Inline()">✨ توضيح C1: ${st.showC1Inline ? "مفعّل" : "مغلق"}</button>` : ""}
+              <button type="button" class="qr-btn" onclick="QREADER.toggleAr()">${st.showAr ? "🌍 الترجمة العربية: ظاهرة" : "🌍 الترجمة العربية: مخفية"}</button>
+              <button type="button" class="qr-btn" onclick="QREADER.cycleRate()">⚡ ${st.readRate}×</button>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              ${Object.values(THEMES).map((t) => `<button type="button" title="${esc(t.name)}" onclick="QREADER.setTheme('${t.id}')" style="width:21px;height:21px;border-radius:999px;background:${t.swatch};border:2px solid ${st.theme === t.id ? t.accent : "rgba(148,163,184,0.45)"};cursor:pointer;padding:0;box-shadow:${st.theme === t.id ? "0 0 0 2px " + t.accent : "none"};"></button>`).join("")}
+              <span style="opacity:0.35;margin:0 2px;">|</span>
+              <button type="button" class="${st.layout === "single" ? "qr-btn-active" : "qr-btn"}" style="padding:5px 9px;" title="صفحة كتاب" onclick="QREADER.setLayout('single')">📖</button>
+              <button type="button" class="${st.layout === "spread" ? "qr-btn-active" : "qr-btn"}" style="padding:5px 9px;" title="صفحتان متقابلتان" onclick="QREADER.setLayout('spread')">📑</button>
+              <button type="button" class="${st.layout === "cinema" ? "qr-btn-active" : "qr-btn"}" style="padding:5px 9px;" title="وضع السينما الصوتي" onclick="QREADER.setLayout('cinema')">🎬</button>
+            </div>
           </div>
         </div>
-      </div>
 
       ${renderDrawerPanel(book, chapters, ch, c1Words, th)}
 
@@ -1096,10 +1185,10 @@
             <div style="font-size:0.76rem;color:${th.muted};">${esc(selectedWord.note)}</div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="mini navy" onclick="QREADER.speakWord('${esc(selectedWord.word).replace(/'/g, "\\'")}')">🔊 نطق Phonon</button>
-            <button type="button" class="mini" onclick="QREADER.saveWord('${esc(selectedWord.word).replace(/'/g, "\\'")}','${esc(selectedWord.ar).replace(/'/g, "\\'")}')">⭐ حفظ في SRS</button>
-            <button type="button" class="mini" onclick="QREADER.markKnown('${esc(selectedWord.word).replace(/'/g, "\\'")}')">✅ أتقنتها</button>
-            <button type="button" class="mini" onclick="QREADER.clearWord()">✕</button>
+            <button type="button" class="qr-btn-active" onclick="QREADER.speakWord('${esc(selectedWord.word).replace(/'/g, "\\'")}')">🔊 نطق Phonon</button>
+            <button type="button" class="qr-btn" onclick="QREADER.saveWord('${esc(selectedWord.word).replace(/'/g, "\\'")}','${esc(selectedWord.ar).replace(/'/g, "\\'")}')">⭐ حفظ في SRS</button>
+            <button type="button" class="qr-btn" onclick="QREADER.markKnown('${esc(selectedWord.word).replace(/'/g, "\\'")}')">✅ أتقنتها</button>
+            <button type="button" class="qr-btn" onclick="QREADER.clearWord()">✕</button>
           </div>
         </div>
       ` : ""}
@@ -1118,10 +1207,10 @@
             </div>
           ` : ""}
           <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;align-items:center;">
-            <button type="button" class="mini" style="background:rgba(255,255,255,0.12);color:#fff;" onclick="QREADER.stepCinema(-1)" ${cinemaIdx <= 0 ? "disabled" : ""}>◀ السابقة</button>
+            <button type="button" class="qr-btn" style="background:rgba(255,255,255,0.12);color:#fff;" onclick="QREADER.stepCinema(-1)" ${cinemaIdx <= 0 ? "disabled" : ""}>◀ السابقة</button>
             <button type="button" class="navy" style="background:linear-gradient(135deg,#b45309,#eab308);color:#09111f;font-weight:900;" onclick="QREADER.startReadAlong(${cinemaIdx})">🎙️ نطق الفقرة (Phonon)</button>
             <span style="font-size:0.8rem;opacity:0.85;">فقرة ${cinemaIdx + 1} / ${ch.paragraphs.length}</span>
-            <button type="button" class="mini" style="background:rgba(255,255,255,0.12);color:#fff;" onclick="QREADER.stepCinema(1)" ${cinemaIdx >= ch.paragraphs.length - 1 ? "disabled" : ""}>التالية ▶</button>
+            <button type="button" class="qr-btn" style="background:rgba(255,255,255,0.12);color:#fff;" onclick="QREADER.stepCinema(1)" ${cinemaIdx >= ch.paragraphs.length - 1 ? "disabled" : ""}>التالية ▶</button>
           </div>
         </div>
       ` : `
@@ -1153,12 +1242,12 @@
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
                   <strong style="font-size:0.82rem;color:${th.accent};">✨ كلمات C1/C2 في هذا الفصل (${c1Words.length} كلمة — اضغط لأي كلمة للنطق والتفاصيل):</strong>
                   <div style="display:flex;gap:6px;">
-                    <button type="button" class="mini" style="font-size:0.74rem;" onclick="QREADER.setDrawer('c1list')">📋 عرض البطاقات كاملة</button>
-                    <button type="button" class="navy mini" style="font-size:0.74rem;" onclick="QREADER.saveAllC1()">⭐ حفظ الكل في SRS</button>
+                    <button type="button" class="qr-btn" style="font-size:0.74rem;" onclick="QREADER.setDrawer('c1list')">📋 عرض البطاقات كاملة</button>
+                    <button type="button" class="qr-btn-active" style="font-size:0.74rem;" onclick="QREADER.saveAllC1()">⭐ حفظ الكل في SRS</button>
                   </div>
                 </div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;direction:ltr;">
-                  ${c1Words.slice(0, 18).map((w) => `<button type="button" class="mini" style="font-size:0.75rem;background:${th.bg};color:${th.ink};border-color:${th.border};" onclick="QREADER.inspectWord('${esc(w.word).replace(/'/g, "\\'")}')"><strong>${esc(w.word)}</strong> <span style="color:${th.accent};font-family:'IBM Plex Sans Arabic',sans-serif;">${esc(w.ar.split("/")[0].trim())}</span></button>`).join("")}
+                  ${c1Words.slice(0, 18).map((w) => `<button type="button" class="qr-btn" style="font-size:0.75rem;background:${th.bg};color:${th.ink};border-color:${th.border};" onclick="QREADER.inspectWord('${esc(w.word).replace(/'/g, "\\'")}')"><strong>${esc(w.word)}</strong> <span style="color:${th.accent};font-family:'IBM Plex Sans Arabic',sans-serif;">${esc(w.ar.split("/")[0].trim())}</span></button>`).join("")}
                 </div>
               </div>
             ` : ""}
@@ -1193,13 +1282,13 @@
                       <div style="direction:ltr;text-align:left;padding-inline-end:12px;border-inline-end:1px dashed ${th.border};">
                         <p class="qr-book-p ${idx === 0 ? "qr-dropcap-p" : ""}" style="margin:0;font-size:${st.fontSize}rem;line-height:${st.lineHeight};">${renderClickableWords(p.en, idx === 0, th)}</p>
                         <div style="display:flex;gap:5px;margin-top:8px;">
-                          <button type="button" class="mini" style="padding:3px 8px;font-size:0.72rem;" onclick="QREADER.startReadAlong(${idx})">🔊 نطق</button>
-                          <button type="button" class="mini" style="padding:3px 7px;font-size:0.72rem;" onclick="QREADER.toggleHighlight(${idx},'gold')">🖍️</button>
+                          <button type="button" class="qr-btn" style="padding:3px 8px;font-size:0.72rem;" onclick="QREADER.startReadAlong(${idx})">🔊 نطق</button>
+                          <button type="button" class="qr-btn" style="padding:3px 7px;font-size:0.72rem;" onclick="QREADER.toggleHighlight(${idx},'gold')">🖍️</button>
                         </div>
                       </div>
                       <div style="direction:rtl;text-align:right;display:flex;flex-direction:column;justify-content:center;">
                         ${p.ar ? `<p style="margin:0;font-size:${Math.max(0.92, st.fontSize - 0.12)}rem;line-height:1.9;opacity:0.94;">${esc(p.ar)}</p>`
-                          : `<button type="button" class="mini" onclick="QREADER.translatePara(${idx})" ${translatingParaIdx === idx ? "disabled" : ""}>${translatingParaIdx === idx ? "⏳ جاري الترجمة..." : "🌍 ترجم هذه الفقرة"}</button>`}
+                          : `<button type="button" class="qr-btn" onclick="QREADER.translatePara(${idx})" ${translatingParaIdx === idx ? "disabled" : ""}>${translatingParaIdx === idx ? "⏳ جاري الترجمة..." : "🌍 ترجم هذه الفقرة"}</button>`}
                       </div>
                     </div>
                   `;
@@ -1209,8 +1298,8 @@
                   <div id="qrPara_${idx}" style="padding:12px 14px;border-radius:14px;transition:background 0.2s;${activeStyle}">
                     <div style="display:flex;align-items:flex-start;gap:10px;direction:ltr;">
                       <div style="display:flex;flex-direction:column;gap:4px;flex:0 0 auto;margin-top:5px;">
-                        <button type="button" class="mini" style="padding:4px 7px;font-size:0.72rem;" title="استمع للفقرة بصوت Gradium Phonon" onclick="QREADER.startReadAlong(${idx})">🔊</button>
-                        <button type="button" class="mini" style="padding:3px 7px;font-size:0.7rem;" title="تظليل وحفظ الاقتباس" onclick="QREADER.toggleHighlight(${idx},'gold')">🖍️</button>
+                        <button type="button" class="qr-btn" style="padding:4px 7px;font-size:0.72rem;" title="استمع للفقرة بصوت Gradium Phonon" onclick="QREADER.startReadAlong(${idx})">🔊</button>
+                        <button type="button" class="qr-btn" style="padding:3px 7px;font-size:0.7rem;" title="تظليل وحفظ الاقتباس" onclick="QREADER.toggleHighlight(${idx},'gold')">🖍️</button>
                       </div>
                       <p class="qr-book-p ${idx === 0 ? "qr-dropcap-p" : ""}" style="margin:0;font-size:${st.fontSize}rem;line-height:${st.lineHeight};text-align:left;flex:1;">
                         ${renderClickableWords(p.en, idx === 0, th)}
@@ -1222,7 +1311,7 @@
                       </div>
                     ` : `
                       <div style="margin-top:6px;text-align:right;">
-                        <button type="button" class="mini" style="font-size:0.74rem;" onclick="QREADER.translatePara(${idx})" ${translatingParaIdx === idx ? "disabled" : ""}>${translatingParaIdx === idx ? "⏳ جاري الترجمة..." : "🌍 ترجم هذه الفقرة للعربية"}</button>
+                        <button type="button" class="qr-btn" style="font-size:0.74rem;" onclick="QREADER.translatePara(${idx})" ${translatingParaIdx === idx ? "disabled" : ""}>${translatingParaIdx === idx ? "⏳ جاري الترجمة..." : "🌍 ترجم هذه الفقرة للعربية"}</button>
                       </div>
                     `) : ""}
                   </div>
@@ -1235,9 +1324,9 @@
             <footer style="max-width:${st.pageWidth}px;margin:14px auto 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
               <button type="button" class="${isDone ? "mini" : "navy"}" onclick="QREADER.toggleChapterDone()">${isDone ? `✅ تم إنهاء الفصل (${doneCount}/${chapters.length})` : "✅ أتممت قراءة هذا الفصل (+15 XP)"}</button>
               <div style="display:flex;gap:8px;align-items:center;">
-                <button type="button" class="mini" onclick="QREADER.prevCh()" ${st.chIdx === 0 ? "disabled" : ""}>◀ الفصل السابق</button>
+                <button type="button" class="qr-btn" onclick="QREADER.prevCh()" ${st.chIdx === 0 ? "disabled" : ""}>◀ الفصل السابق</button>
                 <span style="font-size:0.78rem;color:${th.muted};font-weight:700;">${st.chIdx + 1} / ${chapters.length}</span>
-                <button type="button" class="navy mini" onclick="QREADER.nextCh()" ${st.chIdx >= chapters.length - 1 ? "disabled" : ""}>الفصل التالي ▶</button>
+                <button type="button" class="qr-btn-active" onclick="QREADER.nextCh()" ${st.chIdx >= chapters.length - 1 ? "disabled" : ""}>الفصل التالي ▶</button>
               </div>
             </footer>
           </div>
@@ -1262,7 +1351,7 @@
                       if (isCorrect) extra += "background:rgba(16,185,129,0.22);border-color:#10b981;font-weight:800;";
                       else if (isPicked) extra += "background:rgba(239,68,68,0.2);border-color:#ef4444;";
                     }
-                    return `<button type="button" class="mini" style="${extra}" onclick="QREADER.pickQuiz('${pk}',${oi})">${String.fromCharCode(65 + oi)}) ${esc(opt)}</button>`;
+                    return `<button type="button" class="qr-btn" style="${extra}" onclick="QREADER.pickQuiz('${pk}',${oi})">${String.fromCharCode(65 + oi)}) ${esc(opt)}</button>`;
                   }).join("")}
                 </div>
                 ${typeof chosen === "number" ? `<div style="margin-top:8px;font-size:0.82rem;color:#10b981;direction:ltr;font-weight:700;">💡 ${esc(q.exp)}</div>` : ""}
@@ -1271,12 +1360,13 @@
           }).join("")}
         </div>
       ` : ""}
+      </div>
     `;
   }
 
   window.QREADER = {
     render,
-    BOOKS,
+    get BOOKS() { return getAllBooks(); },
     inspectWord,
     clearWord() { selectedWord = null; render(); },
     speakWord(w) { speak(w); },
@@ -1290,6 +1380,19 @@
     stopReadAlong,
     setDrawer(m) { drawerMode = (drawerMode === m) ? "" : m; render(); },
     setDiffFilter(f) { st.diffFilter = f; save(); render(); },
+    setLangFilter(l) { st.langFilter = l; st.diffFilter = "all"; save(); render(); },
+    switchLanguage(langCode) {
+      st.langFilter = langCode;
+      st.diffFilter = "all";
+      const match = getAllBooks().find((b) => (b.lang || "en") === langCode);
+      if (match) {
+        this.selectBook(match.id);
+      } else {
+        drawerMode = "shelf";
+        save();
+        render();
+      }
+    },
     openChar(id) { selectedChar = id; drawerMode = "chars"; render(); },
     setTheme(id) { if (THEMES[id]) { st.theme = id; save(); render(); } },
     setLayout(l) { st.layout = l; save(); render(); },
