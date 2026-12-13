@@ -5574,3 +5574,13 @@ body:has(#madarTonightStrip.english-session:not(.plan-open)) #curriculumView { d
 .english-session .mts-actions button {
   min-height: 44px;
 }
+
+/* MADAR v79 — Unified Caveat Literary Reading Font across Cultural Lounge books too! */
+.book-page-orig p,
+.book-page-orig .book-word,
+.book-page-orig .karaoke-word {
+  font-family: "Caveat", "Source Serif 4", cursive !important;
+  font-size: 1.32rem !important;
+  font-weight: 500 !important;
+  line-height: 1.8 !important;
+}
