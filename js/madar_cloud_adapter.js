@@ -14,7 +14,7 @@
 
   const origFetch = window.fetch.bind(window);
   const KN_KEY = "madar_cloud_knowledge_v63";
-  const DEFAULT_CLOUD_VOICE = "https://1rqfaisal-madar-voice-studio.hf.space";
+  const DEFAULT_CLOUD_VOICE = "";
   let localM2Base = "";
   let cloudVoiceBase = "";
   let probeDone = false;
@@ -53,8 +53,8 @@
   const probePromise = (async () => {
     const cloudCandidate = getConfiguredCloudUrl();
     const [m2Ok, cloudOk] = await Promise.all([
-      probeUrl("http://127.0.0.1:8000", 900),
-      probeUrl(cloudCandidate, 4000)
+      probeUrl("http://127.0.0.1:8000", 800),
+      cloudCandidate ? probeUrl(cloudCandidate, 2500) : Promise.resolve(false)
     ]);
     if (m2Ok) localM2Base = "http://127.0.0.1:8000";
     if (cloudOk) cloudVoiceBase = cloudCandidate;
@@ -71,8 +71,8 @@
       cloudVoiceBase = clean;
     },
     getModeLabel: () => localM2Base
-      ? "Apple M2 المحلي المباشر (17 لغة أوفلاين)"
-      : (cloudVoiceBase ? "سحابة MADAR HTTPS (17 لغة — آيفون/آيباد/ماك)" : "متصفح سحابي (Phonon WASM + Siri)")
+      ? "Apple M2 المحلي (17 لغة أوفلاين)"
+      : (cloudVoiceBase ? "سحابة MADAR HTTPS" : "Gradium Phonon WASM المباشر (15 لغة أوفلاين في جهازك!)")
   };
 
   async function forwardApi(apiRelUrl, init, allowCloudVoice) {

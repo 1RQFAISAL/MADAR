@@ -59,11 +59,22 @@
   let studioAudioCtx = null;
   let studioAnalyser = null;
 
+  const PHONON_CDN = "https://cdn.jsdelivr.net/npm/phonon-tts@0.8.5";
+  const HF_CACHE_NAME = "madar-phonon-40m-v1";
+  let cachedWorkerBlobUrl = "";
+
+  function getSameOriginWorkerUrl() {
+    if (cachedWorkerBlobUrl) return cachedWorkerBlobUrl;
+    const src = `import "${PHONON_CDN}/worker.js";`;
+    cachedWorkerBlobUrl = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
+    return cachedWorkerBlobUrl;
+  }
+
   async function importPhononPkg() {
     if (phononModule) return phononModule;
     const urls = [
-      "https://esm.sh/phonon-tts",
-      "https://cdn.jsdelivr.net/npm/phonon-tts/+esm"
+      `${PHONON_CDN}/index.js`,
+      "https://esm.sh/phonon-tts@0.8.5"
     ];
     for (const u of urls) {
       try {
@@ -77,6 +88,76 @@
     throw new Error("تعذر تحميل حزمة phonon-tts WASM من CDN");
   }
 
+  async function fetchCachedHfFile(repo, file, hfToken, onProgress) {
+    const url = `https://huggingface.co/${repo}/resolve/main/${file}`;
+    const cache = (typeof caches !== "undefined" && caches.open) ? await caches.open(HF_CACHE_NAME).catch(() => null) : null;
+    if (cache) {
+      const hit = await cache.match(url).catch(() => null);
+      if (hit && hit.ok) {
+        if (onProgress) onProgress(100, true);
+        const b = await hit.blob();
+        return URL.createObjectURL(b);
+      }
+    }
+    const headers = {};
+    if (hfToken) headers["Authorization"] = "Bearer " + hfToken.trim();
+    const resp = await fetch(url, { method: "GET", headers, mode: "cors" });
+    if (!resp.ok) {
+      if (resp.status === 401 || resp.status === 403) {
+        throw new Error(`مطلوب موافقة Agree على ${repo} أو التأكد من توكن Hugging Face`);
+      }
+      throw new Error(`HTTP ${resp.status} عند تحميل ${file}`);
+    }
+    const total = Number(resp.headers.get("Content-Length") || 0);
+    let blob;
+    if (resp.body && resp.body.getReader && total > 0 && onProgress) {
+      const reader = resp.body.getReader();
+      const chunks = [];
+      let loaded = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        loaded += value.byteLength;
+        onProgress(Math.min(99, Math.round((loaded / total) * 100)), false);
+      }
+      blob = new Blob(chunks, { type: resp.headers.get("Content-Type") || "application/octet-stream" });
+    } else {
+      blob = await resp.blob();
+    }
+    if (cache) {
+      try {
+        await cache.put(url, new Response(blob, { status: 200, headers: { "Content-Type": blob.type || "application/octet-stream" } }));
+      } catch (_) {}
+    }
+    if (onProgress) onProgress(100, false);
+    return URL.createObjectURL(blob);
+  }
+
+  async function buildAuthenticatedModelSpec(meta, hfToken, onStatus) {
+    const cfgUrl = await fetchCachedHfFile(meta.repo, "config.json", hfToken);
+    const tokUrl = await fetchCachedHfFile(meta.repo, "tokenizer.json", hfToken);
+    const voiceUrl = await fetchCachedHfFile(meta.repo, "default-voice.safetensors", hfToken);
+    const weightsUrl = await fetchCachedHfFile(meta.repo, "model.q8.gguf", hfToken, (pct, fromCache) => {
+      loadPct = pct;
+      if (onStatus) {
+        onStatus(
+          fromCache
+            ? `⚡ تحميل أوزان Gradium Phonon (${meta.ar}) من ذاكرة جهازك الأوفلاين: 100%`
+            : `⬇️ تحميل أوزان Gradium Phonon (${meta.ar} • ${meta.size}): ${pct}% (تُحفظ أوفلاين للأبد!)`,
+          pct
+        );
+      }
+    });
+    return {
+      weights: { q8: weightsUrl },
+      tokenizer: tokUrl,
+      config: cfgUrl,
+      voices: { default: voiceUrl },
+      defaultVoice: "default"
+    };
+  }
+
   function getLangMeta(code) {
     const pfx = String(code || "en").split("-")[0].toLowerCase();
     return LANGUAGES_17.find((l) => l.code === pfx) || LANGUAGES_17[0];
@@ -88,19 +169,22 @@
     if (loadedEngines[meta.code]) return loadedEngines[meta.code];
     if (loadingPromises[meta.code]) return loadingPromises[meta.code];
 
-    // Gated 40M repos require either a self-hosted base URL OR local server ptts
-    if (meta.gated && !cfg.customModelBaseUrl) {
+    // Gated 40M repos work directly in browser (iPhone/iPad/Mac!) via user's local HF Read token OR customModelBaseUrl!
+    if (meta.gated && !cfg.hfToken && !cfg.customModelBaseUrl) {
       return null;
     }
 
     loadingPromises[meta.code] = (async () => {
       try {
-        if (onStatus) onStatus(`⏳ جاري تحميل محرك Gradium Phonon (${meta.size}) إلى متصفحك (يُحفظ أوفلاين بعد أول مرة)...`, 12);
+        if (onStatus) onStatus(`⏳ جاري تجهيز محرك Gradium Phonon (${meta.ar} • ${meta.size}) داخل جهازك...`, 8);
         const { PhononTTS } = await importPhononPkg();
         const opts = {
           lang: meta.code,
           quant: "q8",
           device: "auto",
+          workerUrl: getSameOriginWorkerUrl(),
+          wasmUrl: `${PHONON_CDN}/wasm/phonon_tts_bg.wasm`,
+          simdWasmUrl: `${PHONON_CDN}/wasm/phonon_tts_simd_bg.wasm`,
           onProgress: (p) => {
             if (!p) return;
             const pct = p.total ? Math.min(99, Math.round((p.loaded / p.total) * 100)) : 55;
@@ -108,17 +192,22 @@
             if (onStatus) onStatus(`⬇️ تحميل أوزان Phonon (${meta.code.toUpperCase()}): ${pct}% ${p.cached ? "(من الكاش ⚡)" : ""}`, pct);
           }
         };
-        if (meta.gated && cfg.customModelBaseUrl) {
+        if (meta.gated && cfg.hfToken) {
+          opts.model = await buildAuthenticatedModelSpec(meta, cfg.hfToken, onStatus);
+          opts.cache = false; // Already cached permanently in HF_CACHE_NAME!
+        } else if (meta.gated && cfg.customModelBaseUrl) {
           const base = cfg.customModelBaseUrl.replace(/\/+$/, "") + "/" + meta.code;
           opts.model = {
             weights: { q8: `${base}/model.q8.gguf` },
             tokenizer: `${base}/tokenizer.json`,
-            config: `${base}/config.json`
+            config: `${base}/config.json`,
+            voices: { default: `${base}/default-voice.safetensors` },
+            defaultVoice: "default"
           };
         }
         const instance = await PhononTTS.load(opts);
         loadedEngines[meta.code] = instance;
-        if (onStatus) onStatus(`✅ Gradium Phonon (${meta.ar}) جاهز 100% محلياً داخل متصفحك (24 kHz)!`, 100);
+        if (onStatus) onStatus(`✅ Gradium Phonon (${meta.ar}) جاهز 100% محلياً داخل متصفحك (24 kHz أوفلاين)!`, 100);
         return instance;
       } catch (err) {
         delete loadingPromises[meta.code];
@@ -277,8 +366,8 @@
       }
     } catch (_) {}
 
-    // 1. Try Browser-Native Gradium Phonon WASM/WebGPU (instant ungated EN 31M, or custom-hosted 40M!)
-    if (meta.engine === "phonon" && (!meta.gated || cfg.customModelBaseUrl)) {
+    // 1. Try Browser-Native Gradium Phonon WASM/WebGPU (ALL 15 languages on iPhone/iPad/Mac! Instant ungated EN 31M + authenticated 40M with user's local HF Read token!)
+    if (meta.engine === "phonon" && (!meta.gated || cfg.hfToken || cfg.customModelBaseUrl)) {
       try {
         const engine = await ensurePhononLang(meta.code, updateStatusUi);
         if (engine) {
