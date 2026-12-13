@@ -22,10 +22,11 @@
   };
 
   const FONTS = {
-    source_serif: { id: "source_serif", label: "Source Serif 4 (Grand Old Books)", css: "'Source Serif 4', Georgia, serif" },
-    georgia:      { id: "georgia",      label: "Georgia Heirloom",                 css: "Georgia, 'Times New Roman', serif" },
-    amiri:        { id: "amiri",        label: "Amiri Literary",                   css: "'Amiri', Georgia, serif" },
-    plex:         { id: "plex",         label: "IBM Plex Clean",                   css: "'IBM Plex Sans Arabic', -apple-system, sans-serif" }
+    caveat:       { id: "caveat",       label: "Caveat ✍️ (المعتمد)",              css: "'Caveat', 'Source Serif 4', cursive", boost: 0.28 },
+    source_serif: { id: "source_serif", label: "Source Serif 4 (Grand Old Books)", css: "'Source Serif 4', Georgia, serif",    boost: 0 },
+    georgia:      { id: "georgia",      label: "Georgia Heirloom",                 css: "Georgia, 'Times New Roman', serif",   boost: 0 },
+    amiri:        { id: "amiri",        label: "Amiri Literary",                   css: "'Amiri', Georgia, serif",             boost: 0.06 },
+    plex:         { id: "plex",         label: "IBM Plex Clean",                   css: "'IBM Plex Sans Arabic', -apple-system, sans-serif", boost: 0 }
   };
 
   const CHARACTERS = {
@@ -496,6 +497,11 @@
 
   let st = (() => {
     try {
+      const parsed = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+      if (!parsed.fontV78Applied) {
+        parsed.font = "caveat";
+        parsed.fontV78Applied = true;
+      }
       return Object.assign({
         bookId: "war_and_peace",
         chIdx: 0,
@@ -506,18 +512,19 @@
         langFilter: "en", // en | de | fr | it | ru | zh
         theme: "forest",
         layout: "single",
-        font: "source_serif",
-        fontSize: 1.12,
-        lineHeight: 1.95,
+        font: "caveat",
+        fontV78Applied: true,
+        fontSize: 1.14,
+        lineHeight: 1.85,
         pageWidth: 760,
         readRate: 0.96,
         doneChapters: {},
         wordStatus: {},
         highlights: {},
         quizPicks: {}
-      }, JSON.parse(localStorage.getItem(STORE_KEY) || "{}"));
+      }, parsed);
     } catch (_) {
-      return { bookId: "war_and_peace", chIdx: 0, showAr: true, showC1Inline: true, autoBookTheme: true, diffFilter: "all", theme: "forest", layout: "single", font: "source_serif", fontSize: 1.12, lineHeight: 1.95, pageWidth: 760, readRate: 0.96, doneChapters: {}, wordStatus: {}, highlights: {}, quizPicks: {} };
+      return { bookId: "war_and_peace", chIdx: 0, showAr: true, showC1Inline: true, autoBookTheme: true, diffFilter: "all", langFilter: "en", theme: "forest", layout: "single", font: "caveat", fontV78Applied: true, fontSize: 1.14, lineHeight: 1.85, pageWidth: 760, readRate: 0.96, doneChapters: {}, wordStatus: {}, highlights: {}, quizPicks: {} };
     }
   })();
 
@@ -561,7 +568,7 @@
     return (full && full.length >= book.chapters.length) ? full : book.chapters;
   }
   function getTheme() { return THEMES[st.theme] || THEMES.parchment; }
-  function getFont() { return FONTS[st.font] || FONTS.source_serif; }
+  function getFont() { return FONTS[st.font] || FONTS.caveat; }
 
   // Automatically load the FULL pre-cached local JSON (data/classics/<bookId>.json) seamlessly!
   async function ensureFullBookLoaded(book, silent) {
@@ -661,11 +668,11 @@
         border: 1px solid var(--qr-accent, #B8860B) !important;
         box-shadow: 0 4px 14px rgba(0,0,0,0.2);
       }
-      .qr-book-p, .qr-book-p .qr-word { font-family: var(--qr-font, 'Source Serif 4', Georgia, serif) !important; }
+      .qr-book-p, .qr-book-p .qr-word { font-family: var(--qr-font, 'Caveat', 'Source Serif 4', cursive) !important; font-weight: 500; }
       .qr-dropcap-p::first-letter {
         float: left;
-        font-family: 'Source Serif 4', 'Amiri', Georgia, serif !important;
-        font-size: 3.35em;
+        font-family: var(--qr-font, 'Caveat', 'Source Serif 4', cursive) !important;
+        font-size: 3.1em;
         line-height: 0.82;
         padding: 3px 8px 0 0;
         margin: 0;
@@ -1280,7 +1287,7 @@
                   return `
                     <div id="qrPara_${idx}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px;padding:14px 16px;border-radius:14px;${activeStyle}border-bottom:1px solid ${th.border};">
                       <div style="direction:ltr;text-align:left;padding-inline-end:12px;border-inline-end:1px dashed ${th.border};">
-                        <p class="qr-book-p ${idx === 0 ? "qr-dropcap-p" : ""}" style="margin:0;font-size:${st.fontSize}rem;line-height:${st.lineHeight};">${renderClickableWords(p.en, idx === 0, th)}</p>
+                        <p class="qr-book-p ${idx === 0 ? "qr-dropcap-p" : ""}" style="margin:0;font-size:${Number((st.fontSize + (font.boost || 0)).toFixed(2))}rem;line-height:${st.lineHeight};">${renderClickableWords(p.en, idx === 0, th)}</p>
                         <div style="display:flex;gap:5px;margin-top:8px;">
                           <button type="button" class="qr-btn" style="padding:3px 8px;font-size:0.72rem;" onclick="QREADER.startReadAlong(${idx})">🔊 نطق</button>
                           <button type="button" class="qr-btn" style="padding:3px 7px;font-size:0.72rem;" onclick="QREADER.toggleHighlight(${idx},'gold')">🖍️</button>
@@ -1301,7 +1308,7 @@
                         <button type="button" class="qr-btn" style="padding:4px 7px;font-size:0.72rem;" title="استمع للفقرة بصوت Gradium Phonon" onclick="QREADER.startReadAlong(${idx})">🔊</button>
                         <button type="button" class="qr-btn" style="padding:3px 7px;font-size:0.7rem;" title="تظليل وحفظ الاقتباس" onclick="QREADER.toggleHighlight(${idx},'gold')">🖍️</button>
                       </div>
-                      <p class="qr-book-p ${idx === 0 ? "qr-dropcap-p" : ""}" style="margin:0;font-size:${st.fontSize}rem;line-height:${st.lineHeight};text-align:left;flex:1;">
+                      <p class="qr-book-p ${idx === 0 ? "qr-dropcap-p" : ""}" style="margin:0;font-size:${Number((st.fontSize + (font.boost || 0)).toFixed(2))}rem;line-height:${st.lineHeight};text-align:left;flex:1;">
                         ${renderClickableWords(p.en, idx === 0, th)}
                       </p>
                     </div>
