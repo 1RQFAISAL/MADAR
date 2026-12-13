@@ -1,14 +1,78 @@
 /* ============================================================================
- * MADAR GRAND CLASSIC READER (v73 — window.QREADER)
- * Inspired by Grand Old Books (grandoldbooks.com) + Supercharged with MADAR's
- * 24kHz Gradium Phonon Read-Along, Click-Any-Word C1 Dictionary + Arabic + SRS,
- * Paragraph-by-Paragraph Arabic Translation, Reading Time/Pages & Full 365-Ch Loader!
+ * MADAR GRAND CLASSIC READER — HEIRLOOM ILLUSTRATED EDITION (v74 — window.QREADER)
+ * Complete Grand Old Books Experience + MADAR C1 Mastery Engine:
+ *   - 6 Luxury Editorial Themes (Parchment, Sepia Linen, Imperial Forest, Midnight Folio, Candlelight Velvet, Crisp Gallery)
+ *   - 3 Book Layouts (Single Heirloom Page w/ Illuminated Drop Cap, Open 2-Page Bilingual Spread, Cinema Focus Mode)
+ *   - 4 Editorial Fonts (Source Serif 4, Georgia Classic, Amiri Literary, IBM Plex) + Size, Line Height & Width Controls
+ *   - 13 Bespoke Museum Oil Paintings & Character Portraits (War & Peace Ch1-3 + 4 Portraits + 6 Classics Bookplates)
+ *   - Interactive Chapter TOC Drawer + Character Visual Encyclopedia + Color Highlights/Bookmarks + 24kHz Phonon Read-Along
  * ============================================================================ */
 (function () {
   "use strict";
 
-  const STORE_KEY = "madar_classic_reader_v73";
+  const STORE_KEY = "madar_classic_reader_v74";
   const SRS_KEY = "madar_anki_imported_v48";
+
+  const THEMES = {
+    parchment: { id: "parchment", name: "ورق مطبوع", swatch: "#FAF6EE", bg: "#FAF6EE", surface: "#F3EBDC", ink: "#1F1A14", muted: "#6B5E4F", accent: "#B8860B", border: "rgba(184,134,11,0.34)", arBg: "rgba(184,134,11,0.08)", isDark: false },
+    sepia:     { id: "sepia",     name: "بردي كلاسيكي", swatch: "#F1E6D0", bg: "#F1E6D0", surface: "#E7D7B9", ink: "#2B2118", muted: "#6E5A44", accent: "#9A6B2F", border: "rgba(154,107,47,0.40)", arBg: "rgba(154,107,47,0.10)", isDark: false },
+    forest:    { id: "forest",    name: "صالون بطرسبرغ", swatch: "#0D1F1A", bg: "#0D1F1A", surface: "#132C25", ink: "#ECE5D5", muted: "#A3B8AE", accent: "#D4AF37", border: "rgba(212,175,55,0.38)", arBg: "rgba(212,175,55,0.10)", isDark: true },
+    midnight:  { id: "midnight",  name: "منتصف الليل", swatch: "#0B1120", bg: "#0B1120", surface: "#131C31", ink: "#E2E8F0", muted: "#94A3B8", accent: "#EAB308", border: "rgba(234,179,8,0.34)", arBg: "rgba(234,179,8,0.10)", isDark: true },
+    velvet:    { id: "velvet",    name: "مخمل الشموع", swatch: "#1B1412", bg: "#1B1412", surface: "#271D1A", ink: "#F3E5D0", muted: "#BFA993", accent: "#D99B52", border: "rgba(217,155,82,0.38)", arBg: "rgba(217,155,82,0.11)", isDark: true },
+    clean:     { id: "clean",     name: "أبيض أكاديمي", swatch: "#FFFFFF", bg: "#FFFFFF", surface: "#F8FAFC", ink: "#111827", muted: "#64748B", accent: "#0F4C3A", border: "rgba(15,23,42,0.14)", arBg: "rgba(15,76,58,0.06)", isDark: false }
+  };
+
+  const FONTS = {
+    source_serif: { id: "source_serif", label: "Source Serif 4 (Grand Old Books)", css: "'Source Serif 4', Georgia, serif" },
+    georgia:      { id: "georgia",      label: "Georgia Heirloom",                 css: "Georgia, 'Times New Roman', serif" },
+    amiri:        { id: "amiri",        label: "Amiri Literary",                   css: "'Amiri', Georgia, serif" },
+    plex:         { id: "plex",         label: "IBM Plex Clean",                   css: "'IBM Plex Sans Arabic', -apple-system, sans-serif" }
+  };
+
+  const CHARACTERS = {
+    war_and_peace: [
+      {
+        id: "anna",
+        name: "Anna Pávlovna Schérer",
+        nameAr: "آنا بافلوفنا شيرير",
+        role: "Maid of Honor & St. Petersburg Salon Hostess",
+        roleAr: "وصيفة شرف الإمبراطورة ومضيفة أشهر صالون أرستقراطي (1805)",
+        img: "assets/classics/portrait_anna.jpg",
+        bioAr: "سيدة في الأربعين تفيض حماساً مصطنعاً، تفتتح الرواية بهجوم لاذع على نابليون («المسيح الدجال») وتدير محادثات النخبة بدقة مسرحية.",
+        c1Words: ["enthusiast", "vocation", "indignation", "soirée"]
+      },
+      {
+        id: "vasili",
+        name: "Prince Vasíli Kurágin",
+        nameAr: "الأمير فاسيلي كوراغين",
+        role: "Elder Imperial Courtier & Pragmatic Schemer",
+        roleAr: "رجل بلاط نافذ ودبلوماسي بارد يبحث عن مصالح أبنائه",
+        img: "assets/classics/portrait_vasili.jpg",
+        bioAr: "يتحدث بفتور كممثل يكرر دوراً محفوظاً؛ لا يهمه مصير أوروبا بقدر ما يهمه تأمين مناصب وميراث لأبنائه هيلين وهيبوليت وأناتول.",
+        c1Words: ["disconcerted", "languid", "courtier", "complacently"]
+      },
+      {
+        id: "pierre",
+        name: "Pierre Bezúkhov",
+        nameAr: "بيير بيزوخوف",
+        role: "The Sincere Seeker & Heir to Count Bezúkhov",
+        roleAr: "الشاب العفوي المثقف والوريث المرتقب لأضخم ثروة في روسيا",
+        img: "assets/classics/portrait_pierre.jpg",
+        bioAr: "عاد للتو من الخارج بنظارته المستديرة وبنيته الضخمة وقلبه الصادق؛ يقلق آنا بافلوفنا لأنه يتصرف بطبيعته خارج قواعد التصنّع.",
+        c1Words: ["observant", "illegitimate", "grandee", "sincere"]
+      },
+      {
+        id: "andrew",
+        name: "Prince Andrew Bolkónski",
+        nameAr: "الأمير أندريه بولكونسكي",
+        role: "Aide-de-Camp to General Kutúzov",
+        roleAr: "ضابط أرستقراطي وسيم وياور الجنرال كوتوزوف في الحرب",
+        img: "assets/classics/portrait_andrew.jpg",
+        bioAr: "يضجر بشدة من تفاهة الصالونات وزواجه الممل، ويتوق للمجد الحقيقي في ساحة المعركة — ولا يبتسم بصدق إلا لصديقه الحميم بيير.",
+        c1Words: ["weary", "tedious", "measured", "grimace"]
+      }
+    ]
+  };
 
   const C1_GLOSSARY = {
     sovereign: { ar: "الملك / صاحب السيادة", level: "C1", note: "Formal monarch or supreme ruler" },
@@ -16,43 +80,29 @@
     buonaparte: { ar: "بونابرت (نابليون — بالتهجئة الإيطالية تحقيراً)", level: "C2", note: "Russian aristocrats used the Italian spelling to belittle Napoleon" },
     antichrist: { ar: "المسيح الدجال (وصفهم لنابليون عام 1805)", level: "C1", note: "Used dramatically by Anna Pavlovna to denounce Napoleon" },
     disconcerted: { ar: "مرتبك / منزعج بشكل مفاجئ", level: "C1", note: "Unsettled or thrown off balance" },
-    allude: { ar: "يلمّح إلى / يشير بصورة غير مباشرة", level: "C1", note: "Refer indirectly (allude to)" },
-    alluding: { ar: "مُلمّحاً إلى", level: "C1", note: "Indirectly referring to" },
-    soirée: { ar: "أمسية راقية / حفل مسائي", level: "C1", note: "Formal evening social gathering" },
-    soiree: { ar: "أمسية راقية / حفل مسائي", level: "C1", note: "Formal evening social gathering" },
-    impetuous: { ar: "مندفع / متهور بلا تروٍّ", level: "C2", note: "Acting quickly without careful thought" },
-    pretext: { ar: "ذريعة / حجة واهية", level: "C1", note: "A reason given to hide the real motive" },
-    reproach: { ar: "عتاب / لوم", level: "C1", note: "Expression of disapproval or disappointment" },
-    countenance: { ar: "محيّا / ملامح الوجه", level: "C2", note: "A person's face or facial expression" },
-    enthusiast: { ar: "متحمس / شغوف بفكرة", level: "B2+", note: "Person filled with ardent zeal" },
-    indignation: { ar: "سخط / غضب شديد من الظلم", level: "C1", note: "Anger provoked by unfair treatment" },
-    solemn: { ar: "مهيب / جاد ورصين", level: "C1", note: "Formal, dignified, and deeply serious" },
-    acquaintance: { ar: "معرفة / شخص تعرفه سطحياً", level: "B2+", note: "Someone known slightly, not a close friend" },
-    condescend: { ar: "يتنازل بتعالٍ", level: "C2", note: "Act with patronizing superiority" },
-    eloquence: { ar: "فصاحة / بلاغة", level: "C1", note: "Fluent and persuasive speaking" },
-    aristocracy: { ar: "الطبقة الأرستقراطية / النبلاء", level: "C1", note: "Highest hereditary social class" },
-    horrors: { ar: "فظائع / أهوال", level: "B2+", note: "Atrocities or deeply shocking acts" },
-    atrocities: { ar: "فظائع / جرائم وحشية", level: "C1", note: "Extremely wicked or cruel acts" },
-    frighten: { ar: "يُخيف / يُرهب", level: "B1", note: "Cause sudden fear" },
-    fervor: { ar: "حماس متقد / غيرة شديدة", level: "C2", note: "Intense and passionate feeling" },
-    fervour: { ar: "حماس متقد / غيرة شديدة", level: "C2", note: "Intense and passionate feeling (UK)" },
-    invective: { ar: "هجاء لاذع / شتائم بليغة", level: "C2", note: "Insulting or abusive language" },
-    courtier: { ar: "رجل بلاط ملكي", level: "C1", note: "Advisor or attendant at a royal court" },
-    empress: { ar: "الإمبراطورة", level: "B2", note: "Female sovereign ruler of an empire" },
-    embassy: { ar: "سفارة", level: "B2", note: "Official diplomatic residence abroad" },
-    destiny: { ar: "مصير / قدر", level: "B2", note: "Events that will inevitably happen" },
-    magnanimous: { ar: "شهم / كريم النفس ومتسامح", level: "C2", note: "Generous and forgiving, especially toward a rival" },
-    epigram: { ar: "عبارة ساخرة موجزة ولاذعة", level: "C2", note: "A pithy, witty remark" },
-    languid: { ar: "فاتر / بطيء مسترخٍ", level: "C2", note: "Slow and relaxed, lacking energy" },
-    ennui: { ar: "ملل وجودي / سأم عميق", level: "C2", note: "Listlessness arising from dissatisfaction" },
-    melancholy: { ar: "كآبة هادئة / شجن", level: "C1", note: "Thoughtful, lingering sadness" },
-    exasperated: { ar: "مستفَزّ / غاضب بشدة", level: "C1", note: "Intensely irritated and frustrated" },
-    serene: { ar: "هادئ / صافٍ ومطمئن", level: "C1", note: "Calm, peaceful, and untroubled" },
-    refined: { ar: "راقٍ / مهذّب الذوق", level: "C1", note: "Elegant and cultured in manner" },
-    subtle: { ar: "دقيق / خفي وذكي", level: "C1", note: "Delicate and not immediately obvious" },
-    usurper: { ar: "غاصب للعرش / مستولٍ بغير حق", level: "C2", note: "One who takes power illegally" },
-    profound: { ar: "عميق جداً", level: "C1", note: "Very great or intense; intellectually deep" },
-    diplomatic: { ar: "دبلوماسي / لبق سياسياً", level: "B2+", note: "Skilled in sensitive negotiations" }
+    virulent: { ar: "لاذع / شديد السمّية والعدائية", level: "C2", note: "Bitterly hostile or intensely sharp" },
+    infamies: { ar: "مخازٍ / جرائم مشينة", level: "C2", note: "Evil or wicked acts bringing disgrace" },
+    perpetrated: { ar: "اقترف / ارتكب (جرماً)", level: "C1", note: "Carried out a harmful or illegal act" },
+    complacently: { ar: "برضاً ذاتي مريح / بتعالٍ هادئ", level: "C1", note: "With smug or uncritical satisfaction" },
+    discerned: { ar: "أُدرِك / لوحِظ بدقة", level: "C1", note: "Perceived or recognized subtly" },
+    listless: { ar: "فاتر / عديم الحماس والطاقة", level: "C2", note: "Lacking energy or enthusiasm" },
+    languidly: { ar: "بفتور وتراخٍ متعمّد", level: "C2", note: "Slowly and without vigor" },
+    vocation: { ar: "رسالة حياتية / دعوة مهنية", level: "C1", note: "A strong feeling of suitability for a calling" },
+    wearisome: { ar: "مُضجر / مُتعب للروح", level: "C1", note: "Causing one to feel tired or bored" },
+    patronizing: { ar: "متعالٍ بلطف مصطنع", level: "C1", note: "Treating others with apparent kindness that betrays superiority" },
+    forsake: { ar: "يتخلى عن / يهجر", level: "C2", note: "Abandon or leave entirely" },
+    grandee: { ar: "عظيم من كبار النبلاء", level: "C2", note: "A nobleman of the highest rank" },
+    hierarchy: { ar: "تراتبية هرمية / سلّم المراتب", level: "C1", note: "System of ranked status" },
+    accorded: { ar: "مُنِح / خُصّص له", level: "C1", note: "Given or granted formally" },
+    tedious: { ar: "رتيب وممل للغاية", level: "C1", note: "Too long, slow, or dull" },
+    grimace: { ar: "تكشيرة انزعاج أو اشمئزاز", level: "C1", note: "An ugly, twisted expression of disgust or pain" },
+    garret: { ar: "علّية ضيقة تحت السقف", level: "C2", note: "A top-floor or attic room, typically small and dismal" },
+    abject: { ar: "ذليل / بائس للغاية", level: "C2", note: "Experienced to the maximum degree; utterly degraded" },
+    hypochondria: { ar: "وسواس مرضي / قلق مفرط", level: "C2", note: "Abnormal anxiety about one's health" },
+    deliberations: { ar: "مداولات / تخطيط متأنٍّ", level: "C1", note: "Long and careful consideration or discussion" },
+    eclipses: { ar: "يتفوق على / يحجب بريقه", level: "C1", note: "Deprives of significance by outshining" },
+    predominates: { ar: "يهيمن / يغلب", level: "C1", note: "Is the strongest or main element" },
+    distinction: { ar: "فارق دقيق / تمييز جوهري", level: "C1", note: "A clear difference or contrast between similar things" }
   };
 
   const BOOKS = [
@@ -65,6 +115,8 @@
       authorAr: "ليو تولستوي",
       year: "1869",
       level: "C1–C2",
+      audioHrs: "61h audio",
+      coverImg: "assets/classics/wp_ch1.jpg",
       sourceUrl: "https://grandoldbooks.com/read/war-and-peace/1/book-one-part-1/1/antichrist-in-petersburg",
       totalChaptersHint: 365,
       chapters: [
@@ -74,6 +126,8 @@
           num: 1,
           title: "Antichrist in Petersburg",
           titleAr: "المسيح الدجال في بطرسبرغ — أمسية آنا بافلوفنا (يوليو 1805)",
+          img: "assets/classics/wp_ch1.jpg",
+          imgCaption: "Anna Pávlovna Schérer's candlelit St. Petersburg drawing room, July 1805 — Prince Vasíli Kurágin arrives first.",
           readMin: 11,
           pages: 8,
           summaryAr: "تفتتح الرواية في صالون آنا بافلوفنا شيرير الأرستقراطي بسانت بطرسبرغ عام 1805، حيث تهاجم نابليون وتناقش مع الأمير فاسيلي كوراغين مستقبل أوروبا ومصالح أبنائه الأرستقراطية.",
@@ -146,6 +200,8 @@
           num: 2,
           title: "The Salon Fills & Pierre's Arrival",
           titleAr: "امتلاء الصالون ووصول بيير بيزوخوف",
+          img: "assets/classics/wp_ch2.jpg",
+          imgCaption: "Pierre Bezúkhov steps across the threshold of Petersburg's most glittering aristocratic salon.",
           readMin: 9,
           pages: 6,
           summaryAr: "تتوافد الشخصيات الأرستقراطية إلى صالون آنا بافلوفنا، ويدخل الشاب الضخم الخجول بيير بيزوخوف — الابن غير الشرعي لأحد أغنى نبلاء روسيا — مسبباً قلقاً خفياً للمضيفة بسبب صراحته وعفويته.",
@@ -186,6 +242,8 @@
           num: 3,
           title: "Prince Andrew Arrives",
           titleAr: "وصول الأمير أندريه بولكونسكي",
+          img: "assets/classics/wp_ch3.jpg",
+          imgCaption: "By the palace window overlooking twilight St. Petersburg, Prince Andrew's weary reserve melts into a genuine smile for Pierre.",
           readMin: 10,
           pages: 7,
           summaryAr: "يدخل الأمير أندريه بولكونسكي بملامحه الحادة ونظرته الساخرة الملل من حياة الصالونات الفارغة، لكنه يبتسم بصدق ودفء حين يلتقي بصديقه بيير.",
@@ -231,6 +289,8 @@
       authorAr: "فيودور دوستويفسكي",
       year: "1866",
       level: "C1",
+      audioHrs: "22h audio",
+      coverImg: "assets/classics/book_crime.jpg",
       sourceUrl: "https://grandoldbooks.com",
       totalChaptersHint: 39,
       chapters: [
@@ -240,22 +300,15 @@
           num: 1,
           title: "The Heat of July in Petersburg",
           titleAr: "قيظ يوليو في بطرسبرغ — خروج راسكولنيكوف",
+          img: "assets/classics/book_crime.jpg",
+          imgCaption: "A brooding student walks along a sun-baked St. Petersburg canal bridge at dusk, July 1865.",
           readMin: 10,
           pages: 7,
           summaryAr: "يخرج الطالب الفقير راسكولنيكوف من غرفته الضيقة في بطرسبرغ وهو غارق في أفكاره القلقة متجنباً صاحبة السكن.",
           paragraphs: [
-            {
-              en: "On an exceptionally hot evening early in July a young man came out of the garret in which he lodged in S. Place and walked slowly, as though in hesitation, towards K. bridge.",
-              ar: "في مساء شديد الحرارة من أوائل يوليو، خرج شاب من العلية الضيقة التي يستأجرها في شارع «س»، ومشى ببطء وكأنه متردد نحو جسر «ك»."
-            },
-            {
-              en: "He had successfully avoided meeting his landlady on the staircase. His garret was under the roof of a high, five-storied house and was more like a cupboard than a room. He was hopelessly in debt to his landlady, and was afraid of meeting her.",
-              ar: "نجح في تجنّب لقاء صاحبة المنزل على الدرج. كانت عليّته تحت سطح مبنى مرتفع من خمسة طوابق، أشبه بخزانة منها بغرفة؛ وكان غارقاً في الديون لصاحبة السكن ويخشى مواجهتها."
-            },
-            {
-              en: "This was not because he was cowardly and abject, quite the contrary; but for some time past he had been in an overstrained irritable condition, verging on hypochondria. He had become so completely absorbed in himself, and isolated from his fellows that he dreaded meeting, not only his landlady, but anyone at all.",
-              ar: "ولم يكن ذلك لأنه جبان أو ذليل، بل على العكس تماماً؛ غير أنه كان منذ مدة في حالة توتر حاد وهياج تقارب الوسواس، وقد استغرق في ذاته وانعزل عن الناس حتى بات يخشى لقاء أي إنسان."
-            }
+            { en: "On an exceptionally hot evening early in July a young man came out of the garret in which he lodged in S. Place and walked slowly, as though in hesitation, towards K. bridge.", ar: "في مساء شديد الحرارة من أوائل يوليو، خرج شاب من العلية الضيقة التي يستأجرها في شارع «س»، ومشى ببطء وكأنه متردد نحو جسر «ك»." },
+            { en: "He had successfully avoided meeting his landlady on the staircase. His garret was under the roof of a high, five-storied house and was more like a cupboard than a room. He was hopelessly in debt to his landlady, and was afraid of meeting her.", ar: "نجح في تجنّب لقاء صاحبة المنزل على الدرج. كانت عليّته تحت سطح مبنى مرتفع من خمسة طوابق، أشبه بخزانة منها بغرفة؛ وكان غارقاً في الديون لصاحبة السكن ويخشى مواجهتها." },
+            { en: "This was not because he was cowardly and abject, quite the contrary; but for some time past he had been in an overstrained irritable condition, verging on hypochondria. He had become so completely absorbed in himself, and isolated from his fellows that he dreaded meeting, not only his landlady, but anyone at all.", ar: "ولم يكن ذلك لأنه جبان أو ذليل، بل على العكس تماماً؛ غير أنه كان منذ مدة في حالة توتر حاد وهياج تقارب الوسواس، وقد استغرق في ذاته وانعزل عن الناس حتى بات يخشى لقاء أي إنسان." }
           ],
           quiz: []
         }
@@ -270,6 +323,8 @@
       authorAr: "جين أوستن",
       year: "1813",
       level: "B2–C1",
+      audioHrs: "13h audio",
+      coverImg: "assets/classics/book_pride.jpg",
       sourceUrl: "https://grandoldbooks.com",
       totalChaptersHint: 61,
       chapters: [
@@ -279,18 +334,14 @@
           num: 1,
           title: "A Truth Universally Acknowledged",
           titleAr: "حقيقة معترف بها عالمياً — وصول السيد بينغلي",
+          img: "assets/classics/book_pride.jpg",
+          imgCaption: "An English Regency country estate bathed in golden evening light.",
           readMin: 6,
           pages: 4,
           summaryAr: "تبدأ جين أوستن بأشهر جملة ساخرة في الأدب الإنجليزي وحوار لاذع بين السيد والسيدة بينيت حول الجار الثري الجديد.",
           paragraphs: [
-            {
-              en: "It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.",
-              ar: "إنها حقيقة معترف بها عالمياً: أن أي رجل أعزب يملك ثروة طائلة لا بد أنه يبحث عن زوجة."
-            },
-            {
-              en: "However little known the feelings or views of such a man may be on his first entering a neighbourhood, this truth is so well fixed in the minds of the surrounding families, that he is considered the rightful property of some one or other of their daughters.",
-              ar: "ومهما كانت مشاعر هذا الرجل أو آراؤه مجهولة عند أول دخوله إلى الحي، فإن هذه الحقيقة راسخة في أذهان الأسر المجاورة حتى يعدّونه ملكاً مشروعاً لإحدى بناتهم."
-            }
+            { en: "It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.", ar: "إنها حقيقة معترف بها عالمياً: أن أي رجل أعزب يملك ثروة طائلة لا بد أنه يبحث عن زوجة." },
+            { en: "However little known the feelings or views of such a man may be on his first entering a neighbourhood, this truth is so well fixed in the minds of the surrounding families, that he is considered the rightful property of some one or other of their daughters.", ar: "ومهما كانت مشاعر هذا الرجل أو آراؤه مجهولة عند أول دخوله إلى الحي، فإن هذه الحقيقة راسخة في أذهان الأسر المجاورة حتى يعدّونه ملكاً مشروعاً لإحدى بناتهم." }
           ],
           quiz: []
         }
@@ -305,6 +356,8 @@
       authorAr: "ماركوس أوريليوس",
       year: "180 AD",
       level: "C1",
+      audioHrs: "5h audio",
+      coverImg: "assets/classics/book_meditations.jpg",
       sourceUrl: "https://grandoldbooks.com",
       totalChaptersHint: 12,
       chapters: [
@@ -314,18 +367,14 @@
           num: 1,
           title: "Begin the Morning by Saying to Thyself",
           titleAr: "ابدأ صباحك بمخاطبة نفسك — الحكمة الرواقية",
+          img: "assets/classics/book_meditations.jpg",
+          imgCaption: "By oil lamp inside an imperial campaign tent on the northern frontier, Marcus Aurelius writes to himself.",
           readMin: 5,
           pages: 3,
           summaryAr: "مذكرة الإمبراطور الفيلسوف اليومية للتحكم في الانفعالات والتعامل بحكمة وهدوء مع ضغوط القيادة والناس.",
           paragraphs: [
-            {
-              en: "Begin the morning by saying to thyself, I shall meet with the busybody, the ungrateful, arrogant, deceitful, envious, unsocial. All these things happen to them by reason of their ignorance of what is good and evil.",
-              ar: "ابدأ صباحك بقولك لنفسك: سألتقي اليوم بالفضولي والجاحد والمتعجرف والمخادع والحسود والمنغلق. وكل ذلك يقع منهم بسبب جهلهم بحقيقة الخير والشر."
-            },
-            {
-              en: "You have power over your mind—not outside events. Realize this, and you will find strength.",
-              ar: "أنت تملك السيطرة على عقلك لا على الأحداث الخارجية؛ أدرك هذه الحقيقة وستجد القوة الحقيقية."
-            }
+            { en: "Begin the morning by saying to thyself, I shall meet with the busybody, the ungrateful, arrogant, deceitful, envious, unsocial. All these things happen to them by reason of their ignorance of what is good and evil.", ar: "ابدأ صباحك بقولك لنفسك: سألتقي اليوم بالفضولي والجاحد والمتعجرف والمخادع والحسود والمنغلق. وكل ذلك يقع منهم بسبب جهلهم بحقيقة الخير والشر." },
+            { en: "You have power over your mind—not outside events. Realize this, and you will find strength.", ar: "أنت تملك السيطرة على عقلك لا على الأحداث الخارجية؛ أدرك هذه الحقيقة وستجد القوة الحقيقية." }
           ],
           quiz: []
         }
@@ -340,6 +389,8 @@
       authorAr: "سون تزو",
       year: "5th c. BC",
       level: "B2–C1",
+      audioHrs: "2h audio",
+      coverImg: "assets/classics/book_artofwar.jpg",
       sourceUrl: "https://grandoldbooks.com",
       totalChaptersHint: 13,
       chapters: [
@@ -349,18 +400,14 @@
           num: 1,
           title: "Laying Plans",
           titleAr: "وضع الخطط والتقدير الاستراتيجي",
+          img: "assets/classics/book_artofwar.jpg",
+          imgCaption: "Misty mountain ridges overlooking a serene river valley — classical Chinese strategic reflection.",
           readMin: 6,
           pages: 4,
           summaryAr: "المبادئ الخمسة للاستراتيجية والتخطيط قبل أي تحرك — ممتاز لمفردات القيادة والإدارة العليا C1.",
           paragraphs: [
-            {
-              en: "Sun Tzu said: The art of war is of vital importance to the State. It is a matter of life and death, a road either to safety or to ruin. Hence it is a subject of inquiry which can on no account be neglected.",
-              ar: "قال سون تزو: فن الحرب ذو أهمية حيوية للدولة؛ إنه مسألة حياة أو موت، وطريق إما إلى السلامة أو إلى الهلاك، ولذلك فهو موضوع دراسة لا يجوز إهماله بأي حال."
-            },
-            {
-              en: "The art of war, then, is governed by five constant factors, to be taken into account in one’s deliberations, when seeking to determine the conditions obtaining in the field.",
-              ar: "وبناءً على ذلك، تحكم فنَّ الحرب خمسة عوامل ثابتة يجب أخذها في الحسبان عند التخطيط لتقدير ظروف الميدان."
-            }
+            { en: "Sun Tzu said: The art of war is of vital importance to the State. It is a matter of life and death, a road either to safety or to ruin. Hence it is a subject of inquiry which can on no account be neglected.", ar: "قال سون تزو: فن الحرب ذو أهمية حيوية للدولة؛ إنه مسألة حياة أو موت، وطريق إما إلى السلامة أو إلى الهلاك، ولذلك فهو موضوع دراسة لا يجوز إهماله بأي حال." },
+            { en: "The art of war, then, is governed by five constant factors, to be taken into account in one’s deliberations, when seeking to determine the conditions obtaining in the field.", ar: "وبناءً على ذلك، تحكم فنَّ الحرب خمسة عوامل ثابتة يجب أخذها في الحسبان عند التخطيط لتقدير ظروف الميدان." }
           ],
           quiz: []
         }
@@ -375,6 +422,8 @@
       authorAr: "ألكسندر دوما",
       year: "1844",
       level: "B2–C1",
+      audioHrs: "52h audio",
+      coverImg: "assets/classics/book_montecristo.jpg",
       sourceUrl: "https://grandoldbooks.com",
       totalChaptersHint: 117,
       chapters: [
@@ -384,18 +433,14 @@
           num: 1,
           title: "Marseilles — The Arrival",
           titleAr: "مرسيليا — وصول السفينة «فرعون»",
+          img: "assets/classics/book_montecristo.jpg",
+          imgCaption: "The three-masted Pharaon enters Marseille harbor past the sunlit limestone fortress of Château d'If.",
           readMin: 9,
           pages: 6,
           summaryAr: "وصول الشاب إدموند دانتيس إلى ميناء مرسيليا عام 1815 وبداية أعظم قصة صبر وتخطيط في الأدب العالمي.",
           paragraphs: [
-            {
-              en: "On the 24th of February, 1815, the look-out at Notre-Dame de la Garde signalled the three-master, the Pharaon from Smyrna, Trieste, and Naples.",
-              ar: "في الرابع والعشرين من فبراير عام 1815، أعلن برج المراقبة في نوتردام دو لا غارد قدوم السفينة ذات الصواري الثلاث «فرعون» القادمة من إزمير وترييستي ونابولي."
-            },
-            {
-              en: "As usual, a pilot put off immediately, and rounding the Château d’If, got on board the vessel between Cape Morgion and Rion island.",
-              ar: "وكالعادة، انطلق مرشد بحري فوراً ودار حول قلعة «إيف» وصعد على متن السفينة بين رأس مورجيون وجزيرة ريون."
-            }
+            { en: "On the 24th of February, 1815, the look-out at Notre-Dame de la Garde signalled the three-master, the Pharaon from Smyrna, Trieste, and Naples.", ar: "في الرابع والعشرين من فبراير عام 1815، أعلن برج المراقبة في نوتردام دو لا غارد قدوم السفينة ذات الصواري الثلاث «فرعون» القادمة من إزمير وترييستي ونابولي." },
+            { en: "As usual, a pilot put off immediately, and rounding the Château d’If, got on board the vessel between Cape Morgion and Rion island.", ar: "وكالعادة، انطلق مرشد بحري فوراً ودار حول قلعة «إيف» وصعد على متن السفينة بين رأس مورجيون وجزيرة ريون." }
           ],
           quiz: []
         }
@@ -410,6 +455,8 @@
       authorAr: "آرثر كونان دويل",
       year: "1892",
       level: "B2–C1",
+      audioHrs: "11h audio",
+      coverImg: "assets/classics/book_sherlock.jpg",
       sourceUrl: "https://grandoldbooks.com",
       totalChaptersHint: 12,
       chapters: [
@@ -419,18 +466,14 @@
           num: 1,
           title: "A Scandal in Bohemia",
           titleAr: "فضيحة في بوهيميا — فن الملاحظة والاستنتاج",
+          img: "assets/classics/book_sherlock.jpg",
+          imgCaption: "Gaslamp mist along Victorian Baker Street as a hansom cab draws near 221B.",
           readMin: 12,
           pages: 9,
           summaryAr: "الفرق الشهير بين «الرؤية» و«الملاحظة الدقيقة» — نص إنجليزي رائع لبناء دقة القراءة الاستنتاجية C1.",
           paragraphs: [
-            {
-              en: "To Sherlock Holmes she is always THE woman. I have seldom heard him mention her under any other name. In his eyes she eclipses and predominates the whole of her sex.",
-              ar: "بالنسبة لشيرلوك هولمز، كانت دائماً «المرأة»؛ ونادراً ما سمعته يذكرها بأي اسم آخر، ففي عينيه كانت تتفوق على سائر بنات جنسها."
-            },
-            {
-              en: "“You see, but you do not observe. The distinction is clear. For example, you have frequently seen the steps which lead up from the hall to this room. How many are there?”",
-              ar: "«أنت ترى لكنك لا تلاحظ، والفرق واضح! على سبيل المثال، لقد رأيت مراراً الدرجات التي تصعد من الردهة إلى هذه الغرفة — كم عددها؟»"
-            }
+            { en: "To Sherlock Holmes she is always THE woman. I have seldom heard him mention her under any other name. In his eyes she eclipses and predominates the whole of her sex.", ar: "بالنسبة لشيرلوك هولمز، كانت دائماً «المرأة»؛ ونادراً ما سمعته يذكرها بأي اسم آخر، ففي عينيه كانت تتفوق على سائر بنات جنسها." },
+            { en: "“You see, but you do not observe. The distinction is clear. For example, you have frequently seen the steps which lead up from the hall to this room. How many are there?”", ar: "«أنت ترى لكنك لا تلاحظ، والفرق واضح! على سبيل المثال، لقد رأيت مراراً الدرجات التي تصعد من الردهة إلى هذه الغرفة — كم عددها؟»" }
           ],
           quiz: []
         }
@@ -444,40 +487,46 @@
         bookId: "war_and_peace",
         chIdx: 0,
         showAr: true,
-        fontSize: 1.06,
-        theme: "paper", // paper | dark | clean
+        theme: "parchment",
+        layout: "single", // single | spread | cinema
+        font: "source_serif",
+        fontSize: 1.12,
+        lineHeight: 1.92,
+        pageWidth: 740,
         readRate: 0.96,
         doneChapters: {},
-        wordStatus: {}, // word -> 'learning' | 'known'
+        wordStatus: {},
+        highlights: {}, // "book:ch:pIdx" -> { color, text, bookTitle, chTitle }
         quizPicks: {}
       }, JSON.parse(localStorage.getItem(STORE_KEY) || "{}"));
     } catch (_) {
-      return { bookId: "war_and_peace", chIdx: 0, showAr: true, fontSize: 1.06, theme: "paper", readRate: 0.96, doneChapters: {}, wordStatus: {}, quizPicks: {} };
+      return { bookId: "war_and_peace", chIdx: 0, showAr: true, theme: "parchment", layout: "single", font: "source_serif", fontSize: 1.12, lineHeight: 1.92, pageWidth: 740, readRate: 0.96, doneChapters: {}, wordStatus: {}, highlights: {}, quizPicks: {} };
     }
   })();
 
   let hostEl = null;
-  let selectedWord = null; // { word, ar, level, note, loading }
+  let selectedWord = null;
+  let selectedChar = null;
+  let drawerMode = ""; // "" | "toc" | "chars" | "highlights" | "design" | "shelf"
   let activeParaIdx = -1;
+  let cinemaIdx = 0;
   let readAlongActive = false;
   let loadingFullBook = false;
   let translatingParaIdx = -1;
-  const dynamicBooks = {}; // bookId -> parsed full chapter array from Project Gutenberg
+  const dynamicBooks = {};
 
   function save() {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (_) {}
   }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]); }
   function toast(m, k) { if (typeof window.showToast === "function") window.showToast(m, k); }
-
-  function getBook() {
-    return BOOKS.find((b) => b.id === st.bookId) || BOOKS[0];
-  }
+  function getBook() { return BOOKS.find((b) => b.id === st.bookId) || BOOKS[0]; }
   function getChapters(book) {
     const dyn = dynamicBooks[book.id];
-    if (dyn && dyn.length > book.chapters.length) return dyn;
-    return book.chapters;
+    return (dyn && dyn.length > book.chapters.length) ? dyn : book.chapters;
   }
+  function getTheme() { return THEMES[st.theme] || THEMES.parchment; }
+  function getFont() { return FONTS[st.font] || FONTS.source_serif; }
 
   function speak(text, onEnd) {
     if (window.QuinqueAudio && window.QuinqueAudio.speak) {
@@ -492,7 +541,8 @@
     }
   }
 
-  function renderClickableWords(enText) {
+  function renderClickableWords(enText, useDropCap, th) {
+    let didDropCap = false;
     return enText.split(/(\s+)/).map((tok) => {
       if (/^\s+$/.test(tok)) return tok;
       const clean = tok.replace(/^[^A-Za-zÀ-ÿ'-]+|[^A-Za-zÀ-ÿ'-]+$/g, "");
@@ -501,9 +551,18 @@
       const isC1 = Boolean(C1_GLOSSARY[low]);
       const ws = st.wordStatus[low] || "";
       let style = "cursor:pointer;border-radius:4px;padding:0 2px;transition:background 0.14s;";
-      if (ws === "known") style += "background:rgba(16,185,129,0.18);";
-      else if (ws === "learning") style += "background:rgba(234,179,8,0.28);border-bottom:1.5px solid #eab308;";
-      else if (isC1) style += "border-bottom:1.5px dotted rgba(217,119,6,0.72);";
+      if (ws === "known") style += "background:rgba(16,185,129,0.2);";
+      else if (ws === "learning") style += "background:rgba(234,179,8,0.3);border-bottom:1.5px solid #eab308;";
+      else if (isC1) style += `border-bottom:1.5px dotted ${th.accent};`;
+
+      if (useDropCap && !didDropCap) {
+        didDropCap = true;
+        const m = tok.match(/^([^A-Za-z]*)([A-Za-z])(.*)$/);
+        if (m) {
+          const lead = m[1], first = m[2], rest = m[3];
+          return `<span class="qr-word" style="${style}" onclick="QREADER.inspectWord('${esc(clean).replace(/'/g, "\\'")}')"><span style="float:left;font-size:3.25em;line-height:0.84;padding:4px 10px 0 0;font-family:'Source Serif 4','Amiri',Georgia,serif;font-weight:700;color:${th.accent};text-shadow:0 2px 10px rgba(184,134,11,0.22);">${esc(lead + first)}</span>${esc(rest)}</span>`;
+        }
+      }
       return `<span class="qr-word" style="${style}" onclick="QREADER.inspectWord('${esc(clean).replace(/'/g, "\\'")}')">${esc(tok)}</span>`;
     }).join("");
   }
@@ -516,13 +575,9 @@
     selectedWord = hit
       ? { word: clean, ar: hit.ar, level: hit.level, note: hit.note, loading: false }
       : { word: clean, ar: "⏳ جاري الترجمة الفورية...", level: "EN", note: "اضغط 🔊 للنطق أو ⭐ للحفظ في SRS", loading: true };
-    if (!st.wordStatus[low]) {
-      st.wordStatus[low] = "learning";
-      save();
-    }
+    if (!st.wordStatus[low]) { st.wordStatus[low] = "learning"; save(); }
     render();
     speak(clean);
-
     if (!hit) {
       try {
         const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=en|ar`).then((x) => x.json());
@@ -534,7 +589,7 @@
         }
       } catch (_) {
         if (selectedWord && selectedWord.word.toLowerCase() === low) {
-          selectedWord.ar = "اضغط على المترجم أو احفظ الكلمة للمراجعة";
+          selectedWord.ar = "اضغط 🔊 للنطق أو ⭐ للحفظ في SRS";
           selectedWord.loading = false;
           render();
         }
@@ -551,28 +606,37 @@
       }
       st.wordStatus[String(word).toLowerCase()] = "learning";
       save();
-      toast(`⭐ تم حفظ «${word}» في بطاقات المراجعة SRS / Anki!`, "ok");
+      toast(`⭐ تم حفظ «${word}» في بطاقات SRS / Anki!`, "ok");
       render();
     } catch (_) {}
   }
 
-  function markWordKnown(word) {
-    st.wordStatus[String(word).toLowerCase()] = "known";
+  function toggleHighlight(pIdx, color) {
+    const book = getBook();
+    const ch = getChapters(book)[st.chIdx];
+    const p = ch && ch.paragraphs[pIdx];
+    if (!p) return;
+    const k = `${book.id}:${ch.id}:${pIdx}`;
+    if (st.highlights[k] && st.highlights[k].color === color) {
+      delete st.highlights[k];
+      toast("تم إزالة التظليل.", "ok");
+    } else {
+      st.highlights[k] = { color, text: p.en.slice(0, 220), ar: (p.ar || "").slice(0, 180), bookTitle: book.title, chTitle: ch.title, bookId: book.id, chIdx: st.chIdx };
+      toast("🖍️ تم حفظ الاقتباس في مفضلة التظليلات!", "ok");
+    }
     save();
-    toast(`✅ تم تعليم «${word}» ككلمة متقَنة!`, "ok");
     render();
   }
 
   async function translateParagraphLive(pIdx) {
     const book = getBook();
-    const ch = getChapters(book)[st.chIdx] || getChapters(book)[0];
+    const ch = getChapters(book)[st.chIdx];
     const p = ch && ch.paragraphs && ch.paragraphs[pIdx];
     if (!p || p.ar) return;
     translatingParaIdx = pIdx;
     render();
     try {
-      const chunk = p.en.slice(0, 480);
-      const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}&langpair=en|ar`).then((x) => x.json());
+      const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(p.en.slice(0, 480))}&langpair=en|ar`).then((x) => x.json());
       p.ar = (r && r.responseData && r.responseData.translatedText) || "تعذّرت الترجمة اللحظية لهذه الفقرة.";
     } catch (_) {
       p.ar = "تعذّرت الترجمة اللحظية (تحقق من الاتصال).";
@@ -584,12 +648,12 @@
 
   function startReadAlong(startIdx) {
     const book = getBook();
-    const ch = getChapters(book)[st.chIdx] || getChapters(book)[0];
+    const ch = getChapters(book)[st.chIdx];
     if (!ch || !ch.paragraphs || !ch.paragraphs.length) return;
     readAlongActive = true;
     activeParaIdx = typeof startIdx === "number" ? startIdx : 0;
+    cinemaIdx = activeParaIdx;
     render();
-
     const playNext = () => {
       if (!readAlongActive) return;
       const cur = ch.paragraphs[activeParaIdx];
@@ -600,6 +664,7 @@
         toast("✅ انتهت القراءة الصوتية للفصل!", "ok");
         return;
       }
+      cinemaIdx = activeParaIdx;
       render();
       const pEl = document.getElementById(`qrPara_${activeParaIdx}`);
       if (pEl) pEl.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -643,21 +708,15 @@
         } catch (_) {}
       }
       if (!raw) throw new Error("تعذر جلب النص الكامل من Project Gutenberg حالياً");
-
-      // Strip Gutenberg header/footer
       const sIdx = raw.indexOf("*** START OF");
       if (sIdx > -1) raw = raw.slice(raw.indexOf("\n", sIdx) + 1);
       const eIdx = raw.indexOf("*** END OF");
       if (eIdx > -1) raw = raw.slice(0, eIdx);
-
-      // Parse chapters cleanly
       const parts = raw.split(/\n(?=(?:CHAPTER\s+[IVXLCDM\d]+|BOOK\s+[A-Z]+|PART\s+[IVXLCDM\d]+))/i).filter((c) => c.trim().length > 400);
       const parsed = [];
-      // Preserve our rich curated opening chapters (with Arabic translations & quizzes) first!
       const curatedCount = book.chapters.length;
       book.chapters.forEach((c) => parsed.push(c));
-
-      parts.slice(curatedCount, 120).forEach((chunk, i) => {
+      parts.slice(curatedCount, 140).forEach((chunk, i) => {
         const lines = chunk.trim().split(/\r?\n/);
         const heading = (lines[0] || `Chapter ${curatedCount + i + 1}`).trim().slice(0, 72);
         const body = lines.slice(1).join("\n").trim();
@@ -670,6 +729,8 @@
           num: curatedCount + i + 1,
           title: heading,
           titleAr: `الفصل ${curatedCount + i + 1} من ${book.titleAr}`,
+          img: book.coverImg,
+          imgCaption: `${book.title} — ${heading}`,
           readMin: Math.max(3, Math.round(wc / 180)),
           pages: Math.max(2, Math.round(wc / 260)),
           summaryAr: "فصل كامل من النص الأصلي (Project Gutenberg) — اضغط أي كلمة للترجمة والنطق، أو اضغط «🌍 ترجم الفقرة» لأي فقرة!",
@@ -687,6 +748,167 @@
     }
   }
 
+  function renderFiligree(color) {
+    return `<div style="display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0;opacity:0.78;color:${color};" aria-hidden="true">
+      <span style="height:1px;width:54px;background:linear-gradient(90deg,transparent,${color});"></span>
+      <span style="font-size:0.95rem;letter-spacing:0.25em;">✦ ❖ ✦</span>
+      <span style="height:1px;width:54px;background:linear-gradient(270deg,transparent,${color});"></span>
+    </div>`;
+  }
+
+  function renderDrawerPanel(book, chapters, th) {
+    if (!drawerMode) return "";
+    if (drawerMode === "design") {
+      return `
+        <div class="pro-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <strong style="font-size:0.96rem;">🎨 استوديو الثيمات والخطوط وتخطيط الكتاب (Grand Old Books Style)</strong>
+            <button type="button" class="mini" onclick="QREADER.setDrawer('')">✕ إغلاق</button>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <div style="font-size:0.78rem;font-weight:700;margin-bottom:6px;color:${th.muted};">1) اختر ثيم الكتاب (6 ثيمات فاخرة):</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;">
+              ${Object.values(THEMES).map((t) => `
+                <button type="button" onclick="QREADER.setTheme('${t.id}')" style="display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:12px;cursor:pointer;background:${t.bg};color:${t.ink};border:2px solid ${st.theme === t.id ? t.accent : t.border};font-weight:700;font-size:0.8rem;">
+                  <span style="width:16px;height:16px;border-radius:99px;background:${t.accent};border:2px solid ${t.ink};flex:0 0 auto;"></span>
+                  <span>${esc(t.name)}</span>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+            <div>
+              <div style="font-size:0.78rem;font-weight:700;margin-bottom:6px;color:${th.muted};">2) شكل وتخطيط القراءة:</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="${st.layout === "single" ? "navy" : "mini"}" onclick="QREADER.setLayout('single')">📖 صفحة كتاب واحدة (Drop Cap)</button>
+                <button type="button" class="${st.layout === "spread" ? "navy" : "mini"}" onclick="QREADER.setLayout('spread')">📑 صفحتان متقابلتان (EN | AR)</button>
+                <button type="button" class="${st.layout === "cinema" ? "navy" : "mini"}" onclick="QREADER.setLayout('cinema')">🎬 وضع السينما الصوتي</button>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:0.78rem;font-weight:700;margin-bottom:6px;color:${th.muted};">3) نوع الخط الأدبي:</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                ${Object.values(FONTS).map((f) => `<button type="button" class="${st.font === f.id ? "navy" : "mini"}" style="font-family:${f.css};" onclick="QREADER.setFont('${f.id}')">${esc(f.label.split(" ")[0])}</button>`).join("")}
+              </div>
+            </div>
+            <div>
+              <div style="font-size:0.78rem;font-weight:700;margin-bottom:6px;color:${th.muted};">4) الحجم والتباعد والعرض:</div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+                <button type="button" class="mini" onclick="QREADER.stepFont(-0.08)">A-</button>
+                <span style="font-size:0.78rem;font-weight:700;">${Math.round(st.fontSize * 100)}%</span>
+                <button type="button" class="mini" onclick="QREADER.stepFont(0.08)">A+</button>
+                <button type="button" class="mini" onclick="QREADER.cycleLineHeight()">↕ تباعد ${st.lineHeight}</button>
+                <button type="button" class="mini" onclick="QREADER.cycleWidth()">↔ عرض ${st.pageWidth}px</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    if (drawerMode === "shelf") {
+      return `
+        <div class="pro-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <strong style="font-size:0.96rem;">🏛️ رفّ المكتبة المصوّرة (7 روائع عالمية برسومات أصلية)</strong>
+            <button type="button" class="mini" onclick="QREADER.setDrawer('')">✕ إغلاق</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;">
+            ${BOOKS.map((b) => `
+              <div onclick="QREADER.selectBook('${b.id}')" style="cursor:pointer;border-radius:14px;overflow:hidden;background:${th.bg};border:2px solid ${b.id === book.id ? th.accent : th.border};transition:transform 0.16s;">
+                <div style="height:118px;overflow:hidden;position:relative;">
+                  <img src="${esc(b.coverImg)}" alt="${esc(b.title)}" style="width:100%;height:100%;object-fit:cover;display:block;" loading="lazy" />
+                  <span style="position:absolute;top:8px;left:8px;background:rgba(10,15,28,0.78);color:#fef08a;padding:2px 8px;border-radius:99px;font-size:0.68rem;font-weight:800;">${esc(b.level)} • ${esc(b.audioHrs)}</span>
+                </div>
+                <div style="padding:10px 12px;">
+                  <div style="font-weight:800;font-size:0.9rem;direction:ltr;text-align:left;">${esc(b.title)}</div>
+                  <div style="font-size:0.78rem;color:${th.accent};font-weight:700;">${esc(b.titleAr)}</div>
+                  <div style="font-size:0.72rem;color:${th.muted};margin-top:2px;">${esc(b.authorAr)} • ${esc(b.year)}</div>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+    if (drawerMode === "toc") {
+      return `
+        <div class="pro-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong style="font-size:0.96rem;">📑 فهرس الفصول (${esc(book.title)} — ${chapters.length} فصل محمّل)</strong>
+            <button type="button" class="mini" onclick="QREADER.setDrawer('')">✕ إغلاق</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;max-height:320px;overflow-y:auto;">
+            ${chapters.map((c, idx) => `
+              <button type="button" onclick="QREADER.selectChapter(${idx})" style="display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:12px;text-align:right;cursor:pointer;background:${idx === st.chIdx ? th.arBg : th.bg};color:${th.ink};border:1.5px solid ${idx === st.chIdx ? th.accent : th.border};">
+                ${c.img ? `<img src="${esc(c.img)}" alt="" style="width:48px;height:36px;object-fit:cover;border-radius:7px;flex:0 0 auto;" />` : ""}
+                <div style="min-width:0;flex:1;">
+                  <div style="font-size:0.72rem;color:${th.accent};font-weight:700;">${st.doneChapters[book.id + ":" + c.id] ? "✅ " : ""}${esc(c.part)} • Ch.${c.num} (${c.readMin} min · ${c.pages}p)</div>
+                  <div style="font-weight:800;font-size:0.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:left;">${esc(c.title)}</div>
+                </div>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+    if (drawerMode === "chars") {
+      const chars = CHARACTERS[book.id] || [];
+      return `
+        <div class="pro-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <strong style="font-size:0.96rem;">👥 موسوعة الشخصيات المصوّرة (${esc(book.titleAr)})</strong>
+            <button type="button" class="mini" onclick="QREADER.setDrawer('')">✕ إغلاق</button>
+          </div>
+          ${chars.length ? `
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;">
+              ${chars.map((c) => `
+                <div style="padding:14px;border-radius:14px;background:${th.bg};border:1.5px solid ${selectedChar === c.id ? th.accent : th.border};display:flex;flex-direction:column;gap:8px;">
+                  <div style="display:flex;align-items:center;gap:12px;">
+                    <img src="${esc(c.img)}" alt="${esc(c.name)}" style="width:68px;height:68px;border-radius:999px;object-fit:cover;border:2.5px solid ${th.accent};box-shadow:0 4px 14px rgba(0,0,0,0.22);flex:0 0 auto;" />
+                    <div>
+                      <div style="font-weight:900;font-size:0.92rem;direction:ltr;text-align:left;">${esc(c.name)}</div>
+                      <div style="font-size:0.82rem;color:${th.accent};font-weight:700;">${esc(c.nameAr)}</div>
+                      <div style="font-size:0.72rem;color:${th.muted};">${esc(c.roleAr)}</div>
+                    </div>
+                  </div>
+                  <div style="font-size:0.8rem;line-height:1.68;">${esc(c.bioAr)}</div>
+                  <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                    ${c.c1Words.map((w) => `<button type="button" class="mini" style="font-size:0.72rem;direction:ltr;" onclick="QREADER.inspectWord('${w}')">✨ ${w}</button>`).join("")}
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          ` : `<div style="font-size:0.84rem;color:${th.muted};">موسوعة الشخصيات المصوّرة متوفرة بالكامل لرواية «الحرب والسلام» — واضغط على أي كلمة أو شخصية داخل النص للترجمة والنطق الفوري!</div>`}
+        </div>
+      `;
+    }
+    if (drawerMode === "highlights") {
+      const items = Object.entries(st.highlights || {});
+      return `
+        <div class="pro-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong style="font-size:0.96rem;">🖍️ اقتباساتك وتظليلاتك الذهبية (${items.length})</strong>
+            <button type="button" class="mini" onclick="QREADER.setDrawer('')">✕ إغلاق</button>
+          </div>
+          ${items.length ? items.map(([k, h]) => `
+            <div style="padding:10px 12px;border-radius:11px;background:${th.bg};border-inline-start:4px solid ${h.color === "emerald" ? "#10b981" : (h.color === "rose" ? "#f43f5e" : "#eab308")};margin-bottom:8px;">
+              <div style="font-size:0.72rem;color:${th.muted};margin-bottom:4px;">${esc(h.bookTitle)} • ${esc(h.chTitle)}</div>
+              <div style="font-family:${getFont().css};font-size:0.88rem;direction:ltr;text-align:left;line-height:1.6;">“${esc(h.text)}...”</div>
+              ${h.ar ? `<div style="font-size:0.8rem;margin-top:4px;opacity:0.86;">${esc(h.ar)}</div>` : ""}
+              <div style="display:flex;gap:6px;margin-top:6px;">
+                <button type="button" class="mini" onclick="QREADER.speakWord('${esc(h.text).replace(/'/g, "\\'")}')">🔊 استمع</button>
+                <button type="button" class="mini" onclick="QREADER.deleteHighlight('${esc(k)}')">🗑️ حذف</button>
+              </div>
+            </div>
+          `).join("") : `<div style="font-size:0.84rem;color:${th.muted};">لم تظلّل أي فقرة بعد — اضغط على زر <strong>🖍️</strong> بجانب أي فقرة لحفظها هنا!</div>`}
+        </div>
+      `;
+    }
+    return "";
+  }
+
   function render(targetEl) {
     if (targetEl) hostEl = targetEl;
     const host = hostEl;
@@ -695,138 +917,240 @@
     const chapters = getChapters(book);
     if (st.chIdx >= chapters.length) st.chIdx = 0;
     const ch = chapters[st.chIdx];
+    const th = getTheme();
+    const font = getFont();
     const doneKey = `${book.id}:${ch.id}`;
     const isDone = Boolean(st.doneChapters[doneKey]);
     const doneCount = Object.keys(st.doneChapters).filter((k) => k.startsWith(book.id + ":") && st.doneChapters[k]).length;
-
-    const themeStyles = st.theme === "dark"
-      ? "background:#0b1324;color:#e2e8f0;border-color:rgba(234,179,8,0.32);"
-      : (st.theme === "clean" ? "background:#ffffff;color:#0f172a;border-color:rgba(15,23,42,0.14);" : "background:#fbf7ee;color:#1e293b;border-color:rgba(180,140,60,0.35);");
+    const pct = Math.min(100, Math.round(((st.chIdx + 1) / Math.max(1, chapters.length)) * 100));
+    const chars = CHARACTERS[book.id] || [];
+    const hlCount = Object.keys(st.highlights || {}).length;
 
     host.innerHTML = `
-      <!-- GRAND OLD BOOKS × MADAR C1 SUPER-READER HEADER -->
-      <div class="pro-card" style="background:linear-gradient(135deg,#0c221b,#13372c 60%,#1c4a3b);color:#fff;margin-bottom:14px;border:1.5px solid rgba(234,179,8,0.45);">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
-          <div>
-            <div style="font-size:0.75rem;color:#fef08a;font-weight:800;letter-spacing:0.04em;">📚 MADAR CLASSIC READER • GRAND OLD BOOKS STYLE × GRADIUM PHONON 24kHz</div>
-            <h2 style="margin:4px 0 4px;font-size:1.35rem;">${esc(book.title)} — ${esc(book.titleAr)}</h2>
-            <div style="font-size:0.82rem;opacity:0.9;">${esc(book.author)} (${esc(book.authorAr)}) • ${esc(book.year)} • مستوى <strong>${esc(book.level)}</strong> • المنجَز: <strong>${doneCount}/${chapters.length} فصل</strong></div>
-          </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <a href="${esc(book.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="mini" style="text-decoration:none;background:rgba(255,255,255,0.12);color:#fef08a;border:1px solid rgba(254,240,138,0.45);padding:7px 12px;border-radius:10px;font-weight:700;">🌐 Grand Old Books ↗</a>
-            <button type="button" class="mini" style="background:rgba(234,179,8,0.22);color:#fef08a;border:1px solid rgba(234,179,8,0.5);" onclick="QREADER.loadFullBook()" ${loadingFullBook ? "disabled" : ""}>${loadingFullBook ? "⏳ جاري سحب كامل الفصول..." : `📥 تحميل كامل فصول الكتاب (${book.totalChaptersHint}+ فصل)`}</button>
-          </div>
-        </div>
-
-        <!-- Book Switcher Pills -->
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;">
-          ${BOOKS.map((b) => `<button type="button" class="mini" style="${b.id === book.id ? "background:#eab308;color:#09111f;font-weight:800;border-color:#fef08a;" : "background:rgba(255,255,255,0.1);color:#f8fafc;border-color:rgba(255,255,255,0.2);"}" onclick="QREADER.selectBook('${b.id}')">📖 ${esc(b.title)}</button>`).join("")}
-        </div>
+      <!-- TOP READING PROGRESS RIBBON -->
+      <div style="height:4px;border-radius:99px;background:rgba(148,163,184,0.2);overflow:hidden;margin-bottom:10px;">
+        <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,${th.accent},#10b981);transition:width 0.3s;"></div>
       </div>
 
-      <!-- READING CONTROLS & CHAPTER TOC BAR -->
-      <div class="pro-card" style="margin-bottom:12px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            <select class="filter-select" style="max-width:320px;" onchange="QREADER.selectChapter(Number(this.value))">
-              ${chapters.map((c, idx) => `<option value="${idx}" ${idx === st.chIdx ? "selected" : ""}>${st.doneChapters[book.id + ":" + c.id] ? "✅ " : ""}${esc(c.part)} • Ch.${c.num}: ${esc(c.title)} (${c.readMin}m · ${c.pages}p)</option>`).join("")}
-            </select>
-            <button type="button" class="mini" onclick="QREADER.prevCh()" ${st.chIdx === 0 ? "disabled" : ""}>◀ السابق</button>
-            <button type="button" class="mini" onclick="QREADER.nextCh()" ${st.chIdx >= chapters.length - 1 ? "disabled" : ""}>التالي ▶</button>
+      <!-- GRAND OLD BOOKS × MADAR EDITORIAL TOOLBAR -->
+      <div class="pro-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};margin-bottom:12px;padding:12px 14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            <img src="${esc(ch.img || book.coverImg)}" alt="" style="width:44px;height:44px;border-radius:10px;object-fit:cover;border:1.5px solid ${th.accent};flex:0 0 auto;" />
+            <div style="min-width:0;">
+              <div style="font-size:0.72rem;color:${th.accent};font-weight:800;letter-spacing:0.04em;">GRAND OLD BOOKS EDITION • ${esc(book.level)} • ${esc(book.audioHrs)}</div>
+              <div style="font-weight:900;font-size:1.02rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(book.title)} — ${esc(book.titleAr)}</div>
+            </div>
           </div>
+
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="${drawerMode === "shelf" ? "navy" : "mini"}" onclick="QREADER.setDrawer('shelf')">🏛️ المكتبة (${BOOKS.length})</button>
+            <button type="button" class="${drawerMode === "toc" ? "navy" : "mini"}" onclick="QREADER.setDrawer('toc')">📑 الفصول (${chapters.length})</button>
+            <button type="button" class="${drawerMode === "chars" ? "navy" : "mini"}" onclick="QREADER.setDrawer('chars')">👥 الشخصيات${chars.length ? ` (${chars.length})` : ""}</button>
+            <button type="button" class="${drawerMode === "design" ? "navy" : "mini"}" onclick="QREADER.setDrawer('design')">🎨 الثيمات والخط (${esc(th.name)})</button>
+            <button type="button" class="${drawerMode === "highlights" ? "navy" : "mini"}" onclick="QREADER.setDrawer('highlights')">🖍️ التظليلات (${hlCount})</button>
+            <button type="button" class="mini" onclick="QREADER.loadFullBook()" ${loadingFullBook ? "disabled" : ""}>${loadingFullBook ? "⏳ جاري التحميل..." : `📥 كل الفصول (${book.totalChaptersHint}+)`}</button>
+          </div>
+        </div>
+
+        <!-- QUICK AUDIO + LAYOUT + TRANSLATION STRIP -->
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid ${th.border};">
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
             ${readAlongActive
-              ? `<button type="button" class="navy mini" style="background:#dc2626;" onclick="QREADER.stopReadAlong()">⏹️ إيقاف الاستماع</button>`
-              : `<button type="button" class="navy mini" onclick="QREADER.startReadAlong(0)">🎙️ استمع للفصل (Phonon 24kHz)</button>`}
-            <button type="button" class="mini" onclick="QREADER.toggleAr()">${st.showAr ? "🌍 إخفاء الترجمة العربية" : "🌍 إظهار الترجمة العربية"}</button>
+              ? `<button type="button" class="navy mini" style="background:#dc2626;" onclick="QREADER.stopReadAlong()">⏹️ إيقاف القراءة الصوتية</button>`
+              : `<button type="button" class="navy mini" onclick="QREADER.startReadAlong(0)">🎙️ استمع للفصل (Gradium Phonon 24kHz)</button>`}
             <button type="button" class="mini" onclick="QREADER.cycleRate()">⚡ ${st.readRate}×</button>
-            <button type="button" class="mini" onclick="QREADER.stepFont(-0.08)">A-</button>
-            <button type="button" class="mini" onclick="QREADER.stepFont(0.08)">A+</button>
-            <button type="button" class="mini" onclick="QREADER.cycleTheme()">${st.theme === "dark" ? "🌙 ليلي" : (st.theme === "clean" ? "⬜ أبيض" : "📜 ورق دافئ")}</button>
+            <button type="button" class="mini" onclick="QREADER.toggleAr()">${st.showAr ? "🌍 العربية: ظاهرة" : "🌍 العربية: مخفية"}</button>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+            <!-- Inline Quick Theme Swatch Dots -->
+            ${Object.values(THEMES).map((t) => `<button type="button" title="${esc(t.name)}" onclick="QREADER.setTheme('${t.id}')" style="width:22px;height:22px;border-radius:999px;background:${t.swatch};border:2.5px solid ${st.theme === t.id ? t.accent : "rgba(148,163,184,0.5)"};cursor:pointer;padding:0;box-shadow:${st.theme === t.id ? "0 0 0 2px " + t.accent : "none"};"></button>`).join("")}
+            <span style="opacity:0.4;margin:0 2px;">|</span>
+            <button type="button" class="${st.layout === "single" ? "navy" : "mini"}" style="padding:5px 9px;" title="صفحة كتاب" onclick="QREADER.setLayout('single')">📖</button>
+            <button type="button" class="${st.layout === "spread" ? "navy" : "mini"}" style="padding:5px 9px;" title="صفحتان متقابلتان EN | AR" onclick="QREADER.setLayout('spread')">📑</button>
+            <button type="button" class="${st.layout === "cinema" ? "navy" : "mini"}" style="padding:5px 9px;" title="وضع السينما الصوتي" onclick="QREADER.setLayout('cinema')">🎬</button>
           </div>
         </div>
-
-        <!-- LIVE CLICK-ANY-WORD INSPECTOR BAR -->
-        ${selectedWord ? `
-          <div style="padding:11px 14px;border-radius:12px;background:rgba(15,76,58,0.1);border:1.5px solid rgba(16,185,129,0.45);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-            <div>
-              <span style="font-weight:900;font-size:1.05rem;direction:ltr;display:inline-block;">${esc(selectedWord.word)}</span>
-              <span class="mini-pill" style="margin-inline-start:6px;">${esc(selectedWord.level)}</span>
-              <div style="font-size:0.9rem;font-weight:700;margin-top:3px;">${esc(selectedWord.ar)}</div>
-              <div class="muted" style="font-size:0.76rem;">${esc(selectedWord.note)}</div>
-            </div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button type="button" class="mini navy" onclick="QREADER.speakWord('${esc(selectedWord.word).replace(/'/g, "\\'")}')">🔊 نطق Phonon</button>
-              <button type="button" class="mini" onclick="QREADER.saveWord('${esc(selectedWord.word).replace(/'/g, "\\'")}','${esc(selectedWord.ar).replace(/'/g, "\\'")}')">⭐ حفظ في SRS</button>
-              <button type="button" class="mini" onclick="QREADER.markKnown('${esc(selectedWord.word).replace(/'/g, "\\'")}')">✅ أتقنتها</button>
-            </div>
-          </div>
-        ` : `<div class="muted" style="font-size:0.78rem;">💡 <strong>اضغط على أي كلمة إنجليزية في النص أدناه</strong> للترجمة العربية الفورية + نطق Gradium Phonon 24 kHz + حفظها في بطاقات المراجعة (SRS)! الكلمات المسطّرة بنقاط ذهبية هي مفردات <strong>C1/C2</strong> عالية القيمة.</div>`}
       </div>
 
-      <!-- BOOK PAGE CANVAS -->
-      <div class="pro-card" style="${themeStyles}padding:26px clamp(16px,4vw,42px);border-radius:18px;border-width:1.5px;border-style:solid;margin-bottom:14px;">
-        <div style="text-align:center;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid rgba(148,163,184,0.28);">
-          <div style="font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;opacity:0.72;direction:ltr;">${esc(ch.part)} • Chapter ${ch.num} • ${ch.readMin} min · ${ch.pages} pages</div>
-          <h3 style="margin:6px 0 4px;font-size:1.5rem;direction:ltr;font-family:'Amiri',Georgia,serif;">${esc(ch.title)}</h3>
-          <div style="font-size:0.9rem;opacity:0.88;font-weight:600;">${esc(ch.titleAr)}</div>
-          <div style="max-width:680px;margin:8px auto 0;font-size:0.8rem;opacity:0.78;line-height:1.65;">${esc(ch.summaryAr)}</div>
-        </div>
+      ${renderDrawerPanel(book, chapters, th)}
 
-        <div style="max-width:740px;margin:0 auto;display:flex;flex-direction:column;gap:18px;">
-          ${ch.paragraphs.map((p, idx) => `
-            <div id="qrPara_${idx}" style="padding:12px 14px;border-radius:12px;transition:background 0.2s,border-color 0.2s;${activeParaIdx === idx ? "background:rgba(234,179,8,0.16);border:1.5px solid rgba(234,179,8,0.65);" : "border:1px solid transparent;"}">
-              <div style="display:flex;align-items:flex-start;gap:10px;direction:ltr;">
-                <button type="button" class="mini" style="flex:0 0 auto;padding:4px 8px;font-size:0.74rem;margin-top:4px;" title="استمع لهذه الفقرة بصوت Gradium Phonon" onclick="QREADER.startReadAlong(${idx})">🔊</button>
-                <p style="margin:0;font-size:${st.fontSize}rem;line-height:1.92;font-family:Georgia,'Times New Roman',serif;text-align:left;flex:1;">
-                  ${renderClickableWords(p.en)}
-                </p>
+      <!-- LIVE CLICK-ANY-WORD C1 INSPECTOR -->
+      ${selectedWord ? `
+        <div class="pro-card" style="background:${th.surface};color:${th.ink};border:2px solid ${th.accent};margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div>
+            <span style="font-weight:900;font-size:1.1rem;direction:ltr;display:inline-block;font-family:${font.css};">${esc(selectedWord.word)}</span>
+            <span class="mini-pill" style="margin-inline-start:6px;background:${th.accent};color:#09111f;font-weight:800;">${esc(selectedWord.level)}</span>
+            <div style="font-size:0.94rem;font-weight:700;margin-top:3px;">${esc(selectedWord.ar)}</div>
+            <div style="font-size:0.76rem;color:${th.muted};">${esc(selectedWord.note)}</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="mini navy" onclick="QREADER.speakWord('${esc(selectedWord.word).replace(/'/g, "\\'")}')">🔊 نطق Phonon</button>
+            <button type="button" class="mini" onclick="QREADER.saveWord('${esc(selectedWord.word).replace(/'/g, "\\'")}','${esc(selectedWord.ar).replace(/'/g, "\\'")}')">⭐ حفظ في SRS</button>
+            <button type="button" class="mini" onclick="QREADER.markKnown('${esc(selectedWord.word).replace(/'/g, "\\'")}')">✅ أتقنتها</button>
+            <button type="button" class="mini" onclick="QREADER.clearWord()">✕</button>
+          </div>
+        </div>
+      ` : ""}
+
+      <!-- ==================== MAIN BOOK READING EXPERIENCE ==================== -->
+      ${st.layout === "cinema" ? `
+        <!-- CINEMA AUDIO-BOOK FOCUS MODE -->
+        <div class="pro-card" style="background:linear-gradient(180deg,rgba(6,13,28,0.86),rgba(6,13,28,0.96)),url('${esc(ch.img || book.coverImg)}') center/cover no-repeat;color:#f8fafc;border:2px solid ${th.accent};border-radius:22px;padding:34px clamp(18px,4vw,48px);text-align:center;margin-bottom:14px;box-shadow:0 22px 60px rgba(0,0,0,0.45);">
+          <div style="font-size:0.78rem;color:#fef08a;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:8px;">🎬 CINEMA FOCUS • ${esc(ch.part)} • CHAPTER ${ch.num}: ${esc(ch.title)}</div>
+          ${renderFiligree("#eab308")}
+          <div style="max-width:760px;margin:20px auto;font-family:${font.css};font-size:${Math.min(1.55, st.fontSize + 0.2)}rem;line-height:1.9;direction:ltr;text-align:left;background:rgba(15,23,42,0.55);padding:24px 26px;border-radius:16px;border:1px solid rgba(234,179,8,0.35);">
+            ${renderClickableWords((ch.paragraphs[cinemaIdx] || ch.paragraphs[0]).en, cinemaIdx === 0, THEMES.midnight)}
+          </div>
+          ${st.showAr && (ch.paragraphs[cinemaIdx] || ch.paragraphs[0]).ar ? `
+            <div style="max-width:740px;margin:0 auto 20px;font-size:0.96rem;line-height:1.85;color:#fde68a;background:rgba(234,179,8,0.1);padding:14px 18px;border-radius:12px;">
+              ${esc((ch.paragraphs[cinemaIdx] || ch.paragraphs[0]).ar)}
+            </div>
+          ` : ""}
+          <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="mini" style="background:rgba(255,255,255,0.12);color:#fff;" onclick="QREADER.stepCinema(-1)" ${cinemaIdx <= 0 ? "disabled" : ""}>◀ الفقرة السابقة</button>
+            <button type="button" class="navy" style="background:linear-gradient(135deg,#b45309,#eab308);color:#09111f;font-weight:900;" onclick="QREADER.startReadAlong(${cinemaIdx})">🎙️ نطق هذه الفقرة (Phonon)</button>
+            <span style="font-size:0.8rem;opacity:0.85;">فقرة ${cinemaIdx + 1} / ${ch.paragraphs.length}</span>
+            <button type="button" class="mini" style="background:rgba(255,255,255,0.12);color:#fff;" onclick="QREADER.stepCinema(1)" ${cinemaIdx >= ch.paragraphs.length - 1 ? "disabled" : ""}>الفقرة التالية ▶</button>
+          </div>
+        </div>
+      ` : `
+        <!-- HEIRLOOM ILLUSTRATED BOOK PAGE (SINGLE OR TWO-PAGE SPREAD) -->
+        <article class="pro-card" style="background:${th.bg};color:${th.ink};border:1.5px solid ${th.border};border-radius:20px;overflow:hidden;padding:0;margin-bottom:14px;box-shadow:0 18px 46px rgba(0,0,0,${th.isDark ? "0.42" : "0.09"});">
+          <!-- CHAPTER HERO MUSEUM OIL PAINTING -->
+          ${ch.img ? `
+            <figure style="margin:0;position:relative;overflow:hidden;border-bottom:2px solid ${th.border};">
+              <img src="${esc(ch.img)}" alt="${esc(ch.title)}" style="width:100%;max-height:420px;object-fit:cover;display:block;" />
+              <div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(8,12,20,0.78) 100%);pointer-events:none;"></div>
+              <figcaption style="position:absolute;bottom:14px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;color:#f8fafc;">
+                <div style="text-align:left;direction:ltr;">
+                  <div style="font-size:0.74rem;letter-spacing:0.12em;text-transform:uppercase;color:#fef08a;font-weight:800;">${esc(ch.part)} • Chapter ${ch.num} • ${ch.readMin} min · ${ch.pages} pages</div>
+                  <div style="font-family:'Source Serif 4','Amiri',Georgia,serif;font-size:clamp(1.3rem,2.5vw,1.9rem);font-weight:700;text-shadow:0 2px 12px rgba(0,0,0,0.55);">${esc(ch.title)}</div>
+                </div>
+                <div style="font-size:0.74rem;opacity:0.88;max-width:340px;text-align:left;direction:ltr;">${esc(ch.imgCaption || "")}</div>
+              </figcaption>
+            </figure>
+          ` : ""}
+
+          <div style="padding:26px clamp(16px,4vw,44px) 32px;">
+            <!-- EDITORIAL CHAPTER TITLE & SUMMARY -->
+            <header style="text-align:center;max-width:720px;margin:0 auto 20px;">
+              <div style="font-size:0.95rem;font-weight:800;color:${th.accent};">${esc(ch.titleAr)}</div>
+              <p style="font-size:0.84rem;color:${th.muted};line-height:1.75;margin:6px 0 0;">${esc(ch.summaryAr)}</p>
+              ${renderFiligree(th.accent)}
+            </header>
+
+            <!-- INLINE CHARACTER PORTRAIT MEDALLIONS (GRAND OLD BOOKS VISUAL GLOSSARY!) -->
+            ${chars.length ? `
+              <div style="max-width:${st.layout === "spread" ? 1080 : st.pageWidth}px;margin:0 auto 22px;padding:12px 14px;border-radius:14px;background:${th.surface};border:1px solid ${th.border};display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+                <span style="font-size:0.78rem;font-weight:800;color:${th.accent};">👥 شخصيات هذا الفصل (اضغط للتفاصيل):</span>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                  ${chars.map((c) => `
+                    <button type="button" onclick="QREADER.openChar('${c.id}')" style="display:inline-flex;align-items:center;gap:7px;padding:4px 10px 4px 5px;border-radius:999px;background:${th.bg};color:${th.ink};border:1px solid ${th.border};cursor:pointer;font-size:0.78rem;font-weight:700;">
+                      <img src="${esc(c.img)}" alt="" style="width:28px;height:28px;border-radius:999px;object-fit:cover;border:1.5px solid ${th.accent};" />
+                      <span>${esc(c.nameAr)}</span>
+                    </button>
+                  `).join("")}
+                </div>
               </div>
-              ${st.showAr ? (p.ar ? `
-                <div style="margin-top:9px;padding:9px 12px;border-radius:10px;background:rgba(15,76,58,0.08);border-inline-start:3px solid #10b981;font-size:0.88rem;line-height:1.78;direction:rtl;text-align:right;">
-                  ${esc(p.ar)}
-                </div>
-              ` : `
-                <div style="margin-top:6px;text-align:right;">
-                  <button type="button" class="mini" style="font-size:0.74rem;" onclick="QREADER.translatePara(${idx})" ${translatingParaIdx === idx ? "disabled" : ""}>${translatingParaIdx === idx ? "⏳ جاري الترجمة..." : "🌍 ترجم هذه الفقرة للعربية"}</button>
-                </div>
-              `) : ""}
+            ` : ""}
+
+            <!-- BOOK BODY: SINGLE HEIRLOOM PAGE OR TWO-PAGE OPEN BILINGUAL SPREAD -->
+            <div style="max-width:${st.layout === "spread" ? 1120 : st.pageWidth}px;margin:0 auto;display:flex;flex-direction:column;gap:${st.layout === "spread" ? "14px" : "20px"};">
+              ${ch.paragraphs.map((p, idx) => {
+                const hk = `${book.id}:${ch.id}:${idx}`;
+                const hl = st.highlights[hk];
+                const hlBg = hl
+                  ? (hl.color === "emerald" ? "rgba(16,185,129,0.14)" : (hl.color === "rose" ? "rgba(244,63,94,0.13)" : "rgba(234,179,8,0.18)"))
+                  : "transparent";
+                const activeStyle = activeParaIdx === idx
+                  ? `background:rgba(234,179,8,0.2);border:1.5px solid ${th.accent};`
+                  : `background:${hlBg};border:1px solid ${hl ? th.accent : "transparent"};`;
+
+                if (st.layout === "spread") {
+                  return `
+                    <div id="qrPara_${idx}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px;padding:14px 16px;border-radius:14px;${activeStyle}border-bottom:1px solid ${th.border};">
+                      <div style="direction:ltr;text-align:left;padding-inline-end:12px;border-inline-end:1px dashed ${th.border};">
+                        <p style="margin:0;font-family:${font.css};font-size:${st.fontSize}rem;line-height:${st.lineHeight};">
+                          ${renderClickableWords(p.en, idx === 0, th)}
+                        </p>
+                        <div style="display:flex;gap:5px;margin-top:8px;">
+                          <button type="button" class="mini" style="padding:3px 8px;font-size:0.72rem;" onclick="QREADER.startReadAlong(${idx})">🔊 نطق</button>
+                          <button type="button" class="mini" style="padding:3px 7px;font-size:0.72rem;" title="تظليل ذهبي" onclick="QREADER.toggleHighlight(${idx},'gold')">🖍️</button>
+                          <button type="button" class="mini" style="padding:3px 7px;font-size:0.72rem;" title="تظليل زمردي" onclick="QREADER.toggleHighlight(${idx},'emerald')">💚</button>
+                        </div>
+                      </div>
+                      <div style="direction:rtl;text-align:right;display:flex;flex-direction:column;justify-content:center;">
+                        ${p.ar ? `<p style="margin:0;font-size:${Math.max(0.92, st.fontSize - 0.12)}rem;line-height:1.9;opacity:0.94;">${esc(p.ar)}</p>`
+                          : `<button type="button" class="mini" onclick="QREADER.translatePara(${idx})" ${translatingParaIdx === idx ? "disabled" : ""}>${translatingParaIdx === idx ? "⏳ جاري الترجمة..." : "🌍 ترجم هذه الفقرة"}</button>`}
+                      </div>
+                    </div>
+                  `;
+                }
+
+                return `
+                  <div id="qrPara_${idx}" style="padding:12px 14px;border-radius:14px;transition:background 0.2s;${activeStyle}">
+                    <div style="display:flex;align-items:flex-start;gap:10px;direction:ltr;">
+                      <div style="display:flex;flex-direction:column;gap:4px;flex:0 0 auto;margin-top:5px;">
+                        <button type="button" class="mini" style="padding:4px 7px;font-size:0.72rem;" title="استمع للفقرة بصوت Gradium Phonon" onclick="QREADER.startReadAlong(${idx})">🔊</button>
+                        <button type="button" class="mini" style="padding:3px 7px;font-size:0.7rem;" title="تظليل وحفظ الاقتباس" onclick="QREADER.toggleHighlight(${idx},'gold')">🖍️</button>
+                      </div>
+                      <p style="margin:0;font-family:${font.css};font-size:${st.fontSize}rem;line-height:${st.lineHeight};text-align:left;flex:1;">
+                        ${renderClickableWords(p.en, idx === 0, th)}
+                      </p>
+                    </div>
+                    ${st.showAr ? (p.ar ? `
+                      <div style="margin-top:10px;padding:10px 14px;border-radius:11px;background:${th.arBg};border-inline-start:3px solid ${th.accent};font-size:0.9rem;line-height:1.82;direction:rtl;text-align:right;">
+                        ${esc(p.ar)}
+                      </div>
+                    ` : `
+                      <div style="margin-top:6px;text-align:right;">
+                        <button type="button" class="mini" style="font-size:0.74rem;" onclick="QREADER.translatePara(${idx})" ${translatingParaIdx === idx ? "disabled" : ""}>${translatingParaIdx === idx ? "⏳ جاري الترجمة..." : "🌍 ترجم هذه الفقرة للعربية"}</button>
+                      </div>
+                    `) : ""}
+                  </div>
+                `;
+              }).join("")}
             </div>
-          `).join("")}
-        </div>
 
-        <div style="max-width:740px;margin:22px auto 0;padding-top:16px;border-top:1px solid rgba(148,163,184,0.28);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-          <button type="button" class="${isDone ? "mini" : "navy"}" onclick="QREADER.toggleChapterDone()">${isDone ? "✅ تم إنهاء هذا الفصل" : "✅ أتممت قراءة هذا الفصل (+15 XP)"}</button>
-          <div style="display:flex;gap:8px;">
-            <button type="button" class="mini" onclick="QREADER.prevCh()" ${st.chIdx === 0 ? "disabled" : ""}>◀ الفصل السابق</button>
-            <button type="button" class="navy mini" onclick="QREADER.nextCh()" ${st.chIdx >= chapters.length - 1 ? "disabled" : ""}>الفصل التالي ▶</button>
+            ${renderFiligree(th.accent)}
+
+            <!-- CHAPTER FOOTER NAVIGATION -->
+            <footer style="max-width:${st.pageWidth}px;margin:14px auto 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <button type="button" class="${isDone ? "mini" : "navy"}" onclick="QREADER.toggleChapterDone()">${isDone ? `✅ تم إنهاء الفصل (${doneCount}/${chapters.length})` : "✅ أتممت قراءة هذا الفصل (+15 XP)"}</button>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <button type="button" class="mini" onclick="QREADER.prevCh()" ${st.chIdx === 0 ? "disabled" : ""}>◀ الفصل السابق</button>
+                <span style="font-size:0.78rem;color:${th.muted};font-weight:700;">${st.chIdx + 1} / ${chapters.length}</span>
+                <button type="button" class="navy mini" onclick="QREADER.nextCh()" ${st.chIdx >= chapters.length - 1 ? "disabled" : ""}>الفصل التالي ▶</button>
+              </div>
+            </footer>
           </div>
-        </div>
-      </div>
+        </article>
+      `}
 
+      <!-- C1 COMPREHENSION & LITERARY NUANCE CHECK -->
       ${ch.quiz && ch.quiz.length ? `
-        <div class="pro-card" style="border:1.5px solid rgba(16,185,129,0.4);">
-          <h3 style="margin-top:0;">🎯 اختبار الفهم والاستنتاج C1 للفصل (${esc(ch.title)})</h3>
+        <div class="pro-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};">
+          <h3 style="margin-top:0;">🎯 اختبار الفهم الأدبي والاستنتاج C1 (${esc(ch.title)})</h3>
           ${ch.quiz.map((q, qi) => {
             const pk = `${doneKey}_q${qi}`;
             const chosen = st.quizPicks[pk];
             return `
-              <div style="padding:12px;border-radius:12px;background:rgba(15,76,58,0.06);margin-bottom:10px;">
-                <div style="font-weight:800;direction:ltr;margin-bottom:8px;">Q${qi + 1}. ${esc(q.q)}</div>
+              <div style="padding:12px 14px;border-radius:12px;background:${th.bg};border:1px solid ${th.border};margin-bottom:10px;">
+                <div style="font-weight:800;direction:ltr;margin-bottom:8px;font-family:${font.css};">Q${qi + 1}. ${esc(q.q)}</div>
                 <div style="display:flex;flex-direction:column;gap:6px;direction:ltr;">
                   ${q.opts.map((opt, oi) => {
                     const isPicked = chosen === oi;
                     const isCorrect = oi === q.ans;
-                    let cls = "mini";
                     let extra = "text-align:left;justify-content:flex-start;";
                     if (typeof chosen === "number") {
-                      if (isCorrect) extra += "background:rgba(16,185,129,0.2);border-color:#10b981;font-weight:800;";
-                      else if (isPicked) extra += "background:rgba(239,68,68,0.18);border-color:#ef4444;";
+                      if (isCorrect) extra += "background:rgba(16,185,129,0.22);border-color:#10b981;font-weight:800;";
+                      else if (isPicked) extra += "background:rgba(239,68,68,0.2);border-color:#ef4444;";
                     }
-                    return `<button type="button" class="${cls}" style="${extra}" onclick="QREADER.pickQuiz('${pk}',${oi})">${String.fromCharCode(65 + oi)}) ${esc(opt)}</button>`;
+                    return `<button type="button" class="mini" style="${extra}" onclick="QREADER.pickQuiz('${pk}',${oi})">${String.fromCharCode(65 + oi)}) ${esc(opt)}</button>`;
                   }).join("")}
                 </div>
-                ${typeof chosen === "number" ? `<div style="margin-top:8px;font-size:0.8rem;color:#059669;direction:ltr;font-weight:700;">💡 ${esc(q.exp)}</div>` : ""}
+                ${typeof chosen === "number" ? `<div style="margin-top:8px;font-size:0.82rem;color:#10b981;direction:ltr;font-weight:700;">💡 ${esc(q.exp)}</div>` : ""}
               </div>
             `;
           }).join("")}
@@ -839,25 +1163,47 @@
     render,
     BOOKS,
     inspectWord,
+    clearWord() { selectedWord = null; render(); },
     speakWord(w) { speak(w); },
     saveWord: saveWordToSrs,
-    markKnown: markWordKnown,
+    markKnown(w) { st.wordStatus[String(w).toLowerCase()] = "known"; save(); toast(`✅ تم تعليم «${w}» ككلمة متقَنة!`, "ok"); render(); },
+    toggleHighlight,
+    deleteHighlight(k) { delete st.highlights[k]; save(); render(); },
     translatePara: translateParagraphLive,
     startReadAlong,
     stopReadAlong,
     loadFullBook: loadFullGutenbergBook,
+    setDrawer(m) { drawerMode = (drawerMode === m) ? "" : m; render(); },
+    openChar(id) { selectedChar = id; drawerMode = "chars"; render(); },
+    setTheme(id) { if (THEMES[id]) { st.theme = id; save(); render(); } },
+    setLayout(l) { st.layout = l; save(); render(); },
+    setFont(f) { if (FONTS[f]) { st.font = f; save(); render(); } },
+    stepFont(d) { st.fontSize = Math.max(0.9, Math.min(1.5, Number((st.fontSize + d).toFixed(2)))); save(); render(); },
+    cycleLineHeight() { st.lineHeight = st.lineHeight === 1.7 ? 1.92 : (st.lineHeight === 1.92 ? 2.15 : 1.7); save(); render(); },
+    cycleWidth() { st.pageWidth = st.pageWidth === 640 ? 740 : (st.pageWidth === 740 ? 900 : 640); save(); render(); },
+    cycleRate() { st.readRate = st.readRate === 0.85 ? 0.96 : (st.readRate === 0.96 ? 1.12 : 0.85); save(); render(); },
+    toggleAr() { st.showAr = !st.showAr; save(); render(); },
+    stepCinema(d) {
+      const ch = getChapters(getBook())[st.chIdx];
+      cinemaIdx = Math.max(0, Math.min((ch.paragraphs.length || 1) - 1, cinemaIdx + d));
+      render();
+    },
     selectBook(id) {
       stopReadAlong();
       st.bookId = id;
       st.chIdx = 0;
+      cinemaIdx = 0;
       selectedWord = null;
+      drawerMode = "";
       save();
       render();
     },
     selectChapter(idx) {
       stopReadAlong();
       st.chIdx = Math.max(0, idx);
+      cinemaIdx = 0;
       selectedWord = null;
+      drawerMode = "";
       save();
       render();
     },
@@ -866,10 +1212,6 @@
       const chs = getChapters(getBook());
       if (st.chIdx < chs.length - 1) this.selectChapter(st.chIdx + 1);
     },
-    toggleAr() { st.showAr = !st.showAr; save(); render(); },
-    stepFont(d) { st.fontSize = Math.max(0.88, Math.min(1.45, Number((st.fontSize + d).toFixed(2)))); save(); render(); },
-    cycleTheme() { st.theme = st.theme === "paper" ? "dark" : (st.theme === "dark" ? "clean" : "paper"); save(); render(); },
-    cycleRate() { st.readRate = st.readRate === 0.85 ? 0.96 : (st.readRate === 0.96 ? 1.12 : 0.85); save(); render(); },
     toggleChapterDone() {
       const book = getBook();
       const ch = getChapters(book)[st.chIdx];
@@ -880,10 +1222,6 @@
       if (st.doneChapters[k]) toast(`🏆 أحسنت! تم تسجيل إتمام الفصل «${ch.title}» (+15 XP)`, "ok");
       render();
     },
-    pickQuiz(pk, oi) {
-      st.quizPicks[pk] = oi;
-      save();
-      render();
-    }
+    pickQuiz(pk, oi) { st.quizPicks[pk] = oi; save(); render(); }
   };
 })();
