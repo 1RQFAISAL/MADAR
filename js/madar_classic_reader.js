@@ -37,7 +37,31 @@
     ]
   };
 
-  // Build unified 700+ C1/C2 Glossary (Literary Glossary + Oxford 500 C1 bank!)
+  // Exclude common A1/A2 everyday words that also have rare C1 business verb senses (e.g. "bridge" = جسر in novels!)
+  const COMMON_NON_C1 = new Set([
+    "bridge","address","chair","book","table","house","face","back","hand","head","room","step","place","point",
+    "light","sound","water","time","state","power","mind","heart","part","side","line","form","work","order",
+    "force","scale","drive","check","claim","draft","watch","plant","store","field","ground","charge","figure",
+    "match","matter","object","present","record","return","school","season","second","spring","square","strike",
+    "subject","train","treat","trust","bank","clear","close","cover","cross","deal","drop","edge","fall","fast",
+    "fine","firm","flat","free","full","good","hard","high","hold","just","keep","kind","last","late","lead",
+    "left","live","long","look","lost","love","make","mean","meet","miss","move","name","near","need","note",
+    "open","pass","past","pick","play","poor","post","pull","push","rate","read","real","rest","rich","rise",
+    "roll","rule","safe","save","seat","seek","seem","self","send","sense","serve","settle","shape","share",
+    "sharp","shift","short","show","shut","sign","simple","single","size","slow","small","smooth","soft","solid",
+    "sort","space","spare","speak","speed","spend","split","spot","spread","stage","stand","start","stay","steady",
+    "still","stock","stone","stop","story","straight","strange","street","strong","study","style","suit","sure",
+    "sweet","take","talk","tall","taste","teach","team","tell","term","test","thick","thin","thing","think",
+    "throw","tight","touch","tough","tower","track","trade","travel","trial","trick","trip","true","turn","type",
+    "unit","value","view","visit","voice","wait","wake","walk","wall","want","warm","warn","wash","waste","wave",
+    "weak","wear","weight","well","wide","wild","will","wind","window","wing","winter","wise","wish","wood",
+    "word","world","worry","worth","write","wrong","young","interest","court","company","party","letter","spirit",
+    "nature","manner","fortune","reason","public","private","general","service","country","morning","evening",
+    "moment","minute","family","friend","father","mother","brother","sister","people","person","woman","child",
+    "night","world","paper","glass","green","white","black","brown","great","little","small","large","other"
+  ]);
+
+  // Build unified 600+ TRUE C1/C2 Glossary (Literary Glossary + filtered Oxford 500 C1 bank!)
   let mergedGlossaryCache = null;
   function getC1Glossary() {
     if (mergedGlossaryCache) return mergedGlossaryCache;
@@ -47,7 +71,7 @@
       oxDecks.forEach((dk) => {
         (dk.items || []).forEach((it) => {
           const w = String(it.w || "").trim().toLowerCase();
-          if (w && !w.includes(" ") && !map[w]) {
+          if (w && w.length >= 6 && !w.includes(" ") && !COMMON_NON_C1.has(w) && !map[w]) {
             map[w] = { ar: it.ar || "", level: "C1", note: it.ex || "Oxford 5000 C1 Academic/Executive word" };
           }
         });
@@ -184,6 +208,37 @@
       ]
     },
     {
+      id: "great_gatsby",
+      gutenbergId: 64317,
+      title: "The Great Gatsby",
+      titleAr: "غاتسبي العظيم",
+      author: "F. Scott Fitzgerald",
+      authorAr: "فرنسيس سكوت فيتسجيرالد",
+      year: "1925",
+      cefr: "B2",
+      diffRank: 5,
+      diffScore: 6,
+      diffBadge: "🔵 B2+ • أيقونة الأدب الأمريكي (Grand Old Books)",
+      whyAr: "رواية قصيرة مكثّفة من 9 فصول فقط بلغة حديثة ساحرة ومفردات C1 ذهبية — ممتازة جداً لمستواك الحالي!",
+      defaultTheme: "midnight",
+      audioHrs: "5h audio",
+      totalChaptersHint: 9,
+      coverImg: "assets/classics/book_gatsby.jpg",
+      sourceUrl: "https://grandoldbooks.com",
+      chapters: [
+        {
+          id: "gg_1", part: "Chapter I", num: 1, title: "In My Younger and More Vulnerable Years", titleAr: "في سنوات شبابي الأكثر حساسية — نصيحة أبي والضوء الأخضر",
+          img: "assets/classics/book_gatsby.jpg", imgCaption: "Across the shimmering Long Island bay, Gatsby reaches toward the distant emerald green dock light.",
+          readMin: 16, pages: 12, summaryAr: "يفتتح نيك كاراواي الرواية بنصيحة والده الشهيرة حول عدم التسرّع في الحكم على الناس، ثم ينتقل إلى ويست إيغ بجوار قصر غاتسبي الغامض.",
+          paragraphs: [
+            { en: "In my younger and more vulnerable years my father gave me some advice that I’ve been turning over in my mind ever since. “Whenever you feel like criticizing any one,” he told me, “just remember that all the people in this world haven’t had the advantages that you’ve had.”", ar: "في سنوات شبابي الأولى والأكثر تأثراً، أسدى إليّ والدي نصيحةً ظللت أقلّبها في ذهني منذ ذلك الحين: «كلما راودتك الرغبة في انتقاد أحد، تذكّر فحسب أن ليس كل الناس في هذا العالم قد حظوا بالمزايا التي حظيت بها.»" },
+            { en: "In consequence, I’m inclined to reserve all judgements, a habit that has opened up many curious natures to me and also made me the victim of not a few veteran bores.", ar: "ونتيجةً لذلك، أميل إلى تعليق جميع الأحكام؛ وهي عادة فتحت أمامي طبائع بشرية غريبة كثيرة، كما جعلتني ضحيةً لعدد غير قليل من الثرثارين المملّين." }
+          ],
+          quiz: []
+        }
+      ]
+    },
+    {
       id: "monte_cristo",
       gutenbergId: 1184,
       title: "The Count of Monte Cristo",
@@ -192,7 +247,7 @@
       authorAr: "ألكسندر دوما",
       year: "1844",
       cefr: "B2",
-      diffRank: 5,
+      diffRank: 6,
       diffScore: 6,
       diffBadge: "🔵 B2+ • ملحمة مشوّقة لا تُمل",
       whyAr: "أعظم رواية مغامرة وتخطيط في التاريخ — لغتها سلسة ومشوقة تجعلك تقرأ لساعات بلا تعب (69 فصلاً كاملاً).",
@@ -223,7 +278,7 @@
       authorAr: "جين أوستن",
       year: "1813",
       cefr: "C1",
-      diffRank: 6,
+      diffRank: 7,
       diffScore: 7,
       diffBadge: "🟠 C1 • بوابة C1 بالسخرية الراقية",
       whyAr: "مثالية لاكتساب مفردات التهذيب والإقناع والسخرية الدقيقة في اختبارات C1 / IELTS (63 فصلاً كاملاً).",
@@ -254,7 +309,7 @@
       authorAr: "ماركوس أوريليوس",
       year: "180 AD",
       cefr: "C1",
-      diffRank: 7,
+      diffRank: 8,
       diffScore: 8,
       diffBadge: "🟠 C1 • فلسفة القيادة والحكمة",
       whyAr: "مكثّف بمفردات C1 الفلسفية وضبط النفس والقيادة — فقرات قصيرة لكنها عميقة جداً (16 كتاباً/فصلاً كاملاً).",
@@ -285,7 +340,7 @@
       authorAr: "فيودور دوستويفسكي",
       year: "1866",
       cefr: "C1",
-      diffRank: 8,
+      diffRank: 10,
       diffScore: 8,
       diffBadge: "🟠 C1+ • عمق نفسي ومفردات دقيقة",
       whyAr: "يدرّب عقلك على قراءة التحليل النفسي والحجج الجدلية المعقدة — نقلة حقيقية لـ EF SET Reading 65+ (41 فصلاً كاملاً).",
@@ -309,6 +364,37 @@
       ]
     },
     {
+      id: "anna_karenina",
+      gutenbergId: 1399,
+      title: "Anna Karenina",
+      titleAr: "آنا كارينينا",
+      author: "Leo Tolstoy",
+      authorAr: "ليو تولستوي",
+      year: "1878",
+      cefr: "C1",
+      diffRank: 9,
+      diffScore: 8,
+      diffBadge: "🟠 C1+ • التحفة النفسية (Grand Old Books)",
+      whyAr: "توأم «الحرب والسلام» لتولستوي بأسلوب أكثر سلاسة وعمقاً اجتماعياً (243 فصلاً كاملاً محمّلاً!).",
+      defaultTheme: "velvet",
+      audioHrs: "35h audio",
+      totalChaptersHint: 243,
+      coverImg: "assets/classics/book_anna_karenina.jpg",
+      sourceUrl: "https://grandoldbooks.com",
+      chapters: [
+        {
+          id: "ak_1", part: "Part One • Chapter I", num: 1, title: "Happy Families Are All Alike", titleAr: "كل الأسر السعيدة متشابهة — أزمة بيت أوبلونسكي",
+          img: "assets/classics/book_anna_karenina.jpg", imgCaption: "Falling Moscow snow and warm railway station lanterns — Tolstoy's timeless opening.",
+          readMin: 7, pages: 5, summaryAr: "تبدأ الرواية بأشهر جملة افتتاحية في الأدب الروسي والعالمي حول السعادة والشقاء داخل الأسرة الأرستقراطية في موسكو.",
+          paragraphs: [
+            { en: "Happy families are all alike; every unhappy family is unhappy in its own way. Everything was in confusion in the Oblonskys’ house.", ar: "جميع الأسر السعيدة متشابهة، أما كل أسرة تعيسة فتعاستها على طريقتها الخاصة. كان كل شيء في حالة اضطراب وفوضى في بيت آل أوبلونسكي." },
+            { en: "The wife had discovered that the husband was carrying on an intrigue with a French girl, who had been a governess in their family, and she had announced to her husband that she could not go on living in the same house with him.", ar: "فقد اكتشفت الزوجة خيانة زوجها مع المربية الفرنسية السابقة لأطفالهم، وأعلنت لزوجها أنها لن تستطيع الاستمرار في العيش معه تحت سقف واحد." }
+          ],
+          quiz: []
+        }
+      ]
+    },
+    {
       id: "war_and_peace",
       gutenbergId: 2600,
       title: "War and Peace",
@@ -317,7 +403,7 @@
       authorAr: "ليو تولستوي",
       year: "1869",
       cefr: "C2",
-      diffRank: 9,
+      diffRank: 11,
       diffScore: 9,
       diffBadge: "🟣 C1–C2 • التحفة الكبرى (Grand Old Books)",
       whyAr: "روايتك المختارة من Grand Old Books — غنية بالدبلوماسية والتاريخ وعبارات C1/C2 (374 فصلاً كاملاً محمّلاً!).",
@@ -384,7 +470,7 @@
       authorAr: "فيودور دوستويفسكي",
       year: "1880",
       cefr: "C2",
-      diffRank: 10,
+      diffRank: 12,
       diffScore: 10,
       diffBadge: "🟣 C2 • قمة التحدي الفلسفي والأدبي",
       whyAr: "الاختبار النهائي لإتقان C2 — مناظرات أخلاقية وفلسفية عميقة ومفردات عالية الندرة (108 فصول كاملة محمّلة!).",
@@ -528,9 +614,31 @@
     return found;
   }
 
+  function ensureReaderStyles() {
+    if (document.getElementById("madarClassicReaderCss")) return;
+    const s = document.createElement("style");
+    s.id = "madarClassicReaderCss";
+    s.textContent = `
+      .qr-card { border-radius: 18px; padding: 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease; }
+      .qr-book-p, .qr-book-p .qr-word { font-family: var(--qr-font, 'Source Serif 4', Georgia, serif) !important; }
+      .qr-dropcap-p::first-letter {
+        float: left;
+        font-family: 'Source Serif 4', 'Amiri', Georgia, serif !important;
+        font-size: 3.4em;
+        line-height: 0.82;
+        padding: 3px 8px 0 0;
+        margin: 0;
+        font-weight: 700;
+        color: var(--qr-accent, #B8860B);
+      }
+      .qr-word:hover { filter: brightness(1.08); text-decoration: underline; }
+      .qr-c1-sup { font-family: 'IBM Plex Sans Arabic', sans-serif !important; }
+    `;
+    document.head.appendChild(s);
+  }
+
   function renderClickableWords(enText, useDropCap, th) {
     const gloss = getC1Glossary();
-    let didDropCap = false;
     return enText.split(/(\s+)/).map((tok) => {
       if (/^\s+$/.test(tok)) return tok;
       const clean = tok.replace(/^[^A-Za-zÀ-ÿ'-]+|[^A-Za-zÀ-ÿ'-]+$/g, "");
@@ -541,20 +649,12 @@
       let style = "cursor:pointer;border-radius:5px;padding:0 2px;transition:background 0.14s;";
       if (ws === "known") style += "background:rgba(16,185,129,0.2);";
       else if (ws === "learning") style += "background:rgba(234,179,8,0.3);border-bottom:1.5px solid #eab308;";
-      else if (c1Hit) style += `background:${th.isDark ? "rgba(234,179,8,0.16)" : "rgba(217,119,6,0.12)"};border-bottom:1.5px solid ${th.accent};font-weight:600;`;
+      else if (c1Hit) style += `background:${th.isDark ? "rgba(234,179,8,0.18)" : "rgba(217,119,6,0.13)"};border-bottom:1.5px solid ${th.accent};font-weight:600;`;
 
       const inlineGloss = (st.showC1Inline && c1Hit && ws !== "known")
-        ? `<sup style="font-family:'IBM Plex Sans Arabic',sans-serif;font-size:0.62em;font-weight:700;color:${th.accent};margin-inline:2px;padding:1px 5px;border-radius:6px;background:${th.isDark ? "rgba(234,179,8,0.18)" : "rgba(184,134,11,0.14)"};white-space:nowrap;vertical-align:super;">${esc(c1Hit.ar.split("/")[0].trim())} · ${esc(c1Hit.level)}</sup>`
+        ? `<sup class="qr-c1-sup" style="font-size:0.62em;font-weight:700;color:${th.accent};margin-inline:3px;padding:1px 6px;border-radius:6px;background:${th.isDark ? "rgba(234,179,8,0.2)" : "rgba(184,134,11,0.14)"};white-space:nowrap;vertical-align:super;">${esc(c1Hit.ar.split("/")[0].trim())} · ${esc(c1Hit.level)}</sup>`
         : "";
 
-      if (useDropCap && !didDropCap) {
-        didDropCap = true;
-        const m = tok.match(/^([^A-Za-z]*)([A-Za-z])(.*)$/);
-        if (m) {
-          const lead = m[1], first = m[2], rest = m[3];
-          return `<span class="qr-word" style="${style}" onclick="QREADER.inspectWord('${esc(clean).replace(/'/g, "\\'")}')"><span style="float:left;font-size:3.25em;line-height:0.84;padding:4px 10px 0 0;font-family:'Source Serif 4','Amiri',Georgia,serif;font-weight:700;color:${th.accent};">${esc(lead + first)}</span>${esc(rest)}</span>${inlineGloss}`;
-        }
-      }
       return `<span class="qr-word" style="${style}" onclick="QREADER.inspectWord('${esc(clean).replace(/'/g, "\\'")}')">${esc(tok)}</span>${inlineGloss}`;
     }).join("");
   }
@@ -711,10 +811,10 @@
       const filtered = BOOKS.filter((b) => st.diffFilter === "all" || b.cefr === st.diffFilter);
       const totalChAll = BOOKS.reduce((acc, b) => acc + b.totalChaptersHint, 0);
       return `
-        <div class="pro-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};margin-bottom:14px;">
+        <div class="qr-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};margin-bottom:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
             <div>
-              <strong style="font-size:1rem;">📊 فهرس الروايات الـ 10 من حيث الصعوبة (${totalChAll} فصل كامل محمّل بثيماته!)</strong>
+              <strong style="font-size:1rem;">📊 فهرس الروايات الـ ${BOOKS.length} من حيث الصعوبة (${totalChAll} فصل كامل محمّل بثيماته!)</strong>
               <div style="font-size:0.76rem;color:${th.muted};">مرتّبة تصاعدياً من الأسهل <strong>(B1)</strong> إلى الأعلى أدبياً <strong>(C2)</strong> — كل رواية تفتح تلقائياً بثيمها الخاص وبكامل فصولها!</div>
             </div>
             <button type="button" class="mini" onclick="QREADER.setDrawer('')">✕ إغلاق</button>
@@ -723,10 +823,10 @@
           <!-- DIFFICULTY FILTER PILLS -->
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
             ${[
-              ["all", `🌍 الكل (${BOOKS.length} روايات • ${totalChAll} فصل)`],
+              ["all", `🌍 الكل (${BOOKS.length} رواية • ${totalChAll} فصل)`],
               ["B1", "🟢 B1 تمهيدي (2)"],
-              ["B2", "🔵 B2 متوسط عالٍ — مرحلتك (3)"],
-              ["C1", "🟠 C1 متقدم — هدفك (3)"],
+              ["B2", "🔵 B2 متوسط عالٍ — مرحلتك (4)"],
+              ["C1", "🟠 C1 متقدم — هدفك (4)"],
               ["C2", "🟣 C2 قمة الأدب (2)"]
             ].map(([k, lbl]) => `<button type="button" class="${st.diffFilter === k ? "navy" : "mini"}" onclick="QREADER.setDiffFilter('${k}')">${lbl}</button>`).join("")}
           </div>
@@ -760,7 +860,7 @@
     }
     if (drawerMode === "c1list") {
       return `
-        <div class="pro-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.accent};margin-bottom:14px;">
+        <div class="qr-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.accent};margin-bottom:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
             <div>
               <strong style="font-size:0.98rem;">✨ جميع كلمات C1/C2 المستخرَجة من هذا الفصل (${c1Words.length} كلمة)</strong>
@@ -794,7 +894,7 @@
     }
     if (drawerMode === "design") {
       return `
-        <div class="pro-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};margin-bottom:14px;">
+        <div class="qr-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};margin-bottom:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
             <strong style="font-size:0.96rem;">🎨 استوديو الثيمات والخطوط وتخطيط الكتاب</strong>
             <button type="button" class="mini" onclick="QREADER.setDrawer('')">✕ إغلاق</button>
@@ -841,7 +941,7 @@
     }
     if (drawerMode === "toc") {
       return `
-        <div class="pro-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};margin-bottom:14px;">
+        <div class="qr-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};margin-bottom:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
             <strong style="font-size:0.96rem;">📑 فهرس فصول «${esc(book.titleAr)}» (${chapters.length} فصل جاهز محلياً)</strong>
             <button type="button" class="mini" onclick="QREADER.setDrawer('')">✕ إغلاق</button>
@@ -862,7 +962,7 @@
     if (drawerMode === "chars") {
       const chars = CHARACTERS[book.id] || [];
       return `
-        <div class="pro-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};margin-bottom:14px;">
+        <div class="qr-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};margin-bottom:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
             <strong style="font-size:0.96rem;">👥 موسوعة الشخصيات المصوّرة (${esc(book.titleAr)})</strong>
             <button type="button" class="mini" onclick="QREADER.setDrawer('')">✕ إغلاق</button>
@@ -893,7 +993,7 @@
     if (drawerMode === "highlights") {
       const items = Object.entries(st.highlights || {});
       return `
-        <div class="pro-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};margin-bottom:14px;">
+        <div class="qr-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};margin-bottom:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
             <strong style="font-size:0.96rem;">🖍️ اقتباساتك وتظليلاتك الذهبية (${items.length})</strong>
             <button type="button" class="mini" onclick="QREADER.setDrawer('')">✕ إغلاق</button>
@@ -916,6 +1016,7 @@
   }
 
   function render(targetEl) {
+    ensureReaderStyles();
     if (targetEl) hostEl = targetEl;
     const host = hostEl;
     if (!host) return;
@@ -943,7 +1044,7 @@
       </div>
 
       <!-- EDITORIAL HEADER & NAVIGATION TOOLBAR -->
-      <div class="pro-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};margin-bottom:12px;padding:12px 14px;">
+      <div class="qr-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};margin-bottom:12px;padding:12px 14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
           <div style="display:flex;align-items:center;gap:10px;min-width:0;">
             <img src="${esc(ch.img || book.coverImg)}" alt="" style="width:46px;height:46px;border-radius:10px;object-fit:cover;border:2px solid ${th.accent};flex:0 0 auto;" />
@@ -954,7 +1055,7 @@
           </div>
 
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            <button type="button" class="${drawerMode === "shelf" ? "navy" : "mini"}" onclick="QREADER.setDrawer('shelf')">📊 فهرس الصعوبة والمكتبة (10 روايات)</button>
+            <button type="button" class="${drawerMode === "shelf" ? "navy" : "mini"}" onclick="QREADER.setDrawer('shelf')">📊 فهرس الصعوبة والمكتبة (${BOOKS.length} رواية)</button>
             <button type="button" class="${drawerMode === "toc" ? "navy" : "mini"}" onclick="QREADER.setDrawer('toc')">📑 الفصول (${chapters.length})</button>
             <button type="button" class="${drawerMode === "c1list" ? "navy" : "mini"}" onclick="QREADER.setDrawer('c1list')">✨ كلمات C1 بالفصل (${c1Words.length})</button>
             ${chars.length ? `<button type="button" class="${drawerMode === "chars" ? "navy" : "mini"}" onclick="QREADER.setDrawer('chars')">👥 الشخصيات (${chars.length})</button>` : ""}
@@ -987,7 +1088,7 @@
 
       <!-- LIVE CLICK-ANY-WORD INSPECTOR -->
       ${selectedWord ? `
-        <div class="pro-card" style="background:${th.surface};color:${th.ink};border:2px solid ${th.accent};margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div class="qr-card" style="background:${th.surface};color:${th.ink};border:2px solid ${th.accent};margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
           <div>
             <span style="font-weight:900;font-size:1.1rem;direction:ltr;display:inline-block;font-family:${font.css};">${esc(selectedWord.word)}</span>
             <span class="mini-pill" style="margin-inline-start:6px;background:${th.accent};color:#09111f;font-weight:800;">${esc(selectedWord.level)}</span>
@@ -1005,10 +1106,10 @@
 
       <!-- MAIN BOOK READING EXPERIENCE -->
       ${st.layout === "cinema" ? `
-        <div class="pro-card" style="background:linear-gradient(180deg,rgba(6,13,28,0.86),rgba(6,13,28,0.96)),url('${esc(ch.img || book.coverImg)}') center/cover no-repeat;color:#f8fafc;border:2px solid ${th.accent};border-radius:22px;padding:34px clamp(18px,4vw,48px);text-align:center;margin-bottom:14px;">
+        <div class="qr-card" style="background:linear-gradient(180deg,rgba(6,13,28,0.86),rgba(6,13,28,0.96)),url('${esc(ch.img || book.coverImg)}') center/cover no-repeat;color:#f8fafc;border:2px solid ${th.accent};border-radius:22px;padding:34px clamp(18px,4vw,48px);text-align:center;margin-bottom:14px;">
           <div style="font-size:0.78rem;color:#fef08a;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:8px;">🎬 CINEMA FOCUS • ${esc(ch.part)} • CHAPTER ${ch.num}: ${esc(ch.title)}</div>
           ${renderFiligree("#eab308")}
-          <div style="max-width:780px;margin:20px auto;font-family:${font.css};font-size:${Math.min(1.55, st.fontSize + 0.2)}rem;line-height:1.95;direction:ltr;text-align:left;background:rgba(15,23,42,0.55);padding:24px 26px;border-radius:16px;border:1px solid rgba(234,179,8,0.35);">
+          <div class="qr-book-p qr-dropcap-p" style="--qr-font:${font.css};--qr-accent:#eab308;max-width:780px;margin:20px auto;font-size:${Math.min(1.55, st.fontSize + 0.2)}rem;line-height:1.95;direction:ltr;text-align:left;background:rgba(15,23,42,0.55);padding:24px 26px;border-radius:16px;border:1px solid rgba(234,179,8,0.35);">
             ${renderClickableWords((ch.paragraphs[cinemaIdx] || ch.paragraphs[0]).en, cinemaIdx === 0, THEMES.midnight)}
           </div>
           ${st.showAr && (ch.paragraphs[cinemaIdx] || ch.paragraphs[0]).ar ? `
@@ -1024,7 +1125,7 @@
           </div>
         </div>
       ` : `
-        <article class="pro-card" style="background:${th.bg};color:${th.ink};border:1.5px solid ${th.border};border-radius:20px;overflow:hidden;padding:0;margin-bottom:14px;box-shadow:0 18px 46px rgba(0,0,0,${th.isDark ? "0.42" : "0.09"});">
+        <article class="qr-card" style="--qr-font:${font.css};--qr-accent:${th.accent};background:${th.bg};color:${th.ink};border:1.5px solid ${th.border};border-radius:20px;overflow:hidden;padding:0;margin-bottom:14px;box-shadow:0 18px 46px rgba(0,0,0,${th.isDark ? "0.42" : "0.09"});">
           ${ch.img ? `
             <figure style="margin:0;position:relative;overflow:hidden;border-bottom:2px solid ${th.border};">
               <img src="${esc(ch.img)}" alt="${esc(ch.title)}" style="width:100%;max-height:410px;object-fit:cover;display:block;" />
@@ -1090,7 +1191,7 @@
                   return `
                     <div id="qrPara_${idx}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px;padding:14px 16px;border-radius:14px;${activeStyle}border-bottom:1px solid ${th.border};">
                       <div style="direction:ltr;text-align:left;padding-inline-end:12px;border-inline-end:1px dashed ${th.border};">
-                        <p style="margin:0;font-family:${font.css};font-size:${st.fontSize}rem;line-height:${st.lineHeight};">${renderClickableWords(p.en, idx === 0, th)}</p>
+                        <p class="qr-book-p ${idx === 0 ? "qr-dropcap-p" : ""}" style="margin:0;font-size:${st.fontSize}rem;line-height:${st.lineHeight};">${renderClickableWords(p.en, idx === 0, th)}</p>
                         <div style="display:flex;gap:5px;margin-top:8px;">
                           <button type="button" class="mini" style="padding:3px 8px;font-size:0.72rem;" onclick="QREADER.startReadAlong(${idx})">🔊 نطق</button>
                           <button type="button" class="mini" style="padding:3px 7px;font-size:0.72rem;" onclick="QREADER.toggleHighlight(${idx},'gold')">🖍️</button>
@@ -1111,7 +1212,7 @@
                         <button type="button" class="mini" style="padding:4px 7px;font-size:0.72rem;" title="استمع للفقرة بصوت Gradium Phonon" onclick="QREADER.startReadAlong(${idx})">🔊</button>
                         <button type="button" class="mini" style="padding:3px 7px;font-size:0.7rem;" title="تظليل وحفظ الاقتباس" onclick="QREADER.toggleHighlight(${idx},'gold')">🖍️</button>
                       </div>
-                      <p style="margin:0;font-family:${font.css};font-size:${st.fontSize}rem;line-height:${st.lineHeight};text-align:left;flex:1;">
+                      <p class="qr-book-p ${idx === 0 ? "qr-dropcap-p" : ""}" style="margin:0;font-size:${st.fontSize}rem;line-height:${st.lineHeight};text-align:left;flex:1;">
                         ${renderClickableWords(p.en, idx === 0, th)}
                       </p>
                     </div>
@@ -1144,7 +1245,7 @@
       `}
 
       ${ch.quiz && ch.quiz.length ? `
-        <div class="pro-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};">
+        <div class="qr-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};">
           <h3 style="margin-top:0;">🎯 اختبار الفهم الأدبي والاستنتاج C1 (${esc(ch.title)})</h3>
           ${ch.quiz.map((q, qi) => {
             const pk = `${doneKey}_q${qi}`;
