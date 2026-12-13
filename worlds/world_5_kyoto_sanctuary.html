@@ -42,7 +42,9 @@
 
     /* Sliding Shoji Lattice Door Transition Overlay */
     .shoji-doors {
-      position: fixed; inset: 0; z-index: 9999; pointer-events: none; display: flex;
+      position: fixed; inset: 0; z-index: 9999; pointer-events: none;
+      display: flex; direction: ltr; overflow: hidden;
+      transition: opacity 0.45s ease 0.8s, visibility 0s linear 1.25s;
     }
     .shoji-leaf {
       flex: 1;
@@ -54,8 +56,9 @@
       border: 8px solid #8c6a43;
       transition: transform 0.95s cubic-bezier(.72,0,.22,1);
     }
-    .shoji-doors.open .shoji-leaf.left { transform: translateX(-100%); }
-    .shoji-doors.open .shoji-leaf.right { transform: translateX(100%); }
+    .shoji-doors.open { opacity: 0; visibility: hidden; }
+    .shoji-doors.open .shoji-leaf.left { transform: translateX(-105%); }
+    .shoji-doors.open .shoji-leaf.right { transform: translateX(105%); }
     .shoji-seal {
       position: fixed; inset: 0; z-index: 10000; pointer-events: none;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -271,7 +274,11 @@
     setTimeout(() => {
       document.getElementById("shojiDoors").classList.add("open");
       document.getElementById("shojiSeal").classList.add("gone");
-    }, 900);
+    }, 650);
+    setTimeout(() => {
+      document.getElementById("shojiDoors").style.display = "none";
+      document.getElementById("shojiSeal").style.display = "none";
+    }, 1900);
 
     let wing = "novel", pageIdx = 0, lecIdx = 0, slideIdx = 0, tutorStep = 0;
 
