@@ -6897,3 +6897,384 @@ html.madar-taiz-day .tps-wordmark {
   font-size: 0.78rem !important;
   cursor: pointer;
 }
+
+/* ============================================================================
+ * MADAR v87 — SOCRATIC MASTERY TUTOR (0->5 SKILL MAP & MAIEUTIC DIALOGUE UI)
+ * ============================================================================ */
+.arc-nav-socratic {
+  background: linear-gradient(90deg, rgba(240, 191, 113, 0.16), rgba(16, 185, 129, 0.1)) !important;
+  border-color: rgba(240, 191, 113, 0.34) !important;
+}
+.soc-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100040;
+  background: rgba(2, 12, 20, 0.8);
+  backdrop-filter: blur(14px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+.soc-shell {
+  width: min(1160px, 96vw);
+  height: min(88vh, 820px);
+  background: linear-gradient(165deg, #042029 0%, #091426 100%);
+  color: #fff3d8;
+  border: 1.5px solid rgba(240, 191, 113, 0.48);
+  border-radius: 22px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 32px 96px rgba(0, 0, 0, 0.65);
+  direction: rtl;
+}
+.soc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(240, 191, 113, 0.22);
+}
+.soc-eyebrow {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #f0bf71;
+  letter-spacing: 0.06em;
+}
+.soc-head h2 {
+  margin: 2px 0 0;
+  font-size: 1.12rem;
+  color: #fff3d8;
+}
+.soc-xp-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.2);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  color: #a7f3d0;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+.soc-mode-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.soc-mode-btn.is-on {
+  background: #f0bf71;
+  color: #09111f;
+  border-color: #f0bf71;
+}
+.soc-layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 14px;
+}
+@media (max-width: 860px) {
+  .soc-layout { grid-template-columns: 1fr; }
+  .soc-side { max-height: 210px; }
+}
+.soc-side {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding-inline-end: 4px;
+}
+.soc-tab {
+  flex: 1;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 0.75rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.soc-tab.is-on {
+  background: rgba(240, 191, 113, 0.24);
+  border-color: #f0bf71;
+  color: #fef08a;
+}
+.soc-custom-box {
+  display: flex;
+  gap: 5px;
+}
+.soc-custom-box input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(240, 191, 113, 0.34);
+  color: #fff;
+  font-size: 0.76rem;
+  outline: none;
+}
+.soc-custom-box button {
+  padding: 7px 11px;
+  border-radius: 10px;
+  background: #f0bf71;
+  color: #09111f;
+  border: 0;
+  font-size: 0.74rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+.soc-track-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.soc-track-btn {
+  width: 100%;
+  text-align: right;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #f8fafc;
+  cursor: pointer;
+}
+.soc-track-btn.is-on {
+  background: rgba(240, 191, 113, 0.16);
+  border-color: #f0bf71;
+}
+.soc-track-badge {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #f0bf71;
+}
+.soc-track-pct {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #34d399;
+}
+.soc-track-btn strong {
+  display: block;
+  font-size: 0.78rem;
+  margin-top: 3px;
+  line-height: 1.4;
+}
+.soc-skill-map,
+.soc-review-box {
+  padding: 10px;
+  border-radius: 13px;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.soc-sec-title {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #f0bf71;
+}
+.soc-skill-row {
+  width: 100%;
+  text-align: right;
+  padding: 6px 8px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid transparent;
+  color: #e2e8f0;
+  font-size: 0.73rem;
+  cursor: pointer;
+}
+.soc-skill-row.is-cur {
+  border-color: rgba(240, 191, 113, 0.6);
+  background: rgba(240, 191, 113, 0.12);
+}
+.soc-lv {
+  font-size: 0.68rem;
+  color: #fde68a;
+}
+.soc-lv.lv-5 {
+  color: #34d399;
+}
+.soc-bars {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+  margin-top: 4px;
+}
+.soc-bars i {
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.14);
+}
+.soc-bars i.on {
+  background: linear-gradient(90deg, #10b981, #f0bf71);
+}
+.soc-rev-item {
+  width: 100%;
+  text-align: right;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.36);
+  color: #fef3c7;
+  font-size: 0.71rem;
+  cursor: pointer;
+}
+.soc-stage {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: rgba(0, 0, 0, 0.24);
+  border: 1px solid rgba(240, 191, 113, 0.22);
+  border-radius: 16px;
+  padding: 13px;
+}
+.soc-chat {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-inline-end: 4px;
+}
+.soc-msg {
+  max-width: 90%;
+  padding: 11px 14px;
+  border-radius: 14px;
+  line-height: 1.72;
+  font-size: 0.85rem;
+}
+.soc-msg.is-tutor {
+  align-self: flex-start;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(240, 191, 113, 0.28);
+  color: #fff7e6;
+}
+.soc-msg.is-user {
+  align-self: flex-end;
+  background: rgba(16, 185, 129, 0.22);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  color: #ecfdf5;
+}
+.soc-msg-badge {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #f0bf71;
+  margin-bottom: 4px;
+}
+.soc-msg.is-user .soc-msg-badge {
+  color: #6ee7b7;
+}
+.soc-empty {
+  margin: auto;
+  text-align: center;
+  max-width: 460px;
+  opacity: 0.88;
+}
+.soc-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.soc-opt-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  text-align: right;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f8fafc;
+  font-size: 0.81rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.soc-opt-btn:hover {
+  border-color: #f0bf71;
+  background: rgba(240, 191, 113, 0.16);
+}
+.soc-opt-btn.is-ok {
+  background: rgba(16, 185, 129, 0.25);
+  border-color: #10b981;
+}
+.soc-opt-btn.is-bad {
+  background: rgba(239, 68, 68, 0.22);
+  border-color: #ef4444;
+}
+.soc-opt-key {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(240, 191, 113, 0.24);
+  color: #fef08a;
+  font-size: 0.74rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.soc-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 9px;
+}
+.soc-tools {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.soc-tool-btn {
+  padding: 5px 10px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 0.73rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.soc-tool-btn.is-next {
+  margin-inline-start: auto;
+  background: rgba(16, 185, 129, 0.26);
+  border-color: #34d399;
+}
+.soc-input-row {
+  display: flex;
+  gap: 7px;
+}
+.soc-input-row input {
+  flex: 1;
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(240, 191, 113, 0.36);
+  color: #fff;
+  font-size: 0.84rem;
+  outline: none;
+}
+.soc-send-btn {
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f0bf71, #d8923b);
+  color: #09111f;
+  border: 0;
+  font-weight: 900;
+  font-size: 0.82rem;
+  cursor: pointer;
+}

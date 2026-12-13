@@ -462,9 +462,12 @@
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="kicker">${label("🇬🇧 English → C1 Mastery (IELTS 7.5+ / CAE)", "English mastery · IELTS 7.5+ / CAE")}</span>
-            <button type="button" class="en-accent-chip" onclick="QEN.setAccent('${st.accent === "en-GB" ? "en-US" : "en-GB"}')" title="تبديل اللكنة الإنجليزية (بريطانية ⇄ أمريكية)">
-              ${st.accent === "en-GB" ? "🇬🇧 UK ⇄ US" : "🇺🇸 US ⇄ UK"}
-            </button>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <button type="button" class="en-accent-chip" onclick="QSOC && QSOC.open({realm:'sun'})" title="جلسة إتقان سقراطية 0→5 بالأسئلة لا التلقين">🏛️ المعلّم السقراطي</button>
+              <button type="button" class="en-accent-chip" onclick="QEN.setAccent('${st.accent === "en-GB" ? "en-US" : "en-GB"}')" title="تبديل اللكنة الإنجليزية (بريطانية ⇄ أمريكية)">
+                ${st.accent === "en-GB" ? "🇬🇧 UK ⇄ US" : "🇺🇸 US ⇄ UK"}
+              </button>
+            </div>
           </div>
           <h2 dir="auto" style="margin:4px 0 2px;">${label("مسارك إلى", "Your path to")} <bdi>C1</bdi></h2>
         </div>

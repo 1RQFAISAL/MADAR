@@ -319,6 +319,9 @@
         }
         uniRail.innerHTML = `
           <div class="arc-nav-sec" style="color:#fde047;">🌑 ${T("كلية الطاقة و GRC (18 ساعة)", "ENERGY CYBER UNIVERSITY")}</div>
+          <button type="button" class="arc-nav-item qse-uni-link" onclick="QSOC && QSOC.open({realm:'eclipse'})">
+            <span>🏛️ ${T("المعلّم السقراطي (Sec+ / NCA)", "Socratic Tutor (0→5)")}</span><span class="arc-nav-badge">0→5</span>
+          </button>
           ${UNI_RAIL_ITEMS.map((it) => `
             <button type="button" class="arc-nav-item qse-uni-link" data-utab="${it.tab}" onclick="QSE.goUniTab('${it.tab}')">
               <span>${isAr() ? it.ar : it.en}</span>
