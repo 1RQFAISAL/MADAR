@@ -218,13 +218,17 @@
     return loadingPromises[meta.code];
   }
 
-  // Public bridge for js/audio.js so ALL MADAR clicks can use Phonon WASM automatically!
+  // Public bridge for js/audio.js so ALL MADAR clicks on GitHub Pages use real 24kHz Gradium Phonon WASM (never robotic browser speech!)
   function canSpeakBrowserPhonon(langCode) {
     if (!cfg.enabled) return false;
+    // When running on Faisal's M2 server directly (localhost:8000), let M2 native ptts/Kokoro/Piper run at 0.3s!
+    if (!window.MADAR_IS_STATIC) return false;
+    if (window.MADAR_VOICE_BRIDGE && window.MADAR_VOICE_BRIDGE.getLocalBase()) return false;
     const meta = getLangMeta(langCode);
     if (meta.engine !== "phonon") return false;
     if (loadedEngines[meta.code]) return true;
-    // Auto-allow ungated Phonon 31M English once user loaded it, or any loaded language
+    // Automatically use real Gradium Phonon WASM for ungated English OR any language once user saved HF Read token!
+    if (!meta.gated || cfg.hfToken || cfg.customModelBaseUrl) return true;
     return false;
   }
 
@@ -334,6 +338,8 @@
     if (bEl && typeof pct === "number") bEl.style.width = pct + "%";
   }
 
+  let studioBufSource = null;
+
   async function playStudioNow() {
     const ta = document.getElementById("qphInputText");
     if (ta) studioText = ta.value.trim() || studioText;
@@ -341,91 +347,122 @@
     const words = studioText.split(/\s+/).filter(Boolean);
     stopWaveAnim();
     if (studioAudioEl) { try { studioAudioEl.pause(); } catch (_) {} }
+    if (studioBufSource) { try { studioBufSource.stop(0); } catch (_) {} studioBufSource = null; }
 
-    // 0. Unified 17-Language Voice Router: automatically uses Apple M2 (when on Mac) OR Cloud HF Space HTTPS (iPhone/iPad/anywhere)!
+    // CRITICAL FOR SAFARI (Mac/iPhone/iPad): Unlock AudioContext SYNCHRONOUSLY inside user click gesture!
     try {
-      const engLabel = meta.code === "zh" ? "Kokoro-82M v1.1" : (meta.code === "ru" ? "Piper Neural" : "Gradium Phonon");
-      const modeHint = window.MADAR_VOICE_BRIDGE ? window.MADAR_VOICE_BRIDGE.getModeLabel() : "Apple M2 المحلي";
-      updateStatusUi(`⚡ جاري التوليد عبر ${engLabel} (${meta.ar} • ${modeHint})...`, 60);
-      const t0 = performance.now();
-      const resp = await fetch("/api/phonon/synth", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: studioText, lang: meta.code, hfToken: cfg.hfToken || "" })
-      });
-      if (resp.ok && (resp.headers.get("Content-Type") || "").includes("audio/")) {
-        const blob = await resp.blob();
-        const spk = resp.headers.get("X-Audio-Speaker") || engLabel;
-        const ms = Math.round(performance.now() - t0);
-        if (lastWavUrl) try { URL.revokeObjectURL(lastWavUrl); } catch (_) {}
-        lastWavUrl = URL.createObjectURL(blob);
-        updateStatusUi(`✅ تم التوليد بـ ${spk} خلال ${ms}ms (WAV جاهز للتحميل)!`, 100);
-        await playBlobWithAnalyser(lastWavUrl, words);
-        renderIntoHost();
-        return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        if (!studioAudioCtx) studioAudioCtx = new AC();
+        if (studioAudioCtx.state === "suspended") studioAudioCtx.resume();
       }
     } catch (_) {}
+
+    // 0. Unified 17-Language Voice Router: automatically uses Apple M2 (when on Mac localhost or Chrome bridge)
+    const shouldTryServer = !window.MADAR_IS_STATIC || (window.MADAR_VOICE_BRIDGE && (window.MADAR_VOICE_BRIDGE.getLocalBase() || window.MADAR_VOICE_BRIDGE.getCloudBase()));
+    if (shouldTryServer) {
+      try {
+        const engLabel = meta.code === "zh" ? "Kokoro-82M v1.1" : (meta.code === "ru" ? "Piper Neural" : "Gradium Phonon");
+        const modeHint = window.MADAR_VOICE_BRIDGE ? window.MADAR_VOICE_BRIDGE.getModeLabel() : "Apple M2 المحلي";
+        updateStatusUi(`⚡ جاري التوليد عبر ${engLabel} (${meta.ar} • ${modeHint})...`, 60);
+        const t0 = performance.now();
+        const resp = await fetch("/api/phonon/synth", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: studioText, lang: meta.code, hfToken: cfg.hfToken || "" })
+        });
+        if (resp.ok && (resp.headers.get("Content-Type") || "").includes("audio/")) {
+          const blob = await resp.blob();
+          const spk = resp.headers.get("X-Audio-Speaker") || engLabel;
+          const ms = Math.round(performance.now() - t0);
+          if (lastWavUrl) try { URL.revokeObjectURL(lastWavUrl); } catch (_) {}
+          lastWavUrl = URL.createObjectURL(blob);
+          updateStatusUi(`✅ صوت استوديو حقيقي يعمل الآن: ${spk} (${ms}ms • 24kHz WAV)`, 100);
+          await playBlobWithAnalyser(blob, lastWavUrl, words);
+          renderIntoHost();
+          return;
+        }
+      } catch (_) {}
+    }
 
     // 1. Try Browser-Native Gradium Phonon WASM/WebGPU (ALL 15 languages on iPhone/iPad/Mac! Instant ungated EN 31M + authenticated 40M with user's local HF Read token!)
     if (meta.engine === "phonon" && (!meta.gated || cfg.hfToken || cfg.customModelBaseUrl)) {
       try {
         const engine = await ensurePhononLang(meta.code, updateStatusUi);
         if (engine) {
-          updateStatusUi(`⚡ جاري توليد الصوت عبر Gradium Phonon (${meta.ar} • 24 kHz)...`, 100);
+          updateStatusUi(`⚡ جاري توليد صوت Gradium Phonon (${meta.ar} • 24 kHz)...`, 100);
           const t0 = performance.now();
           const wav = await engine.synthWav(studioText);
           const ms = Math.round(performance.now() - t0);
           const blob = wav instanceof Blob ? wav : new Blob([wav], { type: "audio/wav" });
           if (lastWavUrl) try { URL.revokeObjectURL(lastWavUrl); } catch (_) {}
           lastWavUrl = URL.createObjectURL(blob);
-          updateStatusUi(`✅ تم التوليد محلياً بـ Gradium Phonon خلال ${ms}ms (24 kHz WAV جاهز للتحميل)!`, 100);
-          await playBlobWithAnalyser(lastWavUrl, words);
+          updateStatusUi(`✅ صوت استوديو حقيقي يعمل الآن: Gradium Phonon WASM (${meta.ar} • ${ms}ms • 24kHz WAV)`, 100);
+          await playBlobWithAnalyser(blob, lastWavUrl, words);
           renderIntoHost();
           return;
         }
       } catch (e) {
-        updateStatusUi(`⚠️ تعذر تشغيل Phonon WASM في هذا المتصفح (${e.message || ""}) — التبديل تلقائياً لصوت الاستوديو البديل!`, 0);
+        updateStatusUi(`⚠️ تعذر تحميل Gradium Phonon WASM (${e.message || ""}) — راجع مفتاح HF أو افتح http://localhost:8000`, 0);
+        toast(`⚠️ تعذر تشغيل Phonon: ${e.message || "تحقق من المفتاح"}`, "warn");
+        return;
       }
     }
 
-    // 2. Fallback seamlessly to MADAR Pro Audio Engine (ElevenLabs / OpenAI HD / Local ptts/Edge-TTS / Apple Siri Premium)
-    updateStatusUi(`🎙️ جاري التشغيل بصوت الاستوديو الاحترافي (${meta.flag} ${meta.ar})...`, 100);
+    // 2. HONEST DIAGNOSTIC — NEVER pretend robotic browser speechSynthesis is Gradium Phonon!
+    if (window.MADAR_IS_STATIC && meta.gated && !cfg.hfToken) {
+      updateStatusUi(`🔑 لتشغيل صوت Gradium Phonon 40M الحقيقي (${meta.ar}) هنا على رابط GitHub: الصق مفتاح hf_... في الخانة أدناه واضغط «حفظ» (أو افتح http://localhost:8000 على الماك)!`, 0);
+      toast("🔑 الصق مفتاح Hugging Face (hf_...) بالأسفل لتفعيل صوت Phonon 40M الحقيقي على هذا المتصفح!", "warn");
+      const inp = document.getElementById("qphHfTokenIn");
+      if (inp) { inp.focus(); inp.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      return;
+    }
+
+    // 3. Fallback only for non-Phonon static languages (ZH/RU on iPhone without M2) — labeled HONESTLY!
+    updateStatusUi(`ℹ️ وضع المتصفح الاحتياطي (${meta.flag} ${meta.ar} — لتشغيل Kokoro/Piper الأوفلاين افتح http://localhost:8000 على الماك)`, 100);
     const estDur = Math.max(2.2, words.length * 0.45);
     startGoldenWaveAnim(words, estDur, null);
     if (window.QuinqueAudio && window.QuinqueAudio.speak) {
       window.QuinqueAudio.speak(studioText, meta.bcp, 0.96, {
         onEnd: () => stopWaveAnim()
       });
-    } else if (window.speechSynthesis) {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(studioText);
-      u.lang = meta.bcp;
-      u.rate = 0.96;
-      u.onend = () => stopWaveAnim();
-      window.speechSynthesis.speak(u);
     }
   }
 
-  async function playBlobWithAnalyser(url, words) {
+  async function playBlobWithAnalyser(blob, url, words) {
+    // Primary Safari/iOS/Chrome rock-solid path: Web Audio decodeAudioData (immune to Safari MediaElement autoplay mute!)
+    try {
+      if (studioAudioCtx) {
+        if (studioAudioCtx.state === "suspended") await studioAudioCtx.resume();
+        const arrBuf = await blob.arrayBuffer();
+        const decoded = await studioAudioCtx.decodeAudioData(arrBuf.slice(0));
+        const src = studioAudioCtx.createBufferSource();
+        src.buffer = decoded;
+        const analyser = studioAudioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        src.connect(analyser);
+        analyser.connect(studioAudioCtx.destination);
+        studioAnalyser = analyser;
+        studioBufSource = src;
+        src.onended = () => {
+          if (studioBufSource === src) studioBufSource = null;
+          stopWaveAnim();
+        };
+        startGoldenWaveAnim(words, decoded.duration || 4, analyser);
+        src.start(0);
+        return;
+      }
+    } catch (_) {}
+
+    // Fallback plain HTMLAudioElement (without MediaElementSource capture that can mute in Safari!)
     const audio = new Audio(url);
     studioAudioEl = audio;
-    let analyser = null;
-    try {
-      if (!studioAudioCtx) studioAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (studioAudioCtx.state === "suspended") await studioAudioCtx.resume();
-      const src = studioAudioCtx.createMediaElementSource(audio);
-      analyser = studioAudioCtx.createAnalyser();
-      analyser.fftSize = 256;
-      src.connect(analyser);
-      analyser.connect(studioAudioCtx.destination);
-      studioAnalyser = analyser;
-    } catch (_) {}
     audio.onloadedmetadata = () => {
-      startGoldenWaveAnim(words, audio.duration || 4, analyser);
+      startGoldenWaveAnim(words, audio.duration || 4, null);
     };
     audio.onended = () => stopWaveAnim();
     await audio.play();
-    if (!isPlaying) startGoldenWaveAnim(words, 4, analyser);
+    if (!isPlaying) startGoldenWaveAnim(words, 4, null);
   }
 
   // ==================== RENDER STUDIO UI ====================
@@ -515,6 +552,7 @@
     playStudioNow,
     stopAll() {
       stopWaveAnim();
+      if (studioBufSource) { try { studioBufSource.stop(0); } catch (_) {} studioBufSource = null; }
       if (studioAudioEl) { try { studioAudioEl.pause(); } catch (_) {} }
       if (window.QuinqueAudio) window.QuinqueAudio.stopSpeech();
     },

@@ -554,6 +554,10 @@
           const cachedRam = ramBuffers.get(ramKey(job.cleaned, job.langCode));
           if (cachedRam) {
             await playFromRamBuffer(cachedRam, job.rate, token);
+          } else if (window.MADAR_IS_STATIC) {
+            // On GitHub Pages, ALWAYS use fetchServerAudio (routes via window.fetch CORS bridge; <audio src="/api/tts"> would 404!)
+            const entry = await fetchServerAudio(job.cleaned, job.langCode, job.rate);
+            await playAudioEntry(entry, job.rate, token);
           } else {
             // Play immediately AND decode into RAM in background for 0.0ms next click!
             preloadOne(job.cleaned, job.langCode);
