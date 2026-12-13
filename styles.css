@@ -7278,3 +7278,608 @@ html.madar-taiz-day .tps-wordmark {
   font-size: 0.82rem;
   cursor: pointer;
 }
+
+/* ============================================================================
+ * MADAR v88 — 100 ANTI-CLUTTER STRUCTURAL LAYOUTS STUDIO + LIVE ENGINE
+ * Physically eliminates visual clutter: Top-Nav, 64px Icon Rail, Bottom Dock,
+ * Centered Ghost Document, Pure Minimal Folio, or Slim Hybrid!
+ * ============================================================================ */
+
+/* A. STUDIO GALLERY UI (Standalone & Modal) */
+.ml-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100045;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(14px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+.ml-modal-shell {
+  width: min(1280px, 96vw);
+  height: min(90vh, 880px);
+  background: #f5f5f7;
+  color: #1d1d1f;
+  border-radius: 22px;
+  padding: 20px 22px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 32px 96px rgba(0, 0, 0, 0.42);
+  direction: rtl;
+}
+.ml-studio-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+.ml-eyebrow {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #0f4c3a;
+  letter-spacing: 0.06em;
+}
+.ml-studio-head h1 {
+  margin: 4px 0 6px;
+  font-size: clamp(1.3rem, 2.5vw, 1.75rem);
+  font-weight: 800;
+  color: #1d1d1f;
+}
+.ml-studio-head p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #525866;
+  max-width: 760px;
+  line-height: 1.65;
+}
+.ml-head-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.ml-pill-btn,
+.ml-back-link {
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #1d1d1f;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+}
+.ml-pill-btn.is-on {
+  background: #1d1d1f;
+  color: #ffffff;
+  border-color: #1d1d1f;
+}
+.ml-back-link {
+  background: #0f4c3a;
+  color: #ffffff;
+  border-color: #0f4c3a;
+}
+.ml-search-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ml-search-in {
+  flex: 1;
+  min-width: 240px;
+  padding: 10px 15px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  color: #1d1d1f;
+  font-size: 0.85rem;
+  outline: none;
+}
+.ml-count-tag {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #0f4c3a;
+}
+.ml-fam-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ml-fam-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  color: #374151;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ml-fam-btn.is-on {
+  background: #0f4c3a;
+  color: #ffffff;
+  border-color: #0f4c3a;
+}
+.ml-studio-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 16px;
+}
+.ml-card {
+  background: #ffffff;
+  border-radius: 18px;
+  border: 1.5px solid rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.ml-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.08);
+  border-color: rgba(15, 76, 58, 0.4);
+}
+.ml-card.is-active {
+  border-color: #0f4c3a;
+  box-shadow: 0 0 0 2px rgba(15, 76, 58, 0.25);
+}
+.ml-card-preview {
+  position: relative;
+  height: 158px;
+  cursor: pointer;
+  overflow: hidden;
+}
+.ml-wf {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.ml-wf-top {
+  height: 22px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.ml-wf-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.ml-wf-pills {
+  display: flex;
+  gap: 5px;
+}
+.ml-wf-pills i {
+  display: inline-block;
+  height: 4px;
+  border-radius: 99px;
+}
+.ml-wf-btn {
+  font-size: 0.55rem;
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-weight: 800;
+}
+.ml-wf-body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+.ml-wf-iconrail {
+  width: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 0;
+  flex-shrink: 0;
+}
+.ml-wf-iconrail i {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}
+.ml-wf-slimrail {
+  width: 54px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 12px 7px;
+  flex-shrink: 0;
+}
+.ml-wf-slimrail b {
+  height: 5px;
+  border-radius: 99px;
+}
+.ml-wf-main {
+  flex: 1;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ml-wf-hero {
+  padding: 9px 10px;
+}
+.ml-wf-grid2 {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.ml-wf-grid2 > div {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.ml-wf-grid2 > div span {
+  display: block;
+  border-radius: 99px;
+}
+.ml-wf-bento {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 6px;
+}
+.ml-wf-bento > div {
+  padding: 7px;
+  display: flex;
+  align-items: flex-end;
+}
+.ml-wf-bento > div i {
+  display: block;
+  width: 55%;
+  height: 5px;
+  border-radius: 99px;
+}
+.ml-wf-dock {
+  position: absolute;
+  bottom: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 10px;
+  border-radius: 999px;
+  display: flex;
+  gap: 7px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+}
+.ml-wf-dock i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.ml-badge-num {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: rgba(15, 23, 42, 0.78);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 800;
+}
+.ml-badge-nav {
+  position: absolute;
+  bottom: 7px;
+  right: 8px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: rgba(15, 23, 42, 0.72);
+  color: #f8fafc;
+  font-size: 0.61rem;
+  font-weight: 700;
+}
+.ml-card-info {
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+.ml-card-info strong {
+  display: block;
+  font-size: 0.85rem;
+  color: #111827;
+  line-height: 1.35;
+}
+.ml-card-info p {
+  margin: 4px 0 0;
+  font-size: 0.74rem;
+  color: #6b7280;
+  line-height: 1.5;
+}
+.ml-card-btns {
+  display: flex;
+  gap: 6px;
+  margin-top: auto;
+}
+.ml-btn-ghost,
+.ml-btn-apply {
+  flex: 1;
+  padding: 7px 10px;
+  border-radius: 10px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.ml-btn-ghost {
+  background: #f3f4f6;
+  color: #1f2937;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+.ml-btn-apply {
+  background: #0f4c3a;
+  color: #ffffff;
+  border: 1px solid #0f4c3a;
+}
+.ml-btn-apply.is-on {
+  background: #10b981;
+  border-color: #10b981;
+}
+
+/* B. REAL ANTI-CLUTTER LIVE SITE TRANSFORMATION (When user selects ANY of the 100 layouts!) */
+html[data-madar-layout],
+html[data-madar-layout] body,
+html[data-madar-layout] .arc-shell,
+html[data-madar-layout][data-realm] .arc-canvas,
+html[data-madar-layout][data-realm][data-sun-theme] .arc-canvas,
+html[data-madar-layout][data-realm][data-eclipse-theme] .arc-canvas {
+  background: var(--ml-bg) !important;
+  color: var(--ml-ink) !important;
+}
+html[data-madar-layout] #madarTaizStage,
+html[data-madar-layout] #madarTaizPortalStrip,
+html[data-madar-layout] #madarTaizThemeFab,
+html[data-madar-layout] .top-header.flagship-header,
+html[data-madar-layout] .qse-orb-dock {
+  display: none !important;
+}
+html[data-madar-layout] .container {
+  max-width: var(--ml-maxw, 1060px) !important;
+  margin: 0 auto !important;
+}
+html[data-madar-layout] .pro-card,
+html[data-madar-layout] .panel,
+html[data-madar-layout] .qx-tabs-bar,
+html[data-madar-layout] .madar-yg-bar {
+  background: var(--ml-surface) !important;
+  color: var(--ml-ink) !important;
+  border: 1px solid var(--ml-border) !important;
+  border-radius: var(--ml-radius, 16px) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03) !important;
+}
+html[data-madar-layout] .lounge-hero {
+  background: var(--ml-surface) !important;
+  color: var(--ml-ink) !important;
+  border: 1px solid var(--ml-border) !important;
+  border-radius: var(--ml-radius, 16px) !important;
+  box-shadow: none !important;
+}
+html[data-madar-layout] .lounge-hero h2,
+html[data-madar-layout] .lounge-hero .kicker,
+html[data-madar-layout] .lounge-hero strong,
+html[data-madar-layout] .lounge-hero span {
+  color: var(--ml-ink) !important;
+}
+html[data-madar-layout] .lounge-hero .kicker {
+  color: var(--ml-accent) !important;
+}
+html[data-madar-layout] .lounge-hero .uni-kpi {
+  background: var(--ml-bg) !important;
+  border: 1px solid var(--ml-border) !important;
+}
+
+/* Mode 1: TOP-NAV / MINIMAL / GHOST (Zero Sidebar! Pure spacious canvas!) */
+html[data-madar-navmode="topnav"] .arc-shell,
+html[data-madar-navmode="minimal"] .arc-shell,
+html[data-madar-navmode="ghost"] .arc-shell,
+html[data-madar-navmode="dock"] .arc-shell {
+  grid-template-columns: minmax(0, 1fr) !important;
+  padding: 0 !important;
+  gap: 0 !important;
+}
+html[data-madar-navmode="topnav"]:not(.madar-ghost-rail-open) .arc-rail,
+html[data-madar-navmode="minimal"]:not(.madar-ghost-rail-open) .arc-rail,
+html[data-madar-navmode="ghost"]:not(.madar-ghost-rail-open) .arc-rail,
+html[data-madar-navmode="dock"]:not(.madar-ghost-rail-open) .arc-rail,
+html[data-madar-layout] .arc-rail-edge-tab {
+  display: none !important;
+}
+html.madar-ghost-rail-open .arc-rail {
+  display: flex !important;
+  position: fixed !important;
+  top: 64px !important;
+  inset-inline-start: 14px !important;
+  z-index: 9900 !important;
+  width: 256px !important;
+  max-height: calc(100vh - 86px) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.4) !important;
+}
+html[data-madar-navmode="topnav"] .arc-canvas,
+html[data-madar-navmode="minimal"] .arc-canvas,
+html[data-madar-navmode="ghost"] .arc-canvas {
+  padding: 20px clamp(14px, 3vw, 32px) 96px !important;
+}
+html[data-madar-navmode="dock"] .arc-canvas {
+  padding: 24px clamp(14px, 3vw, 32px) 128px !important;
+}
+
+/* Clean Top Navigation Bar */
+.madar-clean-topnav {
+  position: sticky;
+  top: 0;
+  z-index: 9300;
+  background: var(--ml-surface);
+  border-bottom: 1px solid var(--ml-border);
+  backdrop-filter: blur(16px);
+}
+.mct-inner {
+  max-width: var(--ml-maxw, 1080px);
+  margin: 0 auto;
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  direction: rtl;
+}
+.mct-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.mct-brand img {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+}
+.mct-brand strong {
+  font-family: "Amiri", serif !important;
+  font-size: 1.25rem;
+  color: var(--ml-ink);
+}
+.mct-links {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.mct-links button {
+  padding: 6px 12px !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  border: 0 !important;
+  color: var(--ml-muted) !important;
+  font-size: 0.8rem !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+}
+.mct-links button:hover {
+  background: var(--ml-bg) !important;
+  color: var(--ml-accent) !important;
+}
+.mct-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mct-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px !important;
+  border: 1px solid var(--ml-border) !important;
+  background: var(--ml-bg) !important;
+  color: var(--ml-ink) !important;
+  cursor: pointer;
+}
+.mct-studio-pill {
+  padding: 6px 12px !important;
+  border-radius: 999px !important;
+  border: 0 !important;
+  background: var(--ml-accent) !important;
+  color: #ffffff !important;
+  font-size: 0.74rem !important;
+  font-weight: 800 !important;
+  cursor: pointer;
+}
+
+/* Clean Floating Bottom Dock (iPadOS / VisionOS Mode) */
+.madar-clean-dock {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9400;
+  display: flex;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--ml-surface);
+  border: 1px solid var(--ml-border);
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(18px);
+  direction: rtl;
+}
+.madar-clean-dock button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 6px 11px !important;
+  border-radius: 14px !important;
+  background: transparent !important;
+  border: 0 !important;
+  color: var(--ml-ink) !important;
+  cursor: pointer;
+  min-width: 52px;
+}
+.madar-clean-dock button:hover {
+  background: var(--ml-bg) !important;
+}
+.madar-clean-dock button span {
+  font-size: 1.05rem;
+  line-height: 1.1;
+}
+.madar-clean-dock button small {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--ml-muted);
+}
+.madar-clean-dock button.mcd-accent {
+  background: var(--ml-accent) !important;
+  color: #fff !important;
+}
+.madar-clean-dock button.mcd-accent small {
+  color: #fff !important;
+}
+
+/* Mode 2: SLIM 64px ICON RAIL (Linear / Swiss / Raycast!) */
+@media (min-width: 1024px) {
+  html[data-madar-navmode="iconrail"] .arc-shell {
+    grid-template-columns: 72px minmax(0, 1fr) !important;
+    gap: 10px !important;
+    padding: 10px !important;
+  }
+  html[data-madar-navmode="iconrail"] .arc-rail {
+    width: 68px !important;
+    padding: 12px 6px !important;
+    overflow-x: hidden !important;
+    transition: width 0.22s ease !important;
+  }
+  html[data-madar-navmode="iconrail"] .arc-rail:hover {
+    width: 244px !important;
+    z-index: 9500 !important;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35) !important;
+  }
+  html[data-madar-navmode="iconrail"] .arc-rail:not(:hover) .arc-brand-copy,
+  html[data-madar-navmode="iconrail"] .arc-rail:not(:hover) .arc-brand-actions,
+  html[data-madar-navmode="iconrail"] .arc-rail:not(:hover) .arc-nav-sec,
+  html[data-madar-navmode="iconrail"] .arc-rail:not(:hover) .arc-nav-badge,
+  html[data-madar-navmode="iconrail"] .arc-rail:not(:hover) .arc-single-hold-bar,
+  html[data-madar-navmode="iconrail"] .arc-rail:not(:hover) .arc-widget,
+  html[data-madar-navmode="iconrail"] .arc-rail:not(:hover) .arc-quick-controls-bar,
+  html[data-madar-navmode="iconrail"] .arc-rail:not(:hover) .arc-rail-backup {
+    display: none !important;
+  }
+  html[data-madar-navmode="hybrid"] .arc-shell {
+    grid-template-columns: 214px minmax(0, 1fr) !important;
+  }
+}
