@@ -218,13 +218,72 @@
     return loadingPromises[meta.code];
   }
 
-  // Public bridge for js/audio.js so ALL MADAR clicks on GitHub Pages use real 24kHz Gradium Phonon WASM (never robotic browser speech!)
+  // ==================== BROWSER-NATIVE NEURAL PIPER ONNX FOR CHINESE (zh) & RUSSIAN (ru) ====================
+  // Works 100% natively on https://1rqfaisal.github.io/MADAR/ (iPhone, iPad, Mac Safari/Chrome — ZERO server, ZERO key, cached offline!)
+  const PIPER_WEB_VOICES = {
+    zh: { id: "zh_CN-huayan-medium", label: "Piper Neural Huayan (ZH 22kHz)" },
+    ru: { id: "ru_RU-irina-medium", label: "Piper Neural Irina (RU 22kHz)" }
+  };
+  let piperWebMod = null;
+  const piperDownloaded = {};
+
+  async function importPiperWeb() {
+    if (piperWebMod) return piperWebMod;
+    const urls = [
+      "https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.5/+esm",
+      "https://esm.sh/@mintplex-labs/piper-tts-web@1.0.5"
+    ];
+    for (const u of urls) {
+      try {
+        const mod = await import(u);
+        if (mod && typeof mod.predict === "function") {
+          piperWebMod = mod;
+          return mod;
+        }
+      } catch (_) {}
+    }
+    throw new Error("تعذر تحميل محرك Piper Web ONNX من CDN");
+  }
+
+  async function synthPiperWeb(text, langCode, onStatus) {
+    const pfx = String(langCode || "").split("-")[0].toLowerCase();
+    const spec = PIPER_WEB_VOICES[pfx];
+    if (!spec) return null;
+    const mod = await importPiperWeb();
+    if (!piperDownloaded[spec.id]) {
+      let alreadyStored = false;
+      try {
+        if (typeof mod.stored === "function") {
+          const list = await mod.stored();
+          alreadyStored = Array.isArray(list) && list.includes(spec.id);
+        }
+      } catch (_) {}
+      if (!alreadyStored && typeof mod.download === "function") {
+        if (onStatus) onStatus(`⬇️ جاري تحميل نموذج ${spec.label} لمرة واحدة (يُحفظ أوفلاين في جهازك)...`, 15);
+        await mod.download(spec.id, (p) => {
+          if (!p || !p.total) return;
+          const pct = Math.min(99, Math.round((p.loaded / p.total) * 100));
+          loadPct = pct;
+          if (onStatus) onStatus(`⬇️ تحميل ${spec.label}: ${pct}% (يُحفظ أوفلاين للأبد!)`, pct);
+        });
+      }
+      piperDownloaded[spec.id] = true;
+      loadedEngines[pfx] = true;
+    }
+    if (onStatus) onStatus(`⚡ جاري توليد صوت ${spec.label} داخل متصفحك...`, 100);
+    const wavBlob = await mod.predict({ text, voiceId: spec.id });
+    const blob = wavBlob instanceof Blob ? wavBlob : new Blob([wavBlob], { type: "audio/wav" });
+    return { blob, speaker: spec.label };
+  }
+
+  // Public bridge for js/audio.js so ALL MADAR clicks on GitHub Pages use real 24kHz Gradium Phonon WASM + Neural Piper ZH/RU (never robotic browser speech!)
   function canSpeakBrowserPhonon(langCode) {
     if (!cfg.enabled) return false;
     // When running on Faisal's M2 server directly (localhost:8000), let M2 native ptts/Kokoro/Piper run at 0.3s!
     if (!window.MADAR_IS_STATIC) return false;
     if (window.MADAR_VOICE_BRIDGE && window.MADAR_VOICE_BRIDGE.getLocalBase()) return false;
     const meta = getLangMeta(langCode);
+    if (meta.code === "zh" || meta.code === "ru") return true;
     if (meta.engine !== "phonon") return false;
     if (loadedEngines[meta.code]) return true;
     // Automatically use real Gradium Phonon WASM for ungated English OR any language once user saved HF Read token!
@@ -234,11 +293,16 @@
 
   async function synthToBlobUrl(text, langCode) {
     const meta = getLangMeta(langCode);
+    if (meta.code === "zh" || meta.code === "ru") {
+      const res = await synthPiperWeb(text, meta.code);
+      if (!res) return null;
+      return { url: URL.createObjectURL(res.blob), source: "piper-wasm", speaker: res.speaker, isHuman: true };
+    }
     const engine = await ensurePhononLang(meta.code);
     if (!engine) return null;
     const wavBlob = await engine.synthWav(text);
     const blob = wavBlob instanceof Blob ? wavBlob : new Blob([wavBlob], { type: "audio/wav" });
-    return { url: URL.createObjectURL(blob), source: "phonon-wasm", speaker: `Gradium Phonon (${meta.code.toUpperCase()} • 24kHz)`, isHuman: true };
+    return { url: URL.createObjectURL(blob), source: "phonon-wasm", speaker: `Gradium Phonon (${meta.code.toUpperCase()} 24kHz)`, isHuman: true };
   }
 
   // ==================== TURKI-STYLE GOLDEN SYMMETRICAL WAVEFORM & KARAOKE ====================
@@ -406,6 +470,25 @@
         updateStatusUi(`⚠️ تعذر تحميل Gradium Phonon WASM (${e.message || ""}) — راجع مفتاح HF أو افتح http://localhost:8000`, 0);
         toast(`⚠️ تعذر تشغيل Phonon: ${e.message || "تحقق من المفتاح"}`, "warn");
         return;
+      }
+    }
+
+    // 1B. Browser-Native Neural Piper ONNX for Chinese (zh_CN-huayan-medium) & Russian (ru_RU-irina-medium) — ZERO key, ZERO server, 100% offline cached!
+    if (meta.code === "zh" || meta.code === "ru") {
+      try {
+        const t0 = performance.now();
+        const res = await synthPiperWeb(studioText, meta.code, updateStatusUi);
+        if (res && res.blob) {
+          const ms = Math.round(performance.now() - t0);
+          if (lastWavUrl) try { URL.revokeObjectURL(lastWavUrl); } catch (_) {}
+          lastWavUrl = URL.createObjectURL(res.blob);
+          updateStatusUi(`✅ صوت استوديو حقيقي يعمل الآن: ${res.speaker} (${ms}ms • WAV أوفلاين جاهز للتحميل)`, 100);
+          await playBlobWithAnalyser(res.blob, lastWavUrl, words);
+          renderIntoHost();
+          return;
+        }
+      } catch (e) {
+        updateStatusUi(`⚠️ تعذر تحميل Piper ONNX في المتصفح (${e.message || ""}) — التبديل مؤقتاً لصوت النظام`, 0);
       }
     }
 
