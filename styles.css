@@ -5701,3 +5701,383 @@ body:has(#madarTonightStrip.english-session:not(.plan-open)) #curriculumView { d
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.38);
   cursor: pointer;
 }
+
+/* ============================================================================
+ * MADAR v82 — DECLUTTERED SIDEBAR + 5-LANGUAGE ACCORDION + FREE-DRAG/RESIZE
+ * AUDIO STUDIO + 12-CHANNEL UNLIMITED AMBIENT SOUND MIXER
+ * ============================================================================ */
+
+/* 1. CRISP SINGLE-LINE SIDEBAR ITEMS (Zero ugly 3-line clutter!) */
+.arc-nav-item {
+  white-space: nowrap !important;
+  gap: 8px !important;
+}
+.arc-nav-item > span:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: start;
+}
+.arc-nav-badge {
+  flex: 0 0 auto !important;
+}
+
+/* 2. SINGLE COMPACT HOLD STATUS BAR (Replaces 6 repeated Hold badges!) */
+.arc-single-hold-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 9px;
+  border-radius: 10px;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.34);
+  font-size: 0.71rem;
+  font-weight: 800;
+  color: #d1fae5;
+  margin-bottom: 4px;
+}
+.arc-single-hold-bar.is-hold-active {
+  background: rgba(234, 179, 8, 0.14);
+  border-color: rgba(234, 179, 8, 0.42);
+  color: #fef3c7;
+}
+.arc-hold-status-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.arc-hold-toggle-btn {
+  flex: 0 0 auto;
+  padding: 3px 8px !important;
+  border-radius: 7px !important;
+  font-size: 0.68rem !important;
+  font-weight: 800 !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #fff !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  cursor: pointer;
+}
+.arc-hold-toggle-btn:hover {
+  background: rgba(234, 179, 8, 0.32) !important;
+  border-color: rgba(234, 179, 8, 0.7) !important;
+}
+
+/* 3. 5-LANGUAGE EXPANDABLE DROPDOWN ACCORDION */
+.arc-lang-accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: opacity 0.2s ease;
+}
+.arc-lang-accordion.is-hold-dimmed {
+  opacity: 0.76;
+}
+.arc-lang-accordion.is-hold-dimmed:hover {
+  opacity: 1;
+}
+.arc-lang-group {
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+}
+.arc-lang-group[open] {
+  background: rgba(255, 255, 255, 0.085);
+  border-color: rgba(234, 179, 8, 0.36);
+}
+.arc-lang-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 10px;
+  cursor: pointer;
+  font-size: 0.79rem;
+  font-weight: 700;
+  color: #f1f5f9;
+  user-select: none;
+}
+.arc-lang-summary::-webkit-details-marker { display: none; }
+.arc-lang-summary::after {
+  content: "▾";
+  font-size: 0.72rem;
+  opacity: 0.65;
+  transition: transform 0.18s ease;
+  margin-inline-start: 2px;
+}
+.arc-lang-group[open] .arc-lang-summary::after {
+  transform: rotate(180deg);
+  color: #fde047;
+  opacity: 1;
+}
+.arc-lang-pill {
+  margin-inline-start: auto;
+  font-size: 0.62rem;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: rgba(234, 179, 8, 0.16);
+  color: #fde68a;
+  border: 1px solid rgba(234, 179, 8, 0.28);
+}
+.arc-lang-links {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px 8px 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.arc-lang-links button {
+  width: 100%;
+  text-align: start;
+  padding: 5px 8px !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  border: 0 !important;
+  color: rgba(241, 245, 249, 0.88) !important;
+  font-size: 0.73rem !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.arc-lang-links button:hover {
+  background: rgba(234, 179, 8, 0.18) !important;
+  color: #fef9c3 !important;
+}
+
+/* 4. COLLAPSIBLE ADVANCED LABS GROUP */
+.arc-more-group {
+  margin-top: 4px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.arc-more-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #fde68a;
+  user-select: none;
+}
+.arc-more-summary::-webkit-details-marker { display: none; }
+.arc-more-items {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 0 6px 8px;
+}
+html[data-realm="eclipse"] #arcSingleHoldBar,
+html[data-realm="eclipse"] #arcLangAccordion,
+html[data-realm="eclipse"] #arcMoreLabsGroup {
+  display: none !important;
+}
+
+/* 5. FREE-DRAG + FREE-RESIZE FLOATING AUDIO CAPSULE */
+.p1-capsule-dock {
+  z-index: 9500 !important;
+  touch-action: none;
+}
+.p1-capsule-dock.is-custom-pos {
+  width: auto !important;
+  max-width: 96vw !important;
+  pointer-events: auto !important;
+}
+.p1-capsule-dock.is-dragging {
+  user-select: none !important;
+  cursor: grabbing !important;
+}
+.p1-pill {
+  cursor: grab;
+  user-select: none;
+  max-width: 94vw;
+}
+.p1-capsule-dock.is-dragging .p1-pill {
+  cursor: grabbing;
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.62), 0 0 0 2px rgba(234, 179, 8, 0.55);
+}
+.p1-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 30px;
+  color: rgba(243, 220, 157, 0.75);
+  font-size: 0.95rem;
+  cursor: grab;
+  flex-shrink: 0;
+  border-radius: 8px;
+}
+.p1-drag-handle:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fde047;
+}
+.p1-resize-handle {
+  cursor: nwse-resize !important;
+  font-weight: 900 !important;
+  color: #fde68a !important;
+}
+.p1-size-btn {
+  padding: 4px 7px !important;
+  font-weight: 900 !important;
+}
+.p1-pill-mini {
+  position: relative;
+  cursor: grab !important;
+}
+.p1-pill-mini.is-live {
+  box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.55), 0 10px 26px rgba(0, 0, 0, 0.42) !important;
+}
+.p1-mini-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 17px;
+  height: 17px;
+  border-radius: 99px;
+  background: #eab308;
+  color: #09111f;
+  font-size: 0.64rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+}
+#p1AudioCapsule.is-custom-pos:has(.p1-pill-mini) {
+  width: auto !important;
+  height: auto !important;
+}
+
+/* 6. 12-CHANNEL UNLIMITED AMBIENT SOUNDSCAPE MIXER PANEL */
+.madar-ambient-pop {
+  background: linear-gradient(165deg, #0d2b20 0%, #0d1f30 100%);
+  color: #f8fafc;
+  border: 2px solid rgba(234, 179, 8, 0.6);
+  border-radius: 18px;
+  padding: 14px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.56);
+  direction: rtl;
+}
+.madar-ambient-pop .amb-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.madar-ambient-pop .amb-sub {
+  font-size: 0.72rem;
+  color: #fde68a;
+  margin-top: 2px;
+}
+.madar-ambient-pop .amb-close {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+.madar-ambient-pop .amb-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+.madar-ambient-pop .amb-preset-btn {
+  background: rgba(255, 255, 255, 0.09);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 99px;
+  padding: 4px 9px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.madar-ambient-pop .amb-preset-btn:hover {
+  background: rgba(234, 179, 8, 0.22);
+  border-color: rgba(234, 179, 8, 0.6);
+}
+.madar-ambient-pop .amb-stop-btn {
+  background: rgba(220, 38, 38, 0.24);
+  border-color: rgba(248, 113, 113, 0.45);
+}
+.madar-ambient-pop .amb-master {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: rgba(234, 179, 8, 0.12);
+  border: 1px solid rgba(234, 179, 8, 0.3);
+  font-size: 0.74rem;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+.madar-ambient-pop .amb-master input[type="range"] {
+  flex: 1;
+  accent-color: #eab308;
+}
+.madar-ambient-pop .amb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.madar-ambient-pop .amb-row {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 42px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.madar-ambient-pop .amb-row.is-on {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(52, 211, 153, 0.48);
+}
+.madar-ambient-pop .amb-toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  padding: 0;
+}
+.madar-ambient-pop .amb-toggle strong {
+  display: block;
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+.madar-ambient-pop .amb-toggle small {
+  display: block;
+  font-size: 0.63rem;
+  opacity: 0.7;
+}
+.madar-ambient-pop .amb-row input[type="range"] {
+  width: 100%;
+  accent-color: #eab308;
+  cursor: pointer;
+}
+.madar-ambient-pop .amb-pct {
+  font-size: 0.69rem;
+  font-weight: 800;
+  text-align: center;
+  color: #fde68a;
+  white-space: nowrap;
+}

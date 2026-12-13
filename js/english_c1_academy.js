@@ -179,21 +179,18 @@
   function syncHoldModeToDom() {
     const on = !!st.holdOtherLangs;
     document.documentElement.setAttribute("data-lang-focus", on ? "english-c1" : "five-langs");
-    const holdViews = ["langAcademy", "curriculum", "lounge", "labs", "exclusives", "lang100"];
-    holdViews.forEach((v) => {
-      const btn = document.querySelector(`.arc-nav-item[data-arc-view="${v}"]`);
-      if (!btn) return;
-      btn.classList.toggle("is-on-hold", on);
-      let tag = btn.querySelector(".hold-pill-tag");
-      if (on && !tag) {
-        tag = document.createElement("span");
-        tag.className = "hold-pill-tag";
-        tag.textContent = "⏸️ هولد";
-        btn.appendChild(tag);
-      } else if (!on && tag) {
-        tag.remove();
-      }
-    });
+    // Clean up any legacy repeated per-button hold pills
+    document.querySelectorAll(".hold-pill-tag").forEach((el) => el.remove());
+    document.querySelectorAll(".arc-nav-item.is-on-hold").forEach((el) => el.classList.remove("is-on-hold"));
+    // Update the SINGLE clean Hold status bar above the 5-language accordion
+    const bar = document.getElementById("arcSingleHoldBar");
+    const statusTxt = document.getElementById("arcHoldStatusText");
+    const toggleBtn = document.getElementById("arcHoldToggleBtn");
+    const acc = document.getElementById("arcLangAccordion");
+    if (bar) bar.classList.toggle("is-hold-active", on);
+    if (statusTxt) statusTxt.textContent = on ? "⏸️ اللغات الخمس في الهولد" : "▶️ جميع اللغات نشطة الآن";
+    if (toggleBtn) toggleBtn.textContent = on ? "فك ▸" : "هولد ⏸";
+    if (acc) acc.classList.toggle("is-hold-dimmed", on);
     if (window.QOS && typeof window.QOS.renderMissionStrip === "function") {
       window.QOS.renderMissionStrip();
     }

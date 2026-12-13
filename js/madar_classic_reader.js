@@ -513,6 +513,7 @@
         theme: "forest",
         layout: "single",
         font: "caveat",
+        arFont: "ruqaa",
         fontV78Applied: true,
         fontSize: 1.14,
         lineHeight: 1.85,
@@ -582,6 +583,12 @@
     const full = loadedFullBooks[book.id];
     return (full && full.length >= book.chapters.length) ? full : book.chapters;
   }
+  const AR_FONTS = {
+    ruqaa: { id: "ruqaa", label: "الرقعة اليدوي ✍️", css: "'Aref Ruqaa', 'Amiri', Georgia, serif", boost: 0.16 },
+    amiri: { id: "amiri", label: "أميري الأدبي 📖", css: "'Amiri', Georgia, serif", boost: 0.14 },
+    ibm:   { id: "ibm",   label: "IBM Plex الحديث", css: "'IBM Plex Sans Arabic', sans-serif", boost: 0.0 }
+  };
+  function getArFont() { return AR_FONTS[st.arFont] || AR_FONTS.ruqaa; }
   function getTheme() { return THEMES[st.theme] || THEMES.parchment; }
   function getFont() { return FONTS[st.font] || FONTS.caveat; }
   // Caveat handwritten font is ONLY for English! Newer languages (DE/FR/IT/RU/ZH) use ultra-legible print typography!
@@ -691,6 +698,22 @@
         box-shadow: 0 4px 14px rgba(0,0,0,0.2);
       }
       .qr-book-p, .qr-book-p .qr-word { font-family: var(--qr-font, 'Caveat', 'Source Serif 4', cursive) !important; font-weight: 500; }
+      .qr-ar-book-p {
+        font-family: var(--qr-ar-font, 'Aref Ruqaa', 'Amiri', serif) !important;
+        font-weight: 400 !important;
+        line-height: 2.16 !important;
+        letter-spacing: 0 !important;
+        color: var(--qr-ink, #1f1a14);
+      }
+      .qr-ar-lead-mark {
+        display: inline-block;
+        color: var(--qr-accent, #B8860B);
+        font-family: 'Amiri', serif !important;
+        font-size: 1.45em;
+        line-height: 1;
+        margin-inline-end: 6px;
+        vertical-align: -2px;
+      }
       .qr-dropcap-p::first-letter {
         float: left;
         font-family: var(--qr-font, 'Caveat', 'Source Serif 4', cursive) !important;
@@ -1221,9 +1244,12 @@
               </div>
             </div>
             <div>
-              <div style="font-size:0.78rem;font-weight:700;margin-bottom:6px;color:${th.muted};">3) الخط الأدبي:</div>
+              <div style="font-size:0.78rem;font-weight:700;margin-bottom:6px;color:${th.muted};">3) الخط الأدبي (إنجليزي + عربي):</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+                ${Object.values(FONTS).map((f) => `<button type="button" class="${st.font === f.id ? "qr-btn-active" : "qr-btn"}" style="font-family:${f.css};" onclick="QREADER.setFont('${f.id}')">${esc(f.label.split(" ")[0])}</button>`).join("")}
+              </div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                ${Object.values(FONTS).map((f) => `<button type="button" class="${st.font === f.id ? "navy" : "mini"}" style="font-family:${f.css};" onclick="QREADER.setFont('${f.id}')">${esc(f.label.split(" ")[0])}</button>`).join("")}
+                ${Object.values(AR_FONTS).map((af) => `<button type="button" class="${(st.arFont || "ruqaa") === af.id ? "qr-btn-active" : "qr-btn"}" style="font-family:${af.css};" onclick="QREADER.setArFont('${af.id}')">${esc(af.label)}</button>`).join("")}
               </div>
             </div>
             <div>
@@ -1355,6 +1381,7 @@
     const ch = chapters[st.chIdx];
     const th = getTheme();
     const font = getEffectiveFont(book);
+    const arFont = getArFont();
     const c1Words = (book.lang || "en") === "en" ? extractChapterC1Words(ch) : [];
     const doneKey = `${book.id}:${ch.id}`;
     const isDone = Boolean(st.doneChapters[doneKey]);
@@ -1376,7 +1403,7 @@
       : `MADAR 5-LANGUAGE CLASSICS • DE • FR • IT • RU • ZH • NATIVE PRINT TYPOGRAPHY`;
 
     host.innerHTML = `
-      <div class="qr-root" style="--qr-bg:${th.bg};--qr-surface:${th.surface};--qr-ink:${th.ink};--qr-muted:${th.muted};--qr-accent:${th.accent};--qr-border:${th.border};--qr-btn-bg:${btnBg};--qr-font:${font.css};">
+      <div class="qr-root" style="--qr-bg:${th.bg};--qr-surface:${th.surface};--qr-ink:${th.ink};--qr-muted:${th.muted};--qr-accent:${th.accent};--qr-border:${th.border};--qr-btn-bg:${btnBg};--qr-font:${font.css};--qr-ar-font:${arFont.css};">
         <div style="height:4px;border-radius:99px;background:rgba(148,163,184,0.2);overflow:hidden;">
           <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,${th.accent},#10b981);transition:width 0.3s;"></div>
         </div>
@@ -1543,9 +1570,9 @@
                           <button type="button" class="qr-btn" style="padding:3px 7px;font-size:0.72rem;" onclick="QREADER.toggleHighlight(${idx},'gold')">🖍️</button>
                         </div>
                       </div>
-                      <div style="direction:rtl;text-align:right;display:flex;flex-direction:column;justify-content:center;">
-                        ${p.ar ? `<p style="margin:0;font-size:${Math.max(0.92, st.fontSize - 0.12)}rem;line-height:1.9;opacity:0.94;">${esc(p.ar)}</p>`
-                          : `<button type="button" class="qr-btn" onclick="QREADER.translatePara(${idx})" ${translatingParaIdx === idx ? "disabled" : ""}>${translatingParaIdx === idx ? "⏳ جاري الترجمة..." : "🌍 ترجم هذه الفقرة"}</button>`}
+                      <div style="direction:rtl;text-align:right;display:flex;flex-direction:column;justify-content:flex-start;padding-top:4px;">
+                        ${p.ar ? `<p class="qr-ar-book-p" style="margin:0;font-size:${Number((st.fontSize + (arFont.boost || 0.14)).toFixed(2))}rem;opacity:0.96;">${idx === 0 ? `<span class="qr-ar-lead-mark">❖</span>` : ""}${esc(p.ar)}</p>`
+                          : `<button type="button" class="qr-btn" style="align-self:flex-start;" onclick="QREADER.translatePara(${idx})" ${translatingParaIdx === idx ? "disabled" : ""}>${translatingParaIdx === idx ? "⏳ جاري الترجمة..." : "🌍 ترجم هذه الفقرة"}</button>`}
                       </div>
                     </div>
                   `;
@@ -1563,7 +1590,7 @@
                       </p>
                     </div>
                     ${st.showAr ? (p.ar ? `
-                      <div style="margin-top:10px;padding:10px 14px;border-radius:11px;background:${th.arBg};border-inline-start:3px solid ${th.accent};font-size:0.9rem;line-height:1.82;direction:rtl;text-align:right;">
+                      <div class="qr-ar-book-p" style="margin-top:12px;padding:12px 16px;border-radius:12px;background:${th.arBg};border-inline-start:3px solid ${th.accent};font-size:${Number((st.fontSize + (arFont.boost || 0.12) - 0.04).toFixed(2))}rem;direction:rtl;text-align:right;">
                         ${esc(p.ar)}
                       </div>
                     ` : `
@@ -1654,6 +1681,8 @@
     setTheme(id) { if (THEMES[id]) { st.theme = id; save(); render(); } },
     setLayout(l) { st.layout = l; save(); render(); },
     setFont(f) { if (FONTS[f]) { st.font = f; save(); render(); } },
+    setArFont(f) { if (AR_FONTS[f]) { st.arFont = f; save(); render(); } },
+    isReadAlongActive() { return Boolean(readAlongActive); },
     stepFont(d) { st.fontSize = Math.max(0.9, Math.min(1.5, Number((st.fontSize + d).toFixed(2)))); save(); render(); },
     cycleLineHeight() { st.lineHeight = st.lineHeight === 1.7 ? 1.95 : (st.lineHeight === 1.95 ? 2.15 : 1.7); save(); render(); },
     cycleWidth() { st.pageWidth = st.pageWidth === 640 ? 760 : (st.pageWidth === 760 ? 920 : 640); save(); render(); },

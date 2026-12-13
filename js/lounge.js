@@ -5,6 +5,7 @@
   const STORAGE_KEY = "quinque_lounge_state_v18";
   const LEVEL_ORDER = { A1: 1, A2: 2, B1: 3, B2: 4, C1: 5, C2: 6 };
   const LANG_META = {
+    en: { flag: "🇬🇧", name: "الإنجليزية", en: "English", code: "en-GB", eraLabel: "١٨١٣ • مطبعة أكسفورد ولندن", seal: "EN" },
     de: { flag: "🇩🇪", name: "الألمانية", en: "German", code: "de-DE", eraLabel: "١٤٥٥ • مطبعة غوتنبرغ الألمانية", seal: "DE" },
     fr: { flag: "🇫🇷", name: "الفرنسية", en: "French", code: "fr-FR", eraLabel: "١٨٦٢ • طبعة باريس الكلاسيكية", seal: "FR" },
     it: { flag: "🇮🇹", name: "الإيطالية", en: "Italian", code: "it-IT", eraLabel: "١٥٠١ • طبعة فلورنسا والبندقية", seal: "IT" },
@@ -587,45 +588,397 @@
     }
   }
 
-  // ===================== AMBIENT SOUNDSCAPE =====================
-  function setAmbient(type) {
-    if (ambientNodes) {
-      try { ambientNodes.noise.stop(); ambientNodes.ctx.close(); } catch (e) {}
-      ambientNodes = null;
-    }
-    ambientType = type;
-    if (type === "off") { renderCapsule(); return; }
+  // ===================== UNLIMITED MULTI-LAYER AMBIENT SOUNDSCAPE MIXER (12 CHANNELS!) =====================
+  const AMBIENT_STORE_KEY = "madar_ambient_mixer_v82";
+  const CAPSULE_LAYOUT_KEY = "madar_capsule_layout_v82";
+
+  const AMBIENT_CHANNELS = [
+    { id: "rain",    icon: "🌧️", name: "مطر هادئ",           sub: "Soft Rain",          kind: "rain" },
+    { id: "storm",   icon: "⛈️", name: "رعد وعاصفة بعيدة",   sub: "Distant Storm",      kind: "storm" },
+    { id: "ocean",   icon: "🌊", name: "أمواج البحر",         sub: "Ocean Waves",        kind: "ocean" },
+    { id: "fire",    icon: "🔥", name: "مدفأة حطب دافئة",     sub: "Fireplace Crackle",  kind: "fire" },
+    { id: "cafe",    icon: "☕", name: "مقهى دراسي هادئ",     sub: "Study Café",         kind: "cafe" },
+    { id: "library", icon: "📚", name: "مكتبة عتيقة",         sub: "Quiet Library",      kind: "library" },
+    { id: "wind",    icon: "🌲", name: "رياح الغابة",         sub: "Forest Wind",        kind: "wind" },
+    { id: "brook",   icon: "💧", name: "جدول ماء جاري",       sub: "Flowing Stream",     kind: "brook" },
+    { id: "brown",   icon: "🌌", name: "ضوضاء بنية للتركيز",  sub: "Deep Brown Noise",   kind: "brown" },
+    { id: "pink",    icon: "🌸", name: "ضوضاء وردية للقراءة", sub: "Soft Pink Noise",    kind: "pink" },
+    { id: "alpha",   icon: "🧠", name: "موجات ألفا (10Hz)",   sub: "Alpha Focus Tone",   kind: "alpha" },
+    { id: "train",   icon: "🚆", name: "قطار ليلي هادئ",      sub: "Night Train",        kind: "train" }
+  ];
+
+  const AMBIENT_PRESETS = [
+    { id: "winter",  label: "🌧️+🔥 ليلة شتوية",   layers: { rain: 62, fire: 54, library: 28 } },
+    { id: "seaside", label: "🌊+🌲+🧠 تركيز بحري",  layers: { ocean: 58, wind: 35, alpha: 24 } },
+    { id: "cafe",    label: "☕+🌧️ مقهى ممطر",      layers: { cafe: 52, rain: 46 } },
+    { id: "night",   label: "🚆+🌧️+🌌 قطار ليلي",   layers: { train: 55, rain: 38, brown: 25 } }
+  ];
+
+  let ambientState = (() => {
     try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      const ctx = new AC();
-      const buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
-      const out = buf.getChannelData(0);
-      let last = 0;
-      for (let i = 0; i < out.length; i++) {
-        const w = Math.random() * 2 - 1;
-        out[i] = (last + 0.02 * w) / 1.02;
-        last = out[i];
-        out[i] *= type === "rain" ? 2.4 : 1.7;
-      }
-      const noise = ctx.createBufferSource();
-      noise.buffer = buf;
-      noise.loop = true;
-      const filter = ctx.createBiquadFilter();
-      filter.type = type === "rain" ? "bandpass" : "lowpass";
-      filter.frequency.value = type === "rain" ? 950 : type === "cafe" ? 420 : 280;
-      const gain = ctx.createGain();
-      gain.gain.value = 0.08;
-      noise.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
-      noise.start(0);
-      ambientNodes = { ctx, noise, gain };
-      toast(type === "rain" ? "🌧️ أجواء مطر هادئ للمذاكرة والقراءة" : type === "cafe" ? "☕ همس مقهى كلاسيكي دافئ" : "🔥 أجواء مكتبة دافئة", "ok");
-    } catch (e) {}
-    renderCapsule();
+      const s = JSON.parse(localStorage.getItem(AMBIENT_STORE_KEY) || "{}");
+      return { master: typeof s.master === "number" ? s.master : 75, volumes: s.volumes || {} };
+    } catch (_) {
+      return { master: 75, volumes: {} };
+    }
+  })();
+
+  let capsuleLayout = (() => {
+    try {
+      const s = JSON.parse(localStorage.getItem(CAPSULE_LAYOUT_KEY) || "{}");
+      return {
+        x: typeof s.x === "number" ? s.x : null,
+        y: typeof s.y === "number" ? s.y : null,
+        scale: typeof s.scale === "number" ? Math.max(0.55, Math.min(1.45, s.scale)) : 1.0
+      };
+    } catch (_) {
+      return { x: null, y: null, scale: 1.0 };
+    }
+  })();
+
+  function saveAmbientState() { try { localStorage.setItem(AMBIENT_STORE_KEY, JSON.stringify(ambientState)); } catch (_) {} }
+  function saveCapsuleLayout() { try { localStorage.setItem(CAPSULE_LAYOUT_KEY, JSON.stringify(capsuleLayout)); } catch (_) {} }
+
+  const ambientEngine = { ctx: null, masterGain: null, active: new Map() };
+
+  function ensureAmbientCtx() {
+    if (ambientEngine.ctx) {
+      if (ambientEngine.ctx.state === "suspended") ambientEngine.ctx.resume().catch(() => {});
+      return ambientEngine.ctx;
+    }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    const ctx = new AC();
+    const mg = ctx.createGain();
+    mg.gain.value = (ambientState.master || 75) / 100;
+    mg.connect(ctx.destination);
+    ambientEngine.ctx = ctx;
+    ambientEngine.masterGain = mg;
+    return ctx;
   }
 
-  // ===================== #P1 FLOATING DEEP-EMERALD CAPSULE =====================
+  function makeNoiseBuffer(ctx, color, secs) {
+    const len = Math.floor(ctx.sampleRate * (secs || 4));
+    const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const out = buf.getChannelData(ch);
+      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, last = 0;
+      for (let i = 0; i < len; i++) {
+        const w = Math.random() * 2 - 1;
+        if (color === "brown") {
+          last = (last + 0.02 * w) / 1.02;
+          out[i] = last * 3.2;
+        } else if (color === "pink") {
+          b0 = 0.99886 * b0 + w * 0.0555179;
+          b1 = 0.99332 * b1 + w * 0.0750759;
+          b2 = 0.96900 * b2 + w * 0.1538520;
+          b3 = 0.86650 * b3 + w * 0.3104856;
+          b4 = 0.55000 * b4 + w * 0.5329522;
+          b5 = -0.7616 * b5 - w * 0.0168980;
+          out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.06;
+          b6 = w * 0.115926;
+        } else if (color === "crackle") {
+          last = (last + 0.03 * w) / 1.03;
+          const spark = Math.random() > 0.9992 ? (Math.random() * 2 - 1) * 1.4 : 0;
+          out[i] = last * 1.9 + spark;
+        } else {
+          out[i] = w * 0.35;
+        }
+      }
+    }
+    return buf;
+  }
+
+  function startAmbientChannel(id, volPct) {
+    const ctx = ensureAmbientCtx();
+    if (!ctx) return;
+    if (ambientEngine.active.has(id)) {
+      const entry = ambientEngine.active.get(id);
+      entry.gain.gain.setTargetAtTime((volPct / 100) * entry.baseScale, ctx.currentTime, 0.05);
+      return;
+    }
+    const stopFns = [];
+    const gain = ctx.createGain();
+    let baseScale = 0.24;
+
+    if (id === "alpha") {
+      baseScale = 0.07;
+      const merger = ctx.createChannelMerger(2);
+      const oL = ctx.createOscillator();
+      const oR = ctx.createOscillator();
+      oL.type = "sine"; oL.frequency.value = 196;
+      oR.type = "sine"; oR.frequency.value = 206; // 10Hz Alpha binaural beat!
+      oL.connect(merger, 0, 0);
+      oR.connect(merger, 0, 1);
+      merger.connect(gain);
+      oL.start(); oR.start();
+      stopFns.push(() => { try { oL.stop(); oR.stop(); } catch (_) {} });
+    } else {
+      const noiseKind = (id === "brown" || id === "library" || id === "storm" || id === "train")
+        ? "brown"
+        : (id === "fire" ? "crackle" : "pink");
+      const src = ctx.createBufferSource();
+      src.buffer = makeNoiseBuffer(ctx, noiseKind, id === "storm" ? 6 : 4);
+      src.loop = true;
+
+      const flt = ctx.createBiquadFilter();
+      if (id === "rain") { flt.type = "bandpass"; flt.frequency.value = 1150; flt.Q.value = 0.55; baseScale = 0.32; }
+      else if (id === "storm") { flt.type = "lowpass"; flt.frequency.value = 260; baseScale = 0.42; }
+      else if (id === "ocean") { flt.type = "lowpass"; flt.frequency.value = 460; baseScale = 0.36; }
+      else if (id === "fire") { flt.type = "lowpass"; flt.frequency.value = 1400; baseScale = 0.34; }
+      else if (id === "cafe") { flt.type = "bandpass"; flt.frequency.value = 520; flt.Q.value = 0.9; baseScale = 0.30; }
+      else if (id === "library") { flt.type = "lowpass"; flt.frequency.value = 220; baseScale = 0.22; }
+      else if (id === "wind") { flt.type = "bandpass"; flt.frequency.value = 390; flt.Q.value = 2.4; baseScale = 0.32; }
+      else if (id === "brook") { flt.type = "bandpass"; flt.frequency.value = 1680; flt.Q.value = 0.9; baseScale = 0.25; }
+      else if (id === "brown") { flt.type = "lowpass"; flt.frequency.value = 310; baseScale = 0.30; }
+      else if (id === "pink") { flt.type = "lowpass"; flt.frequency.value = 1800; baseScale = 0.22; }
+      else if (id === "train") { flt.type = "lowpass"; flt.frequency.value = 190; baseScale = 0.38; }
+
+      src.connect(flt);
+
+      // Slow organic LFO modulation for ocean waves, forest wind, distant storm, and night train!
+      if (id === "ocean" || id === "wind" || id === "storm" || id === "train" || id === "brook") {
+        const modGain = ctx.createGain();
+        modGain.gain.value = 0.72;
+        const lfo = ctx.createOscillator();
+        const lfoDepth = ctx.createGain();
+        lfo.type = "sine";
+        lfo.frequency.value = id === "ocean" ? 0.12 : id === "wind" ? 0.08 : id === "storm" ? 0.06 : id === "train" ? 1.85 : 0.35;
+        lfoDepth.gain.value = id === "train" ? 0.16 : 0.28;
+        lfo.connect(lfoDepth);
+        if (id === "wind") lfoDepth.connect(flt.frequency);
+        else lfoDepth.connect(modGain.gain);
+        flt.connect(modGain);
+        modGain.connect(gain);
+        lfo.start();
+        stopFns.push(() => { try { lfo.stop(); } catch (_) {} });
+      } else {
+        flt.connect(gain);
+      }
+
+      src.start();
+      stopFns.push(() => { try { src.stop(); } catch (_) {} });
+    }
+
+    gain.gain.value = (volPct / 100) * baseScale;
+    gain.connect(ambientEngine.masterGain);
+    ambientEngine.active.set(id, { gain, baseScale, stopFns });
+  }
+
+  function stopAmbientChannel(id) {
+    const entry = ambientEngine.active.get(id);
+    if (!entry) return;
+    entry.stopFns.forEach((fn) => fn());
+    try { entry.gain.disconnect(); } catch (_) {}
+    ambientEngine.active.delete(id);
+  }
+
+  function getActiveAmbientCount() {
+    return ambientEngine.active.size;
+  }
+
+  function setAmbientLayer(id, volPct) {
+    const v = Math.max(0, Math.min(100, Math.round(Number(volPct) || 0)));
+    if (v <= 0) {
+      delete ambientState.volumes[id];
+      stopAmbientChannel(id);
+    } else {
+      ambientState.volumes[id] = v;
+      startAmbientChannel(id, v);
+    }
+    ambientType = getActiveAmbientCount() > 0 ? "mix" : "off";
+    saveAmbientState();
+    renderCapsule();
+    updateAmbientMixerDom();
+  }
+
+  function stopAllAmbient() {
+    Array.from(ambientEngine.active.keys()).forEach((id) => stopAmbientChannel(id));
+    ambientState.volumes = {};
+    ambientType = "off";
+    saveAmbientState();
+    renderCapsule();
+    updateAmbientMixerDom();
+  }
+
+  function closeAmbientMixer() {
+    const el = document.getElementById("madarAmbientMixerPop");
+    if (el) el.remove();
+  }
+
+  function updateAmbientMixerDom() {
+    const pop = document.getElementById("madarAmbientMixerPop");
+    if (!pop) return;
+    const activeCount = getActiveAmbientCount();
+    const hdrCnt = pop.querySelector("#ambActiveCount");
+    if (hdrCnt) hdrCnt.textContent = activeCount > 0 ? `${activeCount} أصوات مدمجة الآن` : "اختر صوتاً أو ادمج عدة أصوات";
+    AMBIENT_CHANNELS.forEach((ch) => {
+      const v = ambientEngine.active.has(ch.id) ? (ambientState.volumes[ch.id] || 50) : 0;
+      const row = pop.querySelector(`[data-amb-row="${ch.id}"]`);
+      if (!row) return;
+      row.classList.toggle("is-on", v > 0);
+      const sl = row.querySelector("input[type='range']");
+      const pct = row.querySelector(".amb-pct");
+      if (sl && document.activeElement !== sl) sl.value = String(v);
+      if (pct) pct.textContent = v > 0 ? `${v}%` : "مغلق";
+    });
+  }
+
+  function openAmbientMixer(ev) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    const existing = document.getElementById("madarAmbientMixerPop");
+    if (existing) { closeAmbientMixer(); return; }
+    const anchor = (ev && (ev.currentTarget || ev.target)) || document.getElementById("p1AmbientBtn");
+    const pop = document.createElement("div");
+    pop.id = "madarAmbientMixerPop";
+    const w = Math.min(400, window.innerWidth - 20);
+    const rect = anchor && anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : null;
+    let left = Math.max(10, (window.innerWidth - w) / 2);
+    let top = 80;
+    if (rect) {
+      left = Math.max(10, Math.min(window.innerWidth - w - 10, rect.left + rect.width / 2 - w / 2));
+      const popH = 440;
+      top = (rect.top > popH + 16) ? (rect.top - popH - 10) : Math.min(window.innerHeight - popH - 12, rect.bottom + 10);
+      top = Math.max(10, top);
+    }
+    pop.className = "madar-ambient-pop";
+    pop.style.cssText = `position:fixed;z-index:100002;top:${Math.round(top)}px;left:${Math.round(left)}px;width:${w}px;max-height:min(78vh,480px);overflow-y:auto;`;
+    pop.innerHTML = `
+      <div class="amb-head">
+        <div>
+          <strong>🎛️ مازج الأصوات المحيطة اللامحدود (12 صوتاً)</strong>
+          <div id="ambActiveCount" class="amb-sub">${getActiveAmbientCount() > 0 ? `${getActiveAmbientCount()} أصوات مدمجة الآن` : "ادمج صوتين أو 3 أو أكثر ووزن مستوى كل صوت بحرية"}</div>
+        </div>
+        <button type="button" class="amb-close" onclick="QL.closeAmbientMixer()">✕</button>
+      </div>
+      <div class="amb-presets">
+        ${AMBIENT_PRESETS.map((p) => `<button type="button" class="amb-preset-btn" onclick="QL.applyAmbientPreset('${p.id}')">${p.label}</button>`).join("")}
+        <button type="button" class="amb-preset-btn amb-stop-btn" onclick="QL.stopAllAmbient()">🔇 إيقاف الكل</button>
+      </div>
+      <div class="amb-master">
+        <span>🔊 الصوت العام (Master)</span>
+        <input type="range" min="10" max="100" step="5" value="${ambientState.master}" oninput="QL.setAmbientMaster(this.value)" />
+        <span id="ambMasterPct">${ambientState.master}%</span>
+      </div>
+      <div class="amb-list">
+        ${AMBIENT_CHANNELS.map((ch) => {
+          const v = ambientEngine.active.has(ch.id) ? (ambientState.volumes[ch.id] || 50) : 0;
+          return `
+            <div class="amb-row ${v > 0 ? "is-on" : ""}" data-amb-row="${ch.id}">
+              <button type="button" class="amb-toggle" onclick="QL.toggleAmbientLayer('${ch.id}')">
+                <span>${ch.icon}</span>
+                <span><strong>${ch.name}</strong><small>${ch.sub}</small></span>
+              </button>
+              <input type="range" min="0" max="100" step="5" value="${v}" oninput="QL.setAmbientLayer('${ch.id}', this.value)" />
+              <span class="amb-pct">${v > 0 ? `${v}%` : "مغلق"}</span>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+    document.body.appendChild(pop);
+  }
+
+  document.addEventListener("click", (ev) => {
+    const pop = document.getElementById("madarAmbientMixerPop");
+    if (pop && !pop.contains(ev.target) && !(ev.target && ev.target.closest && ev.target.closest("#p1AmbientBtn"))) {
+      closeAmbientMixer();
+    }
+  });
+
+  function setAmbient(type) {
+    if (type === "off") { stopAllAmbient(); return; }
+    setAmbientLayer(type === "rain" ? "rain" : (type === "cafe" ? "cafe" : "library"), 55);
+  }
+
+  // ===================== #P1 FREE-DRAG + FREE-RESIZE FLOATING CAPSULE =====================
   const WAVE_HEIGHTS = [16, 26, 40, 22, 54, 72, 46, 84, 62, 34, 76, 94, 58, 44, 88, 66, 38, 70, 52, 82, 42, 60, 30, 50, 24, 68, 44, 74, 36, 56, 28, 40, 22, 32, 18];
+
+  function applyCapsuleGeometry(host) {
+    if (!host) return;
+    const sc = Math.max(0.55, Math.min(1.45, Number(capsuleLayout.scale) || 1.0));
+    if (typeof capsuleLayout.x === "number" && typeof capsuleLayout.y === "number") {
+      const clampedX = Math.max(6, Math.min(window.innerWidth - 64, capsuleLayout.x));
+      const clampedY = Math.max(6, Math.min(window.innerHeight - 52, capsuleLayout.y));
+      host.classList.add("is-custom-pos");
+      host.style.left = `${Math.round(clampedX)}px`;
+      host.style.top = `${Math.round(clampedY)}px`;
+      host.style.bottom = "auto";
+      host.style.right = "auto";
+      host.style.transform = `scale(${sc})`;
+      host.style.transformOrigin = "top left";
+    } else {
+      host.classList.remove("is-custom-pos");
+      host.style.left = "";
+      host.style.top = "";
+      host.style.bottom = "";
+      host.style.right = "";
+      host.style.transform = sc !== 1.0 ? `translateX(-50%) scale(${sc})` : "";
+      host.style.transformOrigin = "bottom center";
+    }
+  }
+
+  let capsuleDragWired = false;
+  function wireCapsuleDragAndResize(host) {
+    if (!host || capsuleDragWired) return;
+    capsuleDragWired = true;
+    let mode = ""; // "drag" | "resize"
+    let startX = 0, startY = 0, origLeft = 0, origTop = 0, origScale = 1, moved = false;
+
+    host.addEventListener("pointerdown", (ev) => {
+      const target = ev.target;
+      if (!target) return;
+      const resizeHandle = target.closest && target.closest(".p1-resize-handle");
+      const dragHandle = target.closest && target.closest(".p1-drag-handle");
+      const miniOrb = target.closest && target.closest(".p1-pill-mini");
+      const isInteractiveBtn = target.closest && target.closest("button:not(.p1-pill-mini):not(.p1-drag-handle):not(.p1-resize-handle), input, .p1-wave");
+      if (isInteractiveBtn && !dragHandle && !resizeHandle) return;
+      if (!resizeHandle && !dragHandle && !miniOrb && !(target.closest && target.closest(".p1-pill"))) return;
+
+      const rect = host.getBoundingClientRect();
+      startX = ev.clientX;
+      startY = ev.clientY;
+      origLeft = rect.left;
+      origTop = rect.top;
+      origScale = capsuleLayout.scale || 1.0;
+      moved = false;
+      mode = resizeHandle ? "resize" : "drag";
+      host.classList.add("is-dragging");
+      try { host.setPointerCapture(ev.pointerId); } catch (_) {}
+    });
+
+    host.addEventListener("pointermove", (ev) => {
+      if (!mode) return;
+      const dx = ev.clientX - startX;
+      const dy = ev.clientY - startY;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
+      if (!moved) return;
+      ev.preventDefault();
+      if (mode === "drag") {
+        capsuleLayout.x = Math.max(6, Math.min(window.innerWidth - 64, origLeft + dx));
+        capsuleLayout.y = Math.max(6, Math.min(window.innerHeight - 52, origTop + dy));
+        applyCapsuleGeometry(host);
+      } else if (mode === "resize") {
+        const delta = (dx - dy * 0.5) / 260;
+        capsuleLayout.scale = Math.max(0.55, Math.min(1.45, Number((origScale + delta).toFixed(2))));
+        applyCapsuleGeometry(host);
+      }
+    });
+
+    const endGesture = (ev) => {
+      if (!mode) return;
+      if (moved) {
+        saveCapsuleLayout();
+        host.dataset.justDragged = "1";
+        setTimeout(() => { delete host.dataset.justDragged; }, 160);
+      }
+      mode = "";
+      host.classList.remove("is-dragging");
+      try { host.releasePointerCapture(ev.pointerId); } catch (_) {}
+    };
+    host.addEventListener("pointerup", endGesture);
+    host.addEventListener("pointercancel", endGesture);
+  }
 
   function updateCapsule(patch) {
     currentTrack = Object.assign({}, currentTrack, patch);
@@ -635,12 +988,22 @@
   function renderCapsule() {
     const host = document.getElementById("p1AudioCapsule");
     if (!host) return;
-    if (capsuleCollapsed && !currentTrack.isPlaying) {
+    wireCapsuleDragAndResize(host);
+    const activeAmb = getActiveAmbientCount();
+    const scPct = Math.round((capsuleLayout.scale || 1.0) * 100);
+
+    if (capsuleCollapsed) {
       host.innerHTML = `
-        <button type="button" class="p1-pill-mini" onclick="QL.toggleCapsuleCollapse()" title="استوديو الصوت" aria-label="استوديو الصوت">🎧</button>
+        <button type="button" class="p1-pill-mini ${currentTrack.isPlaying || activeAmb > 0 ? "is-live" : ""}"
+          onclick="if(this.parentElement && this.parentElement.dataset.justDragged) return; QL.toggleCapsuleCollapse()"
+          title="اسحبني لأي مكان أو اضغط لفتح مشغّل مَدار الصوتي" aria-label="استوديو الصوت">
+          🎧${activeAmb > 0 ? `<span class="p1-mini-badge">${activeAmb}</span>` : ""}
+        </button>
       `;
+      applyCapsuleGeometry(host);
       return;
     }
+
     const progress = Math.max(0, Math.min(1, currentTrack.progress || 0));
     const playedIdx = Math.floor(progress * WAVE_HEIGHTS.length);
     const barsHtml = WAVE_HEIGHTS.map((h, i) => {
@@ -648,12 +1011,12 @@
       return `<span class="${cls}" style="height:${Math.round(h * 0.28)}px" onclick="QL.seekCapsule(${(i / WAVE_HEIGHTS.length).toFixed(3)})"></span>`;
     }).join("");
 
-    const ambIcons = { off: "🌧️", rain: "🌧️✓", cafe: "☕✓", library: "🔥✓" };
     const abLabel = abLoop.active ? "A↔B✓" : abLoop.a !== null ? "Set B" : "A-B";
 
     host.innerHTML = `
       <div class="p1-pill ${currentTrack.isPlaying ? "playing" : ""}">
-        <button type="button" class="p1-play-btn" onclick="QL.togglePlayCapsule()" title="تشغيل / إيقاف مؤقت">
+        <span class="p1-drag-handle" title="اسحب لتحريك المشغّل لأي مكان في الشاشة (أعلى/أسفل/يمين/يسار)" ondblclick="QL.resetCapsuleLayout()">⠿</span>
+        <button type="button" class="p1-play-btn" onclick="QL.togglePlayCapsule()" title="${currentTrack.isPlaying ? "إيقاف الصوت فوراً" : "تشغيل / إعادة آخر صوت"}">
           ${currentTrack.isPlaying ? "❚❚" : "▶"}
         </button>
         <div class="p1-meta">
@@ -668,13 +1031,17 @@
           <button type="button" class="p1-ico ${abLoop.active || abLoop.a !== null ? "on" : ""}" onclick="QL.toggleABLoop()" title="تكرار مقطع A-B">${abLabel}</button>
           <button type="button" class="p1-ico ${shuffleMode ? "on" : ""}" onclick="QL.toggleShuffle()" title="تشغيل عشوائي">⇄</button>
           <button type="button" class="p1-ico ${loopTrack ? "on" : ""}" onclick="QL.toggleLoop()" title="إعادة المسار">↻</button>
-          <button type="button" class="p1-ico ${ambientType !== "off" ? "on" : ""}" onclick="QL.cycleAmbient()" title="أصوات خلفية مريحة">${ambIcons[ambientType] || "🌧️"}</button>
+          <button type="button" id="p1AmbientBtn" class="p1-ico ${activeAmb > 0 ? "on" : ""}" onclick="QL.openAmbientMixer(event)" title="مازج الأصوات المحيطة اللامحدود (ادمج ووزن 12 صوتاً)">${activeAmb > 0 ? `🎛️ ${activeAmb}` : "🌧️"}</button>
           <button type="button" class="p1-ico ${podcastMode ? "on" : ""}" onclick="QL.togglePodcastMode()" title="وضع البودكاست">🎧</button>
-          <button type="button" class="p1-ico" onclick="QL.openDialectDrawer()" title="اللهجات والتصدير أوفلاين">🌍</button>
-          <button type="button" class="p1-ico" onclick="QL.toggleCapsuleCollapse()" title="تصغير المشغل">▾</button>
+          <button type="button" class="p1-ico" onclick="QL.openDialectDrawer()" title="اللهجات المعتمدة والتصدير أوفلاين">🌍</button>
+          <button type="button" class="p1-ico p1-size-btn" onclick="QL.stepCapsuleScale(-0.12)" title="تصغير حجم المشغّل (${scPct}%)">−</button>
+          <button type="button" class="p1-ico p1-size-btn" onclick="QL.stepCapsuleScale(0.12)" title="تكبير حجم المشغّل (${scPct}%)">+</button>
+          <span class="p1-ico p1-resize-handle" title="اسحب لتغيير الحجم بحرية أو اضغط مرتين لإعادة الضبط" ondblclick="QL.resetCapsuleLayout()">⤢</span>
+          <button type="button" class="p1-ico p1-collapse-btn" onclick="QL.toggleCapsuleCollapse()" title="تصغير لأيقونة عائمة">▾</button>
         </div>
       </div>
     `;
+    applyCapsuleGeometry(host);
   }
 
   // ===================== MAIN CULTURAL LOUNGE RENDER =====================
@@ -1902,26 +2269,51 @@
       toast("🖼️ تم تصدير بطاقة الاقتباس الفنية بصيغة PNG!", "ok");
     },
 
-    // #P1 Capsule controls (synced with FULL YouTube player + fallback audio!)
+    // #P1 Universal Cross-Platform Capsule Controls (interacts with EVERY menu — NEVER jumps to Cultural Lounge!)
     togglePlayCapsule() {
-      if (ytPlayer && typeof ytPlayer.getPlayerState === "function") {
-        const st = ytPlayer.getPlayerState();
-        if (st === 1) { ytPlayer.pauseVideo(); updateCapsule({ isPlaying: false }); }
-        else { ytPlayer.playVideo(); updateCapsule({ isPlaying: true }); startFullSyncTicker(); }
+      const qaPlaying = Boolean(window.QuinqueAudio && window.QuinqueAudio.isPlaying && window.QuinqueAudio.isPlaying());
+      const readerPlaying = Boolean(window.QREADER && window.QREADER.isReadAlongActive && window.QREADER.isReadAlongActive());
+      const ytPlaying = Boolean(ytPlayer && typeof ytPlayer.getPlayerState === "function" && ytPlayer.getPlayerState() === 1);
+      const fbPlaying = Boolean(fallbackAudio && fallbackAudio.src && !fallbackAudio.paused);
+
+      // 1) If ANYTHING is playing (or capsule shows playing), STOP ALL IMMEDIATELY and STAY on current page!
+      if (qaPlaying || readerPlaying || ytPlaying || fbPlaying || currentTrack.isPlaying) {
+        if (window.QREADER && typeof window.QREADER.stopReadAlong === "function") {
+          try { window.QREADER.stopReadAlong(); } catch (_) {}
+        }
+        if (window.QuinqueAudio && typeof window.QuinqueAudio.stopSpeech === "function") {
+          try { window.QuinqueAudio.stopSpeech(); } catch (_) {}
+        }
+        if (ytPlaying) { try { ytPlayer.pauseVideo(); } catch (_) {} }
+        if (fbPlaying) { try { fallbackAudio.pause(); } catch (_) {} }
+        updateCapsule({ isPlaying: false });
+        toast("⏹️ تم إيقاف الصوت فوراً.", "info");
+        return;
+      }
+
+      // 2) Nothing playing → Resume/replay right where the user is!
+      if (ytPlayer && typeof ytPlayer.playVideo === "function" && currentTrack.kind === "yt") {
+        ytPlayer.playVideo();
+        updateCapsule({ isPlaying: true });
+        startFullSyncTicker();
         return;
       }
       if (fallbackAudio && fallbackAudio.src) {
-        if (fallbackAudio.paused) { fallbackAudio.play().catch(() => {}); updateCapsule({ isPlaying: true }); startFullSyncTicker(); }
-        else { fallbackAudio.pause(); updateCapsule({ isPlaying: false }); }
+        fallbackAudio.play().catch(() => {});
+        updateCapsule({ isPlaying: true });
+        startFullSyncTicker();
         return;
       }
-      const firstSong = (lib().songs || []).find((s) => s.lang === lState.lang);
-      if (firstSong) {
-        lState.subtab = "songs";
-        lState.activeSongId = firstSong.id;
-        if (window.switchView) window.switchView("lounge");
-        QL.loadFullSongData(firstSong, true);
+      if (window.QuinqueAudio && typeof window.QuinqueAudio.replayLast === "function" && window.QuinqueAudio.replayLast(playbackSpeed)) {
+        updateCapsule({ isPlaying: true });
+        return;
       }
+      const readerVisible = document.querySelector(".qr-root");
+      if (readerVisible && window.QREADER && typeof window.QREADER.startReadAlong === "function") {
+        window.QREADER.startReadAlong(0);
+        return;
+      }
+      toast("🎧 اضغط على أي كلمة أو فقرة أو درس للاستماع، وسيتحكّم هذا المشغّل بها مباشرة!", "info");
     },
     seekCapsule(ratio) {
       const st = getCurrentPlaybackTime();
@@ -1977,9 +2369,42 @@
     },
     toggleShuffle() { shuffleMode = !shuffleMode; renderCapsule(); if (shuffleMode) QL.nextRadioTrack(); },
     toggleLoop() { loopTrack = !loopTrack; renderCapsule(); toast(loopTrack ? "↻ تكرار المسار مفعّل" : "تم إيقاف التكرار", "info"); },
-    cycleAmbient() {
-      const order = ["off", "rain", "cafe", "library"];
-      setAmbient(order[(order.indexOf(ambientType) + 1) % order.length]);
+    cycleAmbient(ev) { openAmbientMixer(ev); },
+    openAmbientMixer,
+    closeAmbientMixer,
+    toggleAmbientLayer(id) {
+      const isOn = ambientEngine.active.has(id);
+      setAmbientLayer(id, isOn ? 0 : (ambientState.volumes[id] || 55));
+    },
+    setAmbientLayer,
+    setAmbientMaster(val) {
+      const v = Math.max(10, Math.min(100, Math.round(Number(val) || 75)));
+      ambientState.master = v;
+      if (ambientEngine.masterGain && ambientEngine.ctx) {
+        ambientEngine.masterGain.gain.setTargetAtTime(v / 100, ambientEngine.ctx.currentTime, 0.05);
+      }
+      const lbl = document.getElementById("ambMasterPct");
+      if (lbl) lbl.textContent = `${v}%`;
+      saveAmbientState();
+    },
+    applyAmbientPreset(pid) {
+      const pr = AMBIENT_PRESETS.find((x) => x.id === pid);
+      if (!pr) return;
+      stopAllAmbient();
+      Object.entries(pr.layers).forEach(([k, v]) => setAmbientLayer(k, v));
+      toast(`🎛️ تم تشغيل المزيج: ${pr.label}`, "ok");
+    },
+    stopAllAmbient,
+    stepCapsuleScale(delta) {
+      capsuleLayout.scale = Math.max(0.55, Math.min(1.45, Number(((capsuleLayout.scale || 1.0) + delta).toFixed(2))));
+      saveCapsuleLayout();
+      renderCapsule();
+    },
+    resetCapsuleLayout() {
+      capsuleLayout = { x: null, y: null, scale: 1.0 };
+      saveCapsuleLayout();
+      renderCapsule();
+      toast("↺ تم إعادة المشغّل للموقع والحجم الافتراضي (100%).", "info");
     },
     togglePodcastMode() {
       podcastMode = !podcastMode;
@@ -1992,34 +2417,33 @@
       const title = document.getElementById("proModalTitle");
       const body = document.getElementById("proModalBody");
       if (!modal || !body) return;
-      title.textContent = "🌍 مبدّل اللهجات الإقليمية • حوار ثنائي • تصدير أوفلاين";
+      title.textContent = "🌍 اللهجات المعتمدة والموصى بها للتعلّم (اللغات الست) • تصدير أوفلاين";
       const dialects = (pack && pack.dialects) || {};
+      if (!lState.dialect.en) lState.dialect.en = "en-GB";
       body.innerHTML = `
         <div class="pro-sec">
-          <h4>🌍 اختر اللهجة الإقليمية المفضلة لكل لغة</h4>
+          <h4>🌍 اختر اللهجة الإقليمية لكل لغة — اللهجات المعلّمة بـ <span style="color:#b45309;">⭐ موصى به للتعلّم</span> هي المعيار الدولي للاختبارات</h4>
           <div class="dialect-grid">
-            ${Object.entries(dialects).map(([langId, list]) => `
-              <div class="dialect-box">
-                <strong>${LANG_META[langId].flag} ${LANG_META[langId].name}</strong>
-                ${list.map((d) => `
-                  <label class="dialect-opt">
-                    <input type="radio" name="dial_${langId}" value="${d.id}" ${lState.dialect[langId] === d.id ? "checked" : ""} onchange="QL.setDialect('${langId}', '${d.id}', '${esc(d.sample).replace(/'/g, "\\'")}')" />
-                    <span>${d.flag} ${esc(d.label)}</span>
-                  </label>
-                `).join("")}
-              </div>
-            `).join("")}
-          </div>
-        </div>
-        <div class="pro-sec">
-          <h4>🎭 تظليل الحوار الثنائي (أنت بدور المتحدث B)</h4>
-          <div class="dual-role-box">
-            <div class="dr-line role-a" onclick="QL.speakPhrase('Bonjour ! Qu\\'est-ce que vous prenez aujourd\\'hui ?', 'fr')">
-              <span>المضيف (A):</span> <strong class="ltr-text">Bonjour ! Qu'est-ce que vous prenez aujourd'hui ?</strong>
-            </div>
-            <div class="dr-line role-b" onclick="QL.speakPhrase('Un café crème et un croissant chaud, s\\'il vous plaît !', 'fr')">
-              <span>دورك أنت (B):</span> <strong class="ltr-text">Un café crème et un croissant chaud, s'il vous plaît !</strong>
-            </div>
+            ${Object.entries(dialects).map(([langId, list]) => {
+              const lm = LANG_META[langId] || { flag: "🌍", name: langId.toUpperCase() };
+              return `
+                <div class="dialect-box">
+                  <strong style="margin-bottom:4px;">${lm.flag} ${lm.name}</strong>
+                  ${list.map((d) => `
+                    <label class="dialect-opt ${d.recommended ? "dialect-rec" : ""}" style="align-items:flex-start;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:10px;border:1px solid ${d.recommended ? "rgba(217,119,6,0.45)" : "rgba(148,163,184,0.22)"};background:${d.recommended ? "rgba(234,179,8,0.08)" : "transparent"};">
+                      <span style="display:flex;align-items:flex-start;gap:7px;flex:1;">
+                        <input type="radio" style="margin-top:3px;" name="dial_${langId}" value="${d.id}" ${lState.dialect[langId] === d.id ? "checked" : ""} onchange="QL.setDialect('${langId}', '${d.id}', '${esc(d.sample).replace(/'/g, "\\'")}')" />
+                        <span>
+                          <span style="font-weight:700;display:block;">${d.flag} ${esc(d.label)} ${d.recommended ? `<span class="mini-pill" style="background:#f59e0b;color:#09111f;font-weight:900;font-size:0.65rem;margin-inline-start:4px;">⭐ موصى به للتعلّم</span>` : ""}</span>
+                          ${d.examNote ? `<small style="display:block;opacity:0.78;font-size:0.71rem;margin-top:2px;">${esc(d.examNote)}</small>` : ""}
+                        </span>
+                      </span>
+                      <button type="button" class="mini" style="padding:3px 7px;font-size:0.7rem;flex-shrink:0;" onclick="event.preventDefault();event.stopPropagation();QL.setDialect('${langId}','${d.id}','${esc(d.sample).replace(/'/g, "\\'")}')">🔊</button>
+                    </label>
+                  `).join("")}
+                </div>
+              `;
+            }).join("")}
           </div>
         </div>
         <div class="pro-sec">
@@ -2032,8 +2456,10 @@
     setDialect(langId, dialectId, sample) {
       lState.dialect[langId] = dialectId;
       saveLoungeState();
-      if (sample && window.QuinqueAudio) window.QuinqueAudio.speak(sample, dialectId, playbackSpeed);
-      toast(`🌍 تم تبديل لهجة ${LANG_META[langId].name} إلى ${dialectId}`, "ok");
+      const ttsCode = dialectId.replace(/-north$|-spb$/, "");
+      if (sample && window.QuinqueAudio) window.QuinqueAudio.speak(sample, ttsCode, playbackSpeed);
+      const lm = LANG_META[langId] || { name: langId };
+      toast(`🌍 تم اختيار لهجة ${lm.name}: ${dialectId}`, "ok");
     },
     exportOfflineAudioPack() {
       const payload = { exportedAt: new Date().toISOString(), dialectPrefs: lState.dialect, favoriteSongs: (lib().songs || []).filter((s) => lState.favorites[s.id]), bookmarks: lState.bookmarks };
@@ -2088,6 +2514,17 @@
       } else line = test;
     }
     if (line.trim()) ctx.fillText(line.trim(), x, cy);
+  }
+
+  // Wire universal live audio sync so the floating capsule ALWAYS reflects real playback across ALL menus!
+  if (window.QuinqueAudio && typeof window.QuinqueAudio.onPlayStateChange === "function") {
+    window.QuinqueAudio.onPlayStateChange((playing, meta) => {
+      const patch = { isPlaying: Boolean(playing) };
+      if (playing && meta && meta.text) {
+        patch.title = meta.text.slice(0, 32) + (meta.text.length > 32 ? "…" : "");
+      }
+      updateCapsule(patch);
+    });
   }
 
   window.QL = QL;

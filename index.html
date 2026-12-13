@@ -15,8 +15,8 @@
   <link rel="stylesheet" href="assets/fonts/madar_fonts.css?v=64" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,700&family=Caveat:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=81" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,700&family=Aref+Ruqaa:wght@400;700&family=Caveat:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=82" />
 </head>
 <body>
   <div class="arc-shell">
@@ -43,25 +43,85 @@
       </button>
 
       <nav class="arc-nav" aria-label="Arc Primary Links">
-        <div class="arc-nav-sec" id="arcSecMain">Core Workspace</div>
-        <button type="button" class="arc-nav-item arc-nav-english-c1" data-arc-view="englishC1" onclick="switchView('englishC1')"><span id="arcNavEnglishC1">🇬🇧 الإنجليزية → C1 (التركيز)</span><span class="arc-nav-badge">C1</span></button>
+        <div class="arc-nav-sec" id="arcSecMain">التركيز النشط</div>
+        <button type="button" class="arc-nav-item arc-nav-english-c1" data-arc-view="englishC1" onclick="switchView('englishC1')"><span id="arcNavEnglishC1">🇬🇧 الإنجليزية → C1</span><span class="arc-nav-badge">C1</span></button>
         <button type="button" class="arc-nav-item" data-arc-view="super36" onclick="switchView('super36')"><span id="arcNavSuper36">🚀 مختبر الـ 600 تطبيق</span><span class="arc-nav-badge">600</span></button>
-        <button type="button" class="arc-nav-item" data-arc-view="langAcademy" onclick="switchView('langAcademy')"><span id="arcNavLangAcademy">🎓 أكاديمية اللغات (جدول + شهادات)</span><span class="arc-nav-badge">15h</span></button>
-        <button type="button" class="arc-nav-item" data-arc-view="sunElite" onclick="switchView('sunElite')"><span id="arcNavSunElite">🌟 استوديو النخبة للغات (سيارة/OCR/قلم)</span><span class="arc-nav-badge">OS</span></button>
-        <button type="button" class="arc-nav-item active" data-arc-view="curriculum" onclick="switchView('curriculum')"><span id="arcNavCurriculum">📚 Daily Curriculum</span><span class="arc-nav-badge">28d</span></button>
-        <button type="button" class="arc-nav-item" data-arc-view="lounge" onclick="switchView('lounge')"><span id="arcNavLounge">📖 Cultural Lounge</span><span class="arc-nav-badge">1000</span></button>
-        <button type="button" class="arc-nav-item" data-arc-view="labs" onclick="switchView('labs')"><span id="arcNavLabs">🧬 Pro Labs &amp; Culture</span><span class="arc-nav-badge">PRO</span></button>
-        <button type="button" class="arc-nav-item" data-arc-view="exclusives" onclick="switchView('exclusives')"><span id="arcNavExclusives">⭐ World Exclusives</span><span class="arc-nav-badge">110</span></button>
-        <button type="button" class="arc-nav-item" data-arc-view="lang100" onclick="switchView('lang100')"><span id="arcNavLang100">✨ مختبرات مَدار المتدرجة</span><span class="arc-nav-badge">100</span></button>
-        <button type="button" class="arc-nav-item" data-arc-view="university" onclick="switchView('university')"><span id="arcNavUniversity">🎓 Sec+ &amp; GRC University</span><span class="arc-nav-badge">18h</span></button>
+        <button type="button" class="arc-nav-item" data-arc-view="sunElite" onclick="switchView('sunElite')"><span id="arcNavSunElite">🌟 استوديو النخبة</span><span class="arc-nav-badge">OS</span></button>
 
-        <div class="arc-nav-sec" id="arcSecTools">Mastery Tools</div>
-        <button type="button" class="arc-nav-item" data-arc-view="srs" onclick="switchView('srs')"><span id="arcNavSrs">🧠 SRS Review</span></button>
-        <button type="button" class="arc-nav-item" data-arc-view="scripts" onclick="switchView('scripts')"><span id="arcNavScripts">🔤 Scripts &amp; Tones</span></button>
-        <button type="button" class="arc-nav-item" data-arc-view="roleplay" onclick="switchView('roleplay')"><span id="arcNavRoleplay">🎭 Roleplay &amp; Stories</span></button>
-        <button type="button" class="arc-nav-item" data-arc-view="reference" onclick="switchView('reference')"><span id="arcNavReference">📘 Reference &amp; Dict</span></button>
-        <button type="button" class="arc-nav-item" data-arc-view="bank" onclick="switchView('bank')"><span id="arcNavBank">⭐ Vocab Bank</span></button>
-        <button type="button" class="arc-nav-item" data-arc-view="analytics" onclick="switchView('analytics')"><span id="arcNavAnalytics">📊 Analytics &amp; Studio</span></button>
+        <!-- UNIFIED 5-LANGUAGE ACCORDION + SINGLE HOLD ROW (Zero clutter!) -->
+        <div class="arc-nav-sec" id="arcSecLangs">اللغات الخمس ودروسها</div>
+        <div class="arc-single-hold-bar" id="arcSingleHoldBar">
+          <span class="arc-hold-status-text" id="arcHoldStatusText">⏸️ اللغات الخمس في الهولد</span>
+          <button type="button" class="arc-hold-toggle-btn" id="arcHoldToggleBtn" onclick="QEN && QEN.toggleHold()">فك ▸</button>
+        </div>
+        <div class="arc-lang-accordion" id="arcLangAccordion">
+          <details class="arc-lang-group" data-lang-id="de">
+            <summary class="arc-lang-summary"><span>🇩🇪 الألمانية (DE)</span><span class="arc-lang-pill">Goethe</span></summary>
+            <div class="arc-lang-links">
+              <button type="button" onclick="window.openLanguageTrack('de','curriculum')">📚 دروس المنهج اليومي</button>
+              <button type="button" onclick="window.openLanguageTrack('de','classics')">🏛️ الروايات الكلاسيكية</button>
+              <button type="button" onclick="window.openLanguageTrack('de','scripts')">🔤 النطق والحروف</button>
+              <button type="button" onclick="window.openLanguageTrack('de','langAcademy')">🎓 مسار شهادة Goethe</button>
+            </div>
+          </details>
+          <details class="arc-lang-group" data-lang-id="fr">
+            <summary class="arc-lang-summary"><span>🇫🇷 الفرنسية (FR)</span><span class="arc-lang-pill">DELF</span></summary>
+            <div class="arc-lang-links">
+              <button type="button" onclick="window.openLanguageTrack('fr','curriculum')">📚 دروس المنهج اليومي</button>
+              <button type="button" onclick="window.openLanguageTrack('fr','classics')">🏛️ الروايات الكلاسيكية</button>
+              <button type="button" onclick="window.openLanguageTrack('fr','scripts')">🔤 النطق والحروف</button>
+              <button type="button" onclick="window.openLanguageTrack('fr','langAcademy')">🎓 مسار شهادة DELF</button>
+            </div>
+          </details>
+          <details class="arc-lang-group" data-lang-id="it">
+            <summary class="arc-lang-summary"><span>🇮🇹 الإيطالية (IT)</span><span class="arc-lang-pill">CILS</span></summary>
+            <div class="arc-lang-links">
+              <button type="button" onclick="window.openLanguageTrack('it','curriculum')">📚 دروس المنهج اليومي</button>
+              <button type="button" onclick="window.openLanguageTrack('it','classics')">🏛️ الروايات الكلاسيكية</button>
+              <button type="button" onclick="window.openLanguageTrack('it','scripts')">🔤 النطق والحروف</button>
+              <button type="button" onclick="window.openLanguageTrack('it','langAcademy')">🎓 مسار شهادة CILS</button>
+            </div>
+          </details>
+          <details class="arc-lang-group" data-lang-id="ru">
+            <summary class="arc-lang-summary"><span>🇷🇺 الروسية (RU)</span><span class="arc-lang-pill">TORFL</span></summary>
+            <div class="arc-lang-links">
+              <button type="button" onclick="window.openLanguageTrack('ru','curriculum')">📚 دروس المنهج اليومي</button>
+              <button type="button" onclick="window.openLanguageTrack('ru','classics')">🏛️ الروايات الكلاسيكية</button>
+              <button type="button" onclick="window.openLanguageTrack('ru','scripts')">🔤 الأبجدية السيريلية</button>
+              <button type="button" onclick="window.openLanguageTrack('ru','langAcademy')">🎓 مسار شهادة TORFL</button>
+            </div>
+          </details>
+          <details class="arc-lang-group" data-lang-id="zh">
+            <summary class="arc-lang-summary"><span>🇨🇳 الصينية (ZH)</span><span class="arc-lang-pill">HSK</span></summary>
+            <div class="arc-lang-links">
+              <button type="button" onclick="window.openLanguageTrack('zh','curriculum')">📚 دروس المنهج اليومي</button>
+              <button type="button" onclick="window.openLanguageTrack('zh','classics')">🏛️ الروايات الكلاسيكية</button>
+              <button type="button" onclick="window.openLanguageTrack('zh','scripts')">🔤 النغمات والرموز</button>
+              <button type="button" onclick="window.openLanguageTrack('zh','langAcademy')">🎓 مسار شهادة HSK</button>
+            </div>
+          </details>
+        </div>
+
+        <div class="arc-nav-sec" id="arcSecTools">المكتبة وأدوات الإتقان</div>
+        <button type="button" class="arc-nav-item active" data-arc-view="curriculum" onclick="switchView('curriculum')"><span id="arcNavCurriculum">📚 المنهج اليومي</span><span class="arc-nav-badge">28d</span></button>
+        <button type="button" class="arc-nav-item" data-arc-view="lounge" onclick="switchView('lounge')"><span id="arcNavLounge">📖 الصالون الثقافي</span><span class="arc-nav-badge">1000</span></button>
+        <button type="button" class="arc-nav-item" data-arc-view="srs" onclick="switchView('srs')"><span id="arcNavSrs">🧠 المراجعة (SRS)</span></button>
+        <button type="button" class="arc-nav-item" data-arc-view="reference" onclick="switchView('reference')"><span id="arcNavReference">📘 القاموس والمرجع</span></button>
+        <button type="button" class="arc-nav-item" data-arc-view="bank" onclick="switchView('bank')"><span id="arcNavBank">⭐ بنك الكلمات</span></button>
+
+        <details class="arc-more-group" id="arcMoreLabsGroup">
+          <summary class="arc-more-summary"><span>⚙️ المختبرات والأكاديمية</span><span class="arc-nav-badge">8</span></summary>
+          <div class="arc-more-items">
+            <button type="button" class="arc-nav-item" data-arc-view="langAcademy" onclick="switchView('langAcademy')"><span id="arcNavLangAcademy">🎓 أكاديمية اللغات</span><span class="arc-nav-badge">15h</span></button>
+            <button type="button" class="arc-nav-item" data-arc-view="labs" onclick="switchView('labs')"><span id="arcNavLabs">🧬 المختبرات والانغماس</span><span class="arc-nav-badge">PRO</span></button>
+            <button type="button" class="arc-nav-item" data-arc-view="exclusives" onclick="switchView('exclusives')"><span id="arcNavExclusives">⭐ ميزات عالمية</span><span class="arc-nav-badge">110</span></button>
+            <button type="button" class="arc-nav-item" data-arc-view="lang100" onclick="switchView('lang100')"><span id="arcNavLang100">✨ مختبرات مَدار</span><span class="arc-nav-badge">100</span></button>
+            <button type="button" class="arc-nav-item" data-arc-view="scripts" onclick="switchView('scripts')"><span id="arcNavScripts">🔤 الحروف والنغمات</span></button>
+            <button type="button" class="arc-nav-item" data-arc-view="roleplay" onclick="switchView('roleplay')"><span id="arcNavRoleplay">🎭 المحادثات والقصص</span></button>
+            <button type="button" class="arc-nav-item" data-arc-view="analytics" onclick="switchView('analytics')"><span id="arcNavAnalytics">📊 التحليلات</span></button>
+            <button type="button" class="arc-nav-item" data-arc-view="university" onclick="switchView('university')"><span id="arcNavUniversity">🎓 جامعة أمن الطاقة</span><span class="arc-nav-badge">18h</span></button>
+          </div>
+        </details>
       </nav>
 
       <!-- Arc Pomodoro Focus Widget + Romance Guard -->
@@ -752,7 +812,7 @@
   <script src="data/linguistics_lab.js?v=17"></script>
   <script src="data/reference_suite.js?v=17"></script>
   <script src="data/cultural_library.js?v=17"></script>
-  <script src="data/immersion_pack.js?v=17"></script>
+  <script src="data/immersion_pack.js?v=82"></script>
   <script src="data/world_91_pack.js?v=25"></script>
   <script src="data/university_pack.js?v=61"></script>
   <script src="data/nca_full_controls.js?v=61"></script>
@@ -765,10 +825,10 @@
   <script src="data/madar_600_directory.js?v=63"></script>
   <script src="data/secplus_90_bank.js?v=53"></script>
   <script src="js/srs.js?v=17"></script>
-  <script src="js/audio.js?v=81"></script>
+  <script src="js/audio.js?v=82"></script>
   <script src="js/madar_phonon_studio.js?v=72"></script>
   <script src="js/suite.js?v=18"></script>
-  <script src="js/lounge.js?v=81"></script>
+  <script src="js/lounge.js?v=82"></script>
   <script src="js/pro_suite.js?v=25"></script>
   <script src="js/exclusives.js?v=25"></script>
   <script src="js/world_91.js?v=40"></script>
@@ -788,11 +848,11 @@
   <script src="js/madar_super36_engine.js?v=65"></script>
   <script src="data/c1_literary_glossary.js?v=75"></script>
   <script src="data/classics_5langs_meta.js?v=77"></script>
-  <script src="js/madar_classic_reader.js?v=81"></script>
-  <script src="js/english_c1_academy.js?v=80"></script>
+  <script src="js/madar_classic_reader.js?v=82"></script>
+  <script src="js/english_c1_academy.js?v=82"></script>
   <script src="js/university.js?v=61"></script>
   <script src="js/solar_eclipse.js?v=61"></script>
   <script src="js/mobile_widgets.js?v=48"></script>
-  <script src="js/app.js?v=81"></script>
+  <script src="js/app.js?v=82"></script>
 </body>
 </html>

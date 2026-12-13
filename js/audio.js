@@ -113,8 +113,21 @@
 
   detectNeuralServer();
 
+  const playStateListeners = new Set();
+  let lastSpokenJob = null;
+
   function onSourceChange(fn) {
     sourceListener = typeof fn === "function" ? fn : null;
+  }
+
+  function onPlayStateChange(fn) {
+    if (typeof fn === "function") playStateListeners.add(fn);
+  }
+
+  function emitPlayState(playing, meta) {
+    playStateListeners.forEach((fn) => {
+      try { fn(Boolean(playing), meta || {}); } catch (_) {}
+    });
   }
 
   function emitSource(info) {
@@ -253,6 +266,7 @@
       try { activeAudioEl.pause(); activeAudioEl.currentTime = 0; } catch (e) {}
       activeAudioEl = null;
     }
+    emitPlayState(false, { reason: "stopped" });
   }
 
   async function preloadOne(text, langCode) {
@@ -607,7 +621,10 @@
         job.options.onEnd();
       }
     }
-    if (token === queueToken) queueRunning = false;
+    if (token === queueToken) {
+      queueRunning = false;
+      emitPlayState(false, { reason: "ended" });
+    }
   }
 
   function speak(text, langCode, rate = 1.0, options = {}) {
@@ -616,9 +633,27 @@
     ensureRamAudioCtx(); // unlock Web Audio context synchronously inside user click!
     const cancelPrevious = options.cancelPrevious !== false;
     if (cancelPrevious) stopSpeech();
+    lastSpokenJob = { text: cleaned, langCode, rate, options: Object.assign({}, options, { onEnd: undefined }) };
     const token = queueToken;
     playQueue.push({ cleaned, langCode, rate, options });
+    emitPlayState(true, { text: cleaned, langCode, rate });
     drainQueue(token);
+  }
+
+  function isPlaying() {
+    return Boolean(
+      queueRunning ||
+      activeBufferSource ||
+      (activeAudioEl && !activeAudioEl.paused) ||
+      ("speechSynthesis" in window && window.speechSynthesis.speaking)
+    );
+  }
+
+  function replayLast(overrideRate) {
+    if (!lastSpokenJob) return false;
+    const r = typeof overrideRate === "number" ? overrideRate : lastSpokenJob.rate;
+    speak(lastSpokenJob.text, lastSpokenJob.langCode, r, lastSpokenJob.options || {});
+    return true;
   }
 
   function playChime(type = "complete") {
@@ -784,6 +819,10 @@
     detectNeuralServer,
     getNeuralServerInfo,
     onSourceChange,
+    onPlayStateChange,
+    isPlaying,
+    replayLast,
+    getLastSpoken() { return lastSpokenJob; },
     clearAudioCache,
     preloadOne,
     preloadBatch,

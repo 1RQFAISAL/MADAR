@@ -1,4 +1,4 @@
-const CACHE_NAME = "madar-platform-v81";
+const CACHE_NAME = "madar-platform-v82";
 const ASSETS = [
   "./",
   "./index.html",
@@ -78,7 +78,7 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   if (event.request.url.includes("/api/")) return;
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: "no-cache" })
       .then((response) => {
         if (response && response.status === 200 && response.type === "basic") {
           const copy = response.clone();

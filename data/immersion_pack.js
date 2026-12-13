@@ -3,31 +3,38 @@
   "use strict";
 
   window.IMMERSION_PACK = {
-    // #6 Regional Dialects Map (matches server.py DIALECT_VOICES)
+    // #6 Audited Regional Dialects Map (All 6 languages + official recommended exam standards)
     dialects: {
+      en: [
+        { id: "en-GB", label: "البريطانية القياسية (RP • Oxford / BBC)", en: "British Standard (RP)", flag: "🇬🇧", recommended: true, examNote: "المعيار الأفضل لـ IELTS و Cambridge C1", sample: "Good morning! Clear pronunciation makes advanced English effortless." },
+        { id: "en-US", label: "الأمريكية القياسية (General American)", en: "General American (US)", flag: "🇺🇸", recommended: true, examNote: "المعيار العالمي لـ TOEFL وقطاع التقنية والأعمال", sample: "Hello! Standard American English is widely understood worldwide." },
+        { id: "en-AU", label: "الأسترالية (سيدني وملبورن)", en: "Australian English", flag: "🇦🇺", recommended: false, examNote: "لتدريب الأذن على تنوّع اختبارات IELTS", sample: "G'day! Thanks for joining the briefing today." },
+        { id: "en-CA", label: "الكندية (تورنتو)", en: "Canadian English", flag: "🇨🇦", recommended: false, examNote: "نطق متزن قريب من الأمريكية القياسية", sample: "Good afternoon, let's review the schedule together." }
+      ],
       de: [
-        { id: "de-DE", label: "ألمانيا القياسية (برلين / Hochdeutsch)", en: "Standard German (Germany)", flag: "🇩🇪", sample: "Guten Tag, wie geht es Ihnen?" },
-        { id: "de-AT", label: "النمسا (فيينا / Österreich)", en: "Austrian German (Vienna)", flag: "🇦🇹", sample: "Grüß Gott! Ein Melange, bitte." },
-        { id: "de-CH", label: "سويسرا (زيورخ / Schweiz)", en: "Swiss German (Zurich)", flag: "🇨🇭", sample: "Grüezi mitenand, alles guet?" }
+        { id: "de-DE", label: "الألمانية الفصحى القياسية (Hochdeutsch)", en: "Standard German (Germany)", flag: "🇩🇪", recommended: true, examNote: "المعيار الرسمي المعتمد لاختبارات Goethe و TestDaF", sample: "Guten Tag, wie geht es Ihnen heute?" },
+        { id: "de-AT", label: "الألمانية النمساوية (فيينا / Österreich)", en: "Austrian German (Vienna)", flag: "🇦🇹", recommended: false, examNote: "مفيدة للفهم السماعي في النمسا (تختلف بعض المفردات)", sample: "Grüß Gott! Eine Melange, bitte." },
+        { id: "de-CH", label: "الألمانية السويسرية القياسية (زيورخ)", en: "Swiss Standard German (Zurich)", flag: "🇨🇭", recommended: false, examNote: "للفهم السماعي في سويسرا (مناسبة بعد مستوى B1)", sample: "Grüezi mitenand, wie gaht es Ihne?" }
       ],
       fr: [
-        { id: "fr-FR", label: "فرنسا القياسية (باريس)", en: "Metropolitan French (Paris)", flag: "🇫🇷", sample: "Bonjour, un café crème s'il vous plaît." },
-        { id: "fr-CA", label: "كندا (كيبيك / مونتريال)", en: "Québécois French (Canada)", flag: "🇨🇦", sample: "Allô! Ça va bien aujourd'hui?" },
-        { id: "fr-BE", label: "بلجيكا (بروكسل)", en: "Belgian French (Brussels)", flag: "🇧🇪", sample: "Bonjour, il est septante heures moins dix!" },
-        { id: "fr-CH", label: "سويسرا (جنيف)", en: "Swiss French (Geneva)", flag: "🇨🇭", sample: "Bonjour, c'est huitante francs." }
-      ],
-      zh: [
-        { id: "zh-CN", label: "الصين القارية (بكين / 普通话)", en: "Mainland Mandarin (Beijing)", flag: "🇨🇳", sample: "你好，很高兴认识你。" },
-        { id: "zh-TW", label: "تايوان (تايبيه / 國語)", en: "Taiwan Mandarin (Taipei)", flag: "🇹🇼", sample: "早安，請問這個多少錢？" },
-        { id: "zh-HK", label: "هونغ كونغ (كانتونية / 粵語)", en: "Hong Kong Cantonese", flag: "🇭🇰", sample: "你好，多謝晒！" }
+        { id: "fr-FR", label: "الفرنسية القياسية (باريس / Français standard)", en: "Metropolitan French (Paris)", flag: "🇫🇷", recommended: true, examNote: "المعيار الرسمي المعتمد لاختبارات DELF و DALF", sample: "Bonjour, un café crème s'il vous plaît." },
+        { id: "fr-CA", label: "الفرنسية الكندية (كيبيك / مونتريال)", en: "Québécois French (Canada)", flag: "🇨🇦", recommended: false, examNote: "لهجة إقليمية ثرية (يفضّل تعلّمها بعد إتقان القياسية)", sample: "Allô ! Comment ça va aujourd'hui ?" },
+        { id: "fr-BE", label: "الفرنسية البلجيكية (بروكسل)", en: "Belgian French (Brussels)", flag: "🇧🇪", recommended: false, examNote: "قريبة جداً من القياسية مع أرقام أبسط (septante / nonante)", sample: "Bonjour, ça coûte septante euros, merci beaucoup !" },
+        { id: "fr-CH", label: "الفرنسية السويسرية (جنيف)", en: "Swiss French (Geneva)", flag: "🇨🇭", recommended: false, examNote: "نطق واضح ومتمهّل مع أرقام septante / huitante / nonante", sample: "Bonjour, cela fait huitante francs, s'il vous plaît." }
       ],
       it: [
-        { id: "it-IT", label: "إيطاليا القياسية (فلورنسا وروما)", en: "Standard Italian (Florence / Rome)", flag: "🇮🇹", sample: "Buongiorno, un caffè macchiato per favore." },
-        { id: "it-M", label: "صوت إيطالي رجالي (ميلانو)", en: "Northern Male Voice (Milan)", flag: "🇮🇹", sample: "Ciao! Andiamo a prendere un aperitivo?" }
+        { id: "it-IT", label: "الإيطالية القياسية (فلورنسا وروما)", en: "Standard Italian (Florence / Rome)", flag: "🇮🇹", recommended: true, examNote: "المعيار الرسمي المعتمد لاختبارات CILS و CELI", sample: "Buongiorno, un caffè macchiato per favore." },
+        { id: "it-IT-north", label: "إيطالية الشمال والأعمال (ميلانو)", en: "Northern Business Italian (Milan)", flag: "🇮🇹", recommended: false, examNote: "سريعة وحديثة — شائعة في الإعلام والأعمال", sample: "Ciao! Ci vediamo alle sei per un caffè?" },
+        { id: "it-CH", label: "الإيطالية السويسرية (لوغانو / تيتشينو)", en: "Swiss Italian (Ticino)", flag: "🇨🇭", recommended: false, examNote: "واضحة ومتمهّلة جداً للمستمعين", sample: "Buongiorno, il treno arriva tra cinque minuti." }
       ],
       ru: [
-        { id: "ru-RU", label: "روسيا القياسية (موسكو وسانت بطرسبرغ)", en: "Standard Russian (Moscow / St. Petersburg)", flag: "🇷🇺", sample: "Здравствуйте! Как ваши дела?" },
-        { id: "ru-M", label: "صوت روسي رجالي عميق", en: "Deep Male Russian Voice", flag: "🇷🇺", sample: "Доброе утро! Приятно познакомиться." }
+        { id: "ru-RU", label: "الروسية القياسية الأدبية (موسكو)", en: "Standard Russian (Moscow)", flag: "🇷🇺", recommended: true, examNote: "المعيار الرسمي المعتمد لاختبارات TORFL (ТРКИ)", sample: "Здравствуйте! Как ваши дела сегодня?" },
+        { id: "ru-RU-spb", label: "الروسية الأكاديمية (سانت بطرسبرغ)", en: "Literary Russian (St. Petersburg)", flag: "🇷🇺", recommended: false, examNote: "نطق كلاسيكي متأنٍّ وواضح المخارج جداً", sample: "Доброе утро! Очень приятно познакомиться." }
+      ],
+      zh: [
+        { id: "zh-CN", label: "الماندرين القياسية (بكين / 普通话 Putonghua)", en: "Standard Mandarin (Beijing)", flag: "🇨🇳", recommended: true, examNote: "المعيار الرسمي المعتمد لاختبارات HSK واللغة الصينية الموحّدة", sample: "你好，很高兴认识你。" },
+        { id: "zh-TW", label: "الماندرين التايوانية (تايبيه / 國語)", en: "Taiwan Mandarin (Taipei)", flag: "🇹🇼", recommended: false, examNote: "مفهومة تماماً لكنها أنعم نبرةً وتستخدم الخط التقليدي", sample: "早安，請問這個多少錢？" },
+        { id: "zh-HK", label: "الكانتونية (هونغ كونغ / 粵語)", en: "Hong Kong Cantonese", flag: "🇭🇰", recommended: false, examNote: "لغة/لهجة مختلفة بـ 6–9 نغمات (ليست لـ HSK)", sample: "你好，多謝晒！" }
       ]
     },
 

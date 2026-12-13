@@ -640,9 +640,39 @@
     pill.classList.toggle("quiz-ok", Boolean(info.isHuman));
     pill.textContent = info.isHuman ? `🎙 Human: ${info.speaker}` : `🤖 Backup: ${info.speaker}`;
     if (window.QL && window.QL.notifyAudio) {
-      window.QL.notifyAudio({ subtitle: pill.textContent, isPlaying: true });
+      window.QL.notifyAudio({ subtitle: pill.textContent, isPlaying: AUDIO.isPlaying ? AUDIO.isPlaying() : true });
     }
   });
+
+  // Direct 5-Language Sidebar Dropdown Router (opens exact language + destination in 1 click!)
+  window.openLanguageTrack = function openLanguageTrack(langId, dest) {
+    try {
+      if (langId && typeof window.selectLanguage === "function") {
+        window.selectLanguage(langId);
+      } else if (langId) {
+        currentLangId = langId;
+        state.activeLang = langId;
+        saveState();
+      }
+      if (dest === "classics") {
+        if (typeof window.switchView === "function") window.switchView("lounge");
+        if (window.QL && typeof window.QL.setLang === "function") window.QL.setLang(langId);
+        if (window.QL && typeof window.QL.setSubtab === "function") window.QL.setSubtab("classics");
+        setTimeout(() => {
+          if (window.QREADER && typeof window.QREADER.switchLanguage === "function") {
+            window.QREADER.switchLanguage(langId);
+          }
+        }, 60);
+      } else if (dest === "scripts") {
+        if (typeof window.switchView === "function") window.switchView("scripts");
+      } else if (dest === "langAcademy") {
+        if (typeof window.switchView === "function") window.switchView("langAcademy");
+      } else {
+        if (typeof window.switchView === "function") window.switchView("curriculum");
+      }
+      if (typeof renderAll === "function") renderAll();
+    } catch (_) {}
+  };
 
   // Audio wrappers
   window.stopSpeech = function stopSpeech() {
