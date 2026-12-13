@@ -786,13 +786,152 @@
 
   document.addEventListener("click", (ev) => {
     const pop = document.getElementById("qrFloatingWordPop");
-    if (!pop) return;
-    if (pop.contains(ev.target) || (ev.target && ev.target.closest && ev.target.closest(".qr-word"))) return;
-    closeWordPopover();
+    if (pop && !pop.contains(ev.target) && !(ev.target && ev.target.closest && ev.target.closest(".qr-word"))) {
+      closeWordPopover();
+    }
+    const spPop = document.getElementById("qrSpeedPopover");
+    if (spPop && !spPop.contains(ev.target) && !(ev.target && ev.target.closest && ev.target.closest("[data-madar-speed-trigger]"))) {
+      closeSpeedPopover();
+    }
   });
   document.addEventListener("keydown", (ev) => {
-    if (ev.key === "Escape") closeWordPopover();
+    if (ev.key === "Escape") {
+      closeWordPopover();
+      closeSpeedPopover();
+    }
   });
+
+  // Progressive Global Learning Speed Popover (0.1x -> 2.0x)
+  const SPEED_PRESETS = [
+    { val: 0.1,  label: "0.1×",  tag: "فونيمات",   rec: false },
+    { val: 0.25, label: "0.25×", tag: "مقاطع",     rec: false },
+    { val: 0.5,  label: "0.5×",  tag: "مبتدئ A1",  rec: true },
+    { val: 0.75, label: "0.75×", tag: "توصية A2-B1", rec: true },
+    { val: 0.85, label: "0.85×", tag: "LingQ B2",  rec: true },
+    { val: 1.0,  label: "1.0×",  tag: "أصلي C1",   rec: true },
+    { val: 1.25, label: "1.25×", tag: "طلاقة C2",  rec: false },
+    { val: 1.5,  label: "1.5×",  tag: "مراجعة",    rec: false },
+    { val: 1.75, label: "1.75×", tag: "سريع+",     rec: false },
+    { val: 2.0,  label: "2.0×",  tag: "أقصى",      rec: false }
+  ];
+
+  function formatRate(r) {
+    const n = Math.max(0.1, Math.min(2.0, Number(r) || 1.0));
+    return Number(n.toFixed(2)).toString();
+  }
+
+  function speedGuidanceAr(r) {
+    if (r <= 0.25) return { icon: "🔬", badge: "تفكيك مخارج الحروف والفونيمات (مبتدئ مطلق)", color: "#38bdf8" };
+    if (r <= 0.55) return { icon: "🌱", badge: "سرعة مبتدئ A1 — وضوح تام لكل مقطع لفظي", color: "#34d399" };
+    if (r <= 0.78) return { icon: "⭐", badge: "توصية عالمية A2–B1 (BBC / Audible / Duolingo)", color: "#f59e0b" };
+    if (r <= 0.92) return { icon: "🎯", badge: "توصية LingQ و Glossika للانتقال السلس إلى B2", color: "#fbbf24" };
+    if (r <= 1.08) return { icon: "🎙️", badge: "السرعة الطبيعية للناطق الأصلي (المعيار C1)", color: "#10b981" };
+    if (r <= 1.38) return { icon: "🚀", badge: "تحدّي سرعة الاستيعاب والطلاقة (C1–C2)", color: "#a78bfa" };
+    return { icon: "⚡", badge: "مراجعة سريعة متقدمة (Pro Speed Review)", color: "#f472b6" };
+  }
+
+  let speedPopoverCtx = null;
+
+  function closeSpeedPopover() {
+    speedPopoverCtx = null;
+    const el = document.getElementById("qrSpeedPopover");
+    if (el) el.remove();
+  }
+
+  function applySpeedFromPopover(val) {
+    const clamped = Math.max(0.1, Math.min(2.0, Math.round(Number(val) * 20) / 20));
+    st.readRate = clamped;
+    save();
+    if (speedPopoverCtx && typeof speedPopoverCtx.onChange === "function") {
+      speedPopoverCtx.onChange(clamped);
+    } else if (window.QL && typeof window.QL.setSpeedSilent === "function") {
+      window.QL.setSpeedSilent(clamped);
+    }
+    const trig = document.getElementById("qrSpeedTriggerBtn");
+    if (trig) trig.innerHTML = `⏱️ ${formatRate(clamped)}× ▾`;
+    renderSpeedPopoverContents(clamped);
+  }
+
+  function renderSpeedPopoverContents(rate) {
+    const pop = document.getElementById("qrSpeedPopover");
+    if (!pop) return;
+    const th = getTheme();
+    const g = speedGuidanceAr(rate);
+    const pct = Math.round(((rate - 0.1) / 1.9) * 100);
+    const btnBg = th.isDark ? "rgba(255,255,255,0.09)" : "rgba(15,23,42,0.06)";
+    pop.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+        <div style="display:flex;align-items:center;gap:7px;">
+          <span style="font-size:1rem;">⏱️</span>
+          <strong style="font-size:0.86rem;">سرعة النطق التدريجية للتعلم</strong>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span style="font-weight:900;font-size:0.95rem;color:${th.accent};direction:ltr;">${formatRate(rate)}×</span>
+          <button type="button" class="qr-btn" style="padding:2px 7px;font-size:0.72rem;" onclick="QREADER.closeSpeedBar()">✕</button>
+        </div>
+      </div>
+
+      <div style="font-size:0.73rem;font-weight:700;padding:6px 10px;border-radius:10px;background:${th.isDark ? "rgba(255,255,255,0.07)" : "rgba(15,23,42,0.05)"};border-inline-start:3px solid ${g.color};margin-bottom:10px;line-height:1.45;">
+        ${g.icon} ${esc(g.badge)}
+      </div>
+
+      <div style="display:flex;align-items:center;gap:8px;direction:ltr;margin-bottom:6px;">
+        <button type="button" class="qr-btn" style="padding:3px 9px;font-weight:900;" onclick="QREADER.stepSpeed(-0.05)" title="أبطأ 0.05×">−</button>
+        <input type="range" class="madar-speed-slider" min="0.1" max="2.0" step="0.05" value="${rate}"
+          style="background:linear-gradient(90deg, ${th.accent} ${pct}%, rgba(148,163,184,0.28) ${pct}%);"
+          oninput="QREADER.setSpeedLive(this.value)" />
+        <button type="button" class="qr-btn" style="padding:3px 9px;font-weight:900;" onclick="QREADER.stepSpeed(0.05)" title="أسرع 0.05×">+</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:0.66rem;color:${th.muted};direction:ltr;margin-bottom:10px;padding:0 34px;">
+        <span>0.1× بطيء جداً</span>
+        <span>0.75× توصية</span>
+        <span>1.0× أصلي</span>
+        <span>2.0× أقصى</span>
+      </div>
+
+      <div style="font-size:0.7rem;color:${th.muted};font-weight:700;margin-bottom:6px;">السرعات التدريجية الموصى بها عالمياً (اضغط للاختيار):</div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;direction:ltr;">
+        ${SPEED_PRESETS.map((p) => {
+          const isAct = Math.abs(rate - p.val) < 0.026;
+          return `
+            <button type="button" onclick="QREADER.setSpeedLive(${p.val})"
+              style="padding:5px 3px;border-radius:9px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;transition:all 0.14s;background:${isAct ? th.accent : btnBg};color:${isAct ? "#09111f" : th.ink};border:1.5px solid ${isAct ? th.accent : (p.rec ? "rgba(234,179,8,0.45)" : th.border)};">
+              <strong style="font-size:0.74rem;line-height:1.15;">${p.label}</strong>
+              <span style="font-size:0.57rem;opacity:${isAct ? "0.95" : "0.78"};font-family:'IBM Plex Sans Arabic',sans-serif;white-space:nowrap;">${p.tag}</span>
+            </button>
+          `;
+        }).join("")}
+      </div>
+    `;
+  }
+
+  function openSpeedPopoverFor(anchorEl, initialRate, onChange) {
+    const existing = document.getElementById("qrSpeedPopover");
+    if (existing && speedPopoverCtx && speedPopoverCtx.anchor === anchorEl) {
+      closeSpeedPopover();
+      return;
+    }
+    closeSpeedPopover();
+    const rate = Math.max(0.1, Math.min(2.0, Number(initialRate != null ? initialRate : st.readRate) || 1.0));
+    speedPopoverCtx = { anchor: anchorEl, onChange };
+    const th = getTheme();
+    const btnBg = th.isDark ? "rgba(255,255,255,0.09)" : "rgba(15,23,42,0.06)";
+    const pop = document.createElement("div");
+    pop.id = "qrSpeedPopover";
+    const w = Math.min(368, window.innerWidth - 20);
+    const rect = anchorEl && anchorEl.getBoundingClientRect ? anchorEl.getBoundingClientRect() : null;
+    let left = Math.max(10, (window.innerWidth - w) / 2);
+    let top = 120;
+    if (rect) {
+      left = Math.max(10, Math.min(window.innerWidth - w - 10, rect.left + rect.width / 2 - w / 2));
+      const popH = 268;
+      const spaceBelow = window.innerHeight - rect.bottom;
+      top = spaceBelow >= popH + 12 ? (rect.bottom + 8) : Math.max(10, rect.top - popH - 10);
+    }
+    pop.style.cssText = `position:fixed;z-index:100001;top:${Math.round(top)}px;left:${Math.round(left)}px;width:${w}px;background:${th.surface};color:${th.ink};border:2px solid ${th.accent};border-radius:16px;padding:13px 14px;box-shadow:0 20px 54px rgba(0,0,0,0.42);--qr-ink:${th.ink};--qr-accent:${th.accent};--qr-border:${th.border};--qr-btn-bg:${btnBg};direction:rtl;`;
+    document.body.appendChild(pop);
+    renderSpeedPopoverContents(rate);
+  }
 
   async function inspectWord(rawWord, ev) {
     if (ev && ev.stopPropagation) ev.stopPropagation();
@@ -1291,7 +1430,7 @@
                 : `<button type="button" class="qr-btn-active" onclick="QREADER.startReadAlong(0)">🎙️ استمع بصوت ${curLangInfo.ar} (24kHz)</button>`}
               ${(book.lang || "en") === "en" ? `<button type="button" class="${st.showC1Inline ? "qr-btn-active" : "qr-btn"}" onclick="QREADER.toggleC1Inline()">✨ توضيح C1: ${st.showC1Inline ? "مفعّل" : "مغلق"}</button>` : ""}
               <button type="button" class="qr-btn" onclick="QREADER.toggleAr()">${st.showAr ? "🌍 الترجمة العربية: ظاهرة" : "🌍 الترجمة العربية: مخفية"}</button>
-              <button type="button" class="qr-btn" onclick="QREADER.cycleRate()">⚡ ${st.readRate}×</button>
+              <button type="button" id="qrSpeedTriggerBtn" data-madar-speed-trigger="1" class="qr-btn" onclick="QREADER.toggleSpeedBar(event)" title="شريط سرعة النطق التدريجي (0.1× إلى 2.0×)">⏱️ ${formatRate(st.readRate)}× ▾</button>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
               ${Object.values(THEMES).map((t) => `<button type="button" title="${esc(t.name)}" onclick="QREADER.setTheme('${t.id}')" style="width:21px;height:21px;border-radius:999px;background:${t.swatch};border:2px solid ${st.theme === t.id ? t.accent : "rgba(148,163,184,0.45)"};cursor:pointer;padding:0;box-shadow:${st.theme === t.id ? "0 0 0 2px " + t.accent : "none"};"></button>`).join("")}
@@ -1379,6 +1518,12 @@
             ` : ""}
 
             <!-- BOOK PARAGRAPHS -->
+            ${st.layout === "spread" ? `
+              <div style="max-width:1120px;margin:0 auto 10px;display:grid;grid-template-columns:1fr 1fr;gap:20px;direction:ltr;padding:6px 16px;border-radius:10px;background:${th.surface};border:1px solid ${th.border};font-size:0.76rem;font-weight:800;color:${th.accent};">
+                <div style="text-align:left;direction:ltr;">${curLangInfo.flag} ${esc(curLangInfo.ar)} — النص الأصلي</div>
+                <div style="text-align:right;direction:rtl;">🇸🇦 الترجمة العربية</div>
+              </div>
+            ` : ""}
             <div style="max-width:${st.layout === "spread" ? 1120 : st.pageWidth}px;margin:0 auto;display:flex;flex-direction:column;gap:${st.layout === "spread" ? "14px" : "20px"};">
               ${ch.paragraphs.map((p, idx) => {
                 const hk = `${book.id}:${ch.id}:${idx}`;
@@ -1390,8 +1535,8 @@
 
                 if (st.layout === "spread") {
                   return `
-                    <div id="qrPara_${idx}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px;padding:14px 16px;border-radius:14px;${activeStyle}border-bottom:1px solid ${th.border};">
-                      <div style="direction:ltr;text-align:left;padding-inline-end:12px;border-inline-end:1px dashed ${th.border};">
+                    <div id="qrPara_${idx}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px;direction:ltr;padding:14px 16px;border-radius:14px;${activeStyle}border-bottom:1px solid ${th.border};">
+                      <div style="direction:ltr;text-align:left;padding-right:16px;border-right:1px dashed ${th.border};">
                         <p class="qr-book-p ${idx === 0 ? "qr-dropcap-p" : ""}" style="margin:0;font-size:${Number((st.fontSize + (font.boost || 0)).toFixed(2))}rem;line-height:${st.lineHeight};">${renderClickableWords(p.en, idx === 0, th)}</p>
                         <div style="display:flex;gap:5px;margin-top:8px;">
                           <button type="button" class="qr-btn" style="padding:3px 8px;font-size:0.72rem;" onclick="QREADER.startReadAlong(${idx})">🔊 نطق</button>
@@ -1512,7 +1657,22 @@
     stepFont(d) { st.fontSize = Math.max(0.9, Math.min(1.5, Number((st.fontSize + d).toFixed(2)))); save(); render(); },
     cycleLineHeight() { st.lineHeight = st.lineHeight === 1.7 ? 1.95 : (st.lineHeight === 1.95 ? 2.15 : 1.7); save(); render(); },
     cycleWidth() { st.pageWidth = st.pageWidth === 640 ? 760 : (st.pageWidth === 760 ? 920 : 640); save(); render(); },
-    cycleRate() { st.readRate = st.readRate === 0.85 ? 0.96 : (st.readRate === 0.96 ? 1.12 : 0.85); save(); render(); },
+    cycleRate() { openSpeedPopoverFor(document.getElementById("qrSpeedTriggerBtn"), st.readRate); },
+    toggleSpeedBar(ev) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      const anchor = (ev && (ev.currentTarget || ev.target)) || document.getElementById("qrSpeedTriggerBtn");
+      openSpeedPopoverFor(anchor, st.readRate);
+    },
+    openSpeedPopoverFor,
+    closeSpeedBar: closeSpeedPopover,
+    setSpeedLive: applySpeedFromPopover,
+    stepSpeed(delta) { applySpeedFromPopover((Number(st.readRate) || 1.0) + delta); },
+    setRateSilent(v) {
+      st.readRate = Math.max(0.1, Math.min(2.0, Number(v) || 1.0));
+      save();
+      const trig = document.getElementById("qrSpeedTriggerBtn");
+      if (trig) trig.innerHTML = `⏱️ ${formatRate(st.readRate)}× ▾`;
+    },
     toggleAr() { st.showAr = !st.showAr; save(); render(); },
     toggleC1Inline() { st.showC1Inline = !st.showC1Inline; save(); render(); },
     stepCinema(d) {

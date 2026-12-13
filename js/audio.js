@@ -322,8 +322,8 @@
       emitSource({ source: entry.source, speaker: entry.speaker, isHuman: entry.isHuman });
       const src = ctx.createBufferSource();
       src.buffer = entry.buffer;
-      if (rate && Math.abs(rate - 1.0) > 0.02) {
-        src.playbackRate.value = Math.max(0.5, Math.min(1.5, rate));
+      if (rate && Math.abs(rate - 1.0) > 0.01) {
+        src.playbackRate.value = Math.max(0.1, Math.min(2.0, rate));
       }
       src.connect(ctx.destination);
       activeBufferSource = src;
@@ -361,8 +361,9 @@
     return new Promise((resolve, reject) => {
       if (token !== queueToken) return resolve();
       const audio = new Audio(entry.url);
-      if (entry.isHuman && rate && Math.abs(rate - 1.0) > 0.02) {
-        audio.playbackRate = Math.max(0.5, Math.min(1.5, rate));
+      if (rate && Math.abs(rate - 1.0) > 0.01) {
+        const clamped = Math.max(0.1, Math.min(2.0, rate));
+        try { audio.playbackRate = clamped; } catch (_) { audio.playbackRate = Math.max(0.5, Math.min(2.0, clamped)); }
         if ("preservesPitch" in audio) audio.preservesPitch = true;
       }
       activeAudioEl = audio;
@@ -513,8 +514,9 @@
       try { audio.pause(); } catch (e) {}
 
       audio.src = audioUrl;
-      if (rate && Math.abs(rate - 1.0) > 0.02) {
-        audio.playbackRate = Math.max(0.5, Math.min(1.5, rate));
+      if (rate && Math.abs(rate - 1.0) > 0.01) {
+        const clamped = Math.max(0.1, Math.min(2.0, rate));
+        try { audio.playbackRate = clamped; } catch (_) { audio.playbackRate = Math.max(0.5, Math.min(2.0, clamped)); }
         if ("preservesPitch" in audio) audio.preservesPitch = true;
       } else {
         audio.playbackRate = 1.0;

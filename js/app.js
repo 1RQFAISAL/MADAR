@@ -1195,8 +1195,10 @@
     const d = state.activeDay;
     const activeWeek = Math.ceil(d / 7);
     const modeBtn = document.getElementById("modeBtn");
-    modeBtn.textContent = t("twoMinMode", state.twoMinMode);
-    modeBtn.className = state.twoMinMode ? "active-mode" : "";
+    if (modeBtn) {
+      modeBtn.textContent = t("twoMinMode", state.twoMinMode);
+      modeBtn.className = "arc-ctrl-btn" + (state.twoMinMode ? " active-mode active" : "");
+    }
 
     updateBadges();
 

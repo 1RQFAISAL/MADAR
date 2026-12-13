@@ -664,7 +664,7 @@
         <div class="p1-wave" title="اضغط للتقديم أو الترجيع">${barsHtml}</div>
         <div class="p1-time ltr-text">${esc(currentTrack.remaining)}</div>
         <div class="p1-actions">
-          <button type="button" class="p1-ico ${playbackSpeed !== 1 ? "on" : ""}" onclick="QL.cycleSpeed()" title="السرعة">${playbackSpeed}x</button>
+          <button type="button" id="p1SpeedTriggerBtn" data-madar-speed-trigger="1" class="p1-ico ${playbackSpeed !== 1 ? "on" : ""}" onclick="QL.cycleSpeed(event)" title="شريط سرعة النطق التدريجي (0.1× – 2.0×)">⏱️ ${Number(playbackSpeed.toFixed(2))}×</button>
           <button type="button" class="p1-ico ${abLoop.active || abLoop.a !== null ? "on" : ""}" onclick="QL.toggleABLoop()" title="تكرار مقطع A-B">${abLabel}</button>
           <button type="button" class="p1-ico ${shuffleMode ? "on" : ""}" onclick="QL.toggleShuffle()" title="تشغيل عشوائي">⇄</button>
           <button type="button" class="p1-ico ${loopTrack ? "on" : ""}" onclick="QL.toggleLoop()" title="إعادة المسار">↻</button>
@@ -1930,13 +1930,36 @@
       currentTrack.progress = ratio;
       renderCapsule();
     },
-    cycleSpeed() {
-      const steps = [0.5, 0.75, 1.0, 1.25, 1.5];
-      playbackSpeed = steps[(steps.indexOf(playbackSpeed) + 1) % steps.length];
-      if (ytPlayer && typeof ytPlayer.setPlaybackRate === "function") try { ytPlayer.setPlaybackRate(playbackSpeed); } catch (e) {}
-      if (fallbackAudio) fallbackAudio.playbackRate = playbackSpeed;
+    setSpeedSilent(val) {
+      playbackSpeed = Math.max(0.1, Math.min(2.0, Number(val) || 1.0));
+      if (ytPlayer && typeof ytPlayer.setPlaybackRate === "function") try { ytPlayer.setPlaybackRate(Math.max(0.25, playbackSpeed)); } catch (e) {}
+      if (fallbackAudio) {
+        try { fallbackAudio.playbackRate = playbackSpeed; } catch (_) { fallbackAudio.playbackRate = Math.max(0.5, playbackSpeed); }
+      }
       renderCapsule();
-      toast(`⚡ سرعة التشغيل: ${playbackSpeed}x`, "info");
+    },
+    cycleSpeed(ev) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      const anchor = (ev && (ev.currentTarget || ev.target)) || document.getElementById("p1SpeedTriggerBtn");
+      if (window.QREADER && typeof window.QREADER.openSpeedPopoverFor === "function") {
+        window.QREADER.openSpeedPopoverFor(anchor, playbackSpeed, (newRate) => {
+          playbackSpeed = newRate;
+          if (ytPlayer && typeof ytPlayer.setPlaybackRate === "function") try { ytPlayer.setPlaybackRate(Math.max(0.25, playbackSpeed)); } catch (e) {}
+          if (fallbackAudio) {
+            try { fallbackAudio.playbackRate = playbackSpeed; } catch (_) { fallbackAudio.playbackRate = Math.max(0.5, playbackSpeed); }
+          }
+          renderCapsule();
+        });
+        return;
+      }
+      const steps = [0.1, 0.25, 0.5, 0.75, 0.85, 1.0, 1.25, 1.5, 1.75, 2.0];
+      playbackSpeed = steps[(steps.indexOf(playbackSpeed) + 1) % steps.length];
+      if (ytPlayer && typeof ytPlayer.setPlaybackRate === "function") try { ytPlayer.setPlaybackRate(Math.max(0.25, playbackSpeed)); } catch (e) {}
+      if (fallbackAudio) {
+        try { fallbackAudio.playbackRate = playbackSpeed; } catch (_) { fallbackAudio.playbackRate = Math.max(0.5, playbackSpeed); }
+      }
+      renderCapsule();
+      toast(`⏱️ سرعة التشغيل: ${playbackSpeed}×`, "info");
     },
     toggleABLoop() {
       const cur = getCurrentPlaybackTime().cur || 0;

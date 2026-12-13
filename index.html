@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,700&family=Caveat:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=80" />
+  <link rel="stylesheet" href="styles.css?v=81" />
 </head>
 <body>
   <div class="arc-shell">
@@ -27,31 +27,20 @@
     <aside class="arc-rail" aria-label="Quinque Arc Navigation">
       <div class="arc-brand">
         <div class="arc-crest madar-logo-frame" aria-hidden="true"><img class="madar-crest-img" src="assets/madar_logo_sun.png?v=48" alt="MADAR | مَدار" /></div>
-        <div style="min-width:0;flex:1;">
+        <div class="arc-brand-copy">
           <div class="arc-brand-title">مَدار | MADAR</div>
           <div class="arc-brand-sub" id="arcBrandSub">اللغات وجامعة أمن الطاقة</div>
         </div>
-        <button id="arcPrivacyBtn" type="button" class="arc-rail-close-btn" onclick="QOS && QOS.togglePrivacyLock(true)" title="قفل الخصوصية والتمويه السريع" aria-label="قفل الخصوصية">🔒</button>
-        <button id="arcRailCloseBtn" type="button" class="arc-rail-close-btn" onclick="QMW && QMW.toggleSidebar()" title="إخفاء القائمة الجانبية" aria-label="إخفاء القائمة الجانبية">◧</button>
+        <div class="arc-brand-actions">
+          <button id="arcPrivacyBtn" type="button" class="arc-rail-close-btn" onclick="QOS && QOS.togglePrivacyLock(true)" title="قفل الخصوصية والتمويه السريع" aria-label="قفل الخصوصية">🔒</button>
+          <button id="arcRailCloseBtn" type="button" class="arc-rail-close-btn" onclick="QMW && QMW.toggleSidebar()" title="إخفاء القائمة الجانبية" aria-label="إخفاء القائمة الجانبية">◧</button>
+        </div>
       </div>
 
       <button type="button" class="arc-cmd-btn" onclick="QP.openCmdPalette()">
         <span id="arcCmdLabel">🔍 Quick Search...</span>
         <kbd>⌘K</kbd>
       </button>
-
-      <!-- Compact Top Sidebar Quick Controls (Immediately visible without scrolling!) -->
-      <div class="arc-quick-controls-bar" id="arcQuickControls">
-        <div class="arc-ctrl-row-3">
-          <button id="madarHubBtn" type="button" class="arc-ctrl-btn" onclick="QMW && QMW.openHubModal()" title="الويدجت والإشعارات">📱 الويدجت</button>
-          <button id="themeBtn" type="button" class="arc-ctrl-btn" onclick="toggleTheme()" title="الوضع الفاتح / الداكن">☾ داكن</button>
-          <button id="uiLangBtn" type="button" class="arc-ctrl-btn lang-chip" onclick="toggleUiLang()" title="تبديل لغة الواجهة">EN</button>
-        </div>
-        <div class="arc-ctrl-row-sun">
-          <button id="modeBtn" type="button" class="arc-ctrl-btn" onclick="toggleMode()">الوضع السريع (10 د)</button>
-          <button id="voiceBtn" type="button" class="arc-ctrl-btn" onclick="openVoiceModal()" title="الأصوات">🔊 الأصوات</button>
-        </div>
-      </div>
 
       <nav class="arc-nav" aria-label="Arc Primary Links">
         <div class="arc-nav-sec" id="arcSecMain">Core Workspace</div>
@@ -98,6 +87,19 @@
           <button type="button" class="rail-swatch" data-rail="burgundy" onclick="QP.setRailTheme('burgundy')" title="Royal Burgundy"></button>
           <button type="button" class="rail-swatch" data-rail="espresso" onclick="QP.setRailTheme('espresso')" title="Warm Espresso"></button>
           <button type="button" class="rail-swatch" data-rail="dark" onclick="QP.setRailTheme('dark')" title="Executive Dark"></button>
+        </div>
+      </div>
+
+      <!-- Compact Bottom Sidebar Quick Controls (Widgets, Theme, EN/AR, Quick Mode, Voices) -->
+      <div class="arc-quick-controls-bar arc-quick-controls-bottom" id="arcQuickControls">
+        <div class="arc-ctrl-row-3">
+          <button id="madarHubBtn" type="button" class="arc-ctrl-btn" onclick="QMW && QMW.openHubModal()" title="الويدجت والإشعارات">📱 الويدجت</button>
+          <button id="themeBtn" type="button" class="arc-ctrl-btn" onclick="toggleTheme()" title="الوضع الفاتح / الداكن">☾ داكن</button>
+          <button id="uiLangBtn" type="button" class="arc-ctrl-btn lang-chip" onclick="toggleUiLang()" title="تبديل لغة الواجهة">EN</button>
+        </div>
+        <div class="arc-ctrl-row-sun">
+          <button id="modeBtn" type="button" class="arc-ctrl-btn" onclick="toggleMode()">الوضع السريع (10 د)</button>
+          <button id="voiceBtn" type="button" class="arc-ctrl-btn" onclick="openVoiceModal()" title="الأصوات">🔊 الأصوات</button>
         </div>
       </div>
 
@@ -763,10 +765,10 @@
   <script src="data/madar_600_directory.js?v=63"></script>
   <script src="data/secplus_90_bank.js?v=53"></script>
   <script src="js/srs.js?v=17"></script>
-  <script src="js/audio.js?v=72"></script>
+  <script src="js/audio.js?v=81"></script>
   <script src="js/madar_phonon_studio.js?v=72"></script>
   <script src="js/suite.js?v=18"></script>
-  <script src="js/lounge.js?v=80"></script>
+  <script src="js/lounge.js?v=81"></script>
   <script src="js/pro_suite.js?v=25"></script>
   <script src="js/exclusives.js?v=25"></script>
   <script src="js/world_91.js?v=40"></script>
@@ -786,11 +788,11 @@
   <script src="js/madar_super36_engine.js?v=65"></script>
   <script src="data/c1_literary_glossary.js?v=75"></script>
   <script src="data/classics_5langs_meta.js?v=77"></script>
-  <script src="js/madar_classic_reader.js?v=80"></script>
+  <script src="js/madar_classic_reader.js?v=81"></script>
   <script src="js/english_c1_academy.js?v=80"></script>
   <script src="js/university.js?v=61"></script>
   <script src="js/solar_eclipse.js?v=61"></script>
   <script src="js/mobile_widgets.js?v=48"></script>
-  <script src="js/app.js?v=72"></script>
+  <script src="js/app.js?v=81"></script>
 </body>
 </html>
