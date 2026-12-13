@@ -660,6 +660,9 @@
         state.activeLang = langId;
         saveState();
       }
+      if (langId && window.QATMO && typeof window.QATMO.syncToLanguage === "function") {
+        window.QATMO.syncToLanguage(langId);
+      }
       if (dest === "classics") {
         if (typeof window.switchView === "function") window.switchView("lounge");
         if (window.QL && typeof window.QL.setLang === "function") window.QL.setLang(langId);
@@ -865,6 +868,10 @@
 
   window.switchView = function switchView(view) {
     activeView = view;
+    if (window.QATMO && typeof window.QATMO.syncToLanguage === "function") {
+      if (view === "englishC1") window.QATMO.syncToLanguage("uk");
+      else if (view === "university") window.QATMO.syncToLanguage("sa");
+    }
     const views = {
       curriculum: ["curriculumView", "tabCurriculum"],
       srs: ["srsView", "tabSrs"],
