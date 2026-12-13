@@ -501,6 +501,7 @@
 
     const TABS = [
       ["overview", label("🏆 شهادتك وخطة 12 أسبوعاً", "Certificate and 12-week plan")],
+      ["classics", label("📚 قارئ الكلاسيكيات (War & Peace)", "Classic Books Reader")],
       ["reading", label("📖 القراءة الطويلة TFNG + WPM (أولوية #1)", "Reading practice")],
       ["oxford500", label("📦 بنك 500 كلمة Oxford C1", "Oxford C1 vocabulary")],
       ["writing", label("✍️ مصحّح المقالات C1 (أولوية #2)", "Essay feedback")],
@@ -933,6 +934,12 @@
           </div>
         </div>
       `;
+    } else if (subTab === "classics") {
+      if (window.QREADER && window.QREADER.render) {
+        window.QREADER.render(body);
+      } else {
+        body.innerHTML = `<div class="pro-card">⏳ جاري تحميل قارئ الكلاسيكيات...</div>`;
+      }
     }
   }
 
