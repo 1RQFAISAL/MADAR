@@ -1,16 +1,15 @@
 /* ============================================================================
- * MADAR GRAND CLASSIC READER — HEIRLOOM ILLUSTRATED EDITION (v74 — window.QREADER)
- * Complete Grand Old Books Experience + MADAR C1 Mastery Engine:
- *   - 6 Luxury Editorial Themes (Parchment, Sepia Linen, Imperial Forest, Midnight Folio, Candlelight Velvet, Crisp Gallery)
- *   - 3 Book Layouts (Single Heirloom Page w/ Illuminated Drop Cap, Open 2-Page Bilingual Spread, Cinema Focus Mode)
- *   - 4 Editorial Fonts (Source Serif 4, Georgia Classic, Amiri Literary, IBM Plex) + Size, Line Height & Width Controls
- *   - 13 Bespoke Museum Oil Paintings & Character Portraits (War & Peace Ch1-3 + 4 Portraits + 6 Classics Bookplates)
- *   - Interactive Chapter TOC Drawer + Character Visual Encyclopedia + Color Highlights/Bookmarks + 24kHz Phonon Read-Along
+ * MADAR GRAND CLASSIC READER — COMPLETE 10-BOOK DIFFICULTY-INDEXED EDITION (v75)
+ *   - ALL 10 Full Classics Pre-Loaded locally in data/classics/*.json (737 Chapters!)
+ *   - Auto-Matched Signature Book Themes (6 Luxury Editorial Palettes)
+ *   - Difficulty-Indexed Library (B1 -> B2 -> C1 -> C2 with 1-10 Difficulty Meters)
+ *   - 700+ Auto-Merged C1/C2 Words Spotlight (Inline Arabic Glosses + Chapter C1 Card + 1-Click SRS!)
+ *   - 16 Original Museum Oil Paintings & Portraits + Drop Caps + 2-Page Spread + Cinema Mode + Phonon 24kHz
  * ============================================================================ */
 (function () {
   "use strict";
 
-  const STORE_KEY = "madar_classic_reader_v74";
+  const STORE_KEY = "madar_classic_reader_v75";
   const SRS_KEY = "madar_anki_imported_v48";
 
   const THEMES = {
@@ -31,284 +30,185 @@
 
   const CHARACTERS = {
     war_and_peace: [
-      {
-        id: "anna",
-        name: "Anna Pávlovna Schérer",
-        nameAr: "آنا بافلوفنا شيرير",
-        role: "Maid of Honor & St. Petersburg Salon Hostess",
-        roleAr: "وصيفة شرف الإمبراطورة ومضيفة أشهر صالون أرستقراطي (1805)",
-        img: "assets/classics/portrait_anna.jpg",
-        bioAr: "سيدة في الأربعين تفيض حماساً مصطنعاً، تفتتح الرواية بهجوم لاذع على نابليون («المسيح الدجال») وتدير محادثات النخبة بدقة مسرحية.",
-        c1Words: ["enthusiast", "vocation", "indignation", "soirée"]
-      },
-      {
-        id: "vasili",
-        name: "Prince Vasíli Kurágin",
-        nameAr: "الأمير فاسيلي كوراغين",
-        role: "Elder Imperial Courtier & Pragmatic Schemer",
-        roleAr: "رجل بلاط نافذ ودبلوماسي بارد يبحث عن مصالح أبنائه",
-        img: "assets/classics/portrait_vasili.jpg",
-        bioAr: "يتحدث بفتور كممثل يكرر دوراً محفوظاً؛ لا يهمه مصير أوروبا بقدر ما يهمه تأمين مناصب وميراث لأبنائه هيلين وهيبوليت وأناتول.",
-        c1Words: ["disconcerted", "languid", "courtier", "complacently"]
-      },
-      {
-        id: "pierre",
-        name: "Pierre Bezúkhov",
-        nameAr: "بيير بيزوخوف",
-        role: "The Sincere Seeker & Heir to Count Bezúkhov",
-        roleAr: "الشاب العفوي المثقف والوريث المرتقب لأضخم ثروة في روسيا",
-        img: "assets/classics/portrait_pierre.jpg",
-        bioAr: "عاد للتو من الخارج بنظارته المستديرة وبنيته الضخمة وقلبه الصادق؛ يقلق آنا بافلوفنا لأنه يتصرف بطبيعته خارج قواعد التصنّع.",
-        c1Words: ["observant", "illegitimate", "grandee", "sincere"]
-      },
-      {
-        id: "andrew",
-        name: "Prince Andrew Bolkónski",
-        nameAr: "الأمير أندريه بولكونسكي",
-        role: "Aide-de-Camp to General Kutúzov",
-        roleAr: "ضابط أرستقراطي وسيم وياور الجنرال كوتوزوف في الحرب",
-        img: "assets/classics/portrait_andrew.jpg",
-        bioAr: "يضجر بشدة من تفاهة الصالونات وزواجه الممل، ويتوق للمجد الحقيقي في ساحة المعركة — ولا يبتسم بصدق إلا لصديقه الحميم بيير.",
-        c1Words: ["weary", "tedious", "measured", "grimace"]
-      }
+      { id: "anna", name: "Anna Pávlovna Schérer", nameAr: "آنا بافلوفنا شيرير", roleAr: "وصيفة شرف الإمبراطورة ومضيفة أشهر صالون أرستقراطي (1805)", img: "assets/classics/portrait_anna.jpg", bioAr: "سيدة في الأربعين تفيض حماساً مصطنعاً، تفتتح الرواية بهجوم لاذع على نابليون («المسيح الدجال») وتدير محادثات النخبة بدقة مسرحية.", c1Words: ["virulent", "vocation", "indignation", "sovereign"] },
+      { id: "vasili", name: "Prince Vasíli Kurágin", nameAr: "الأمير فاسيلي كوراغين", roleAr: "رجل بلاط نافذ ودبلوماسي بارد يبحث عن مصالح أبنائه", img: "assets/classics/portrait_vasili.jpg", bioAr: "يتحدث بفتور كممثل يكرر دوراً محفوظاً؛ لا يهمه مصير أوروبا بقدر ما يهمه تأمين مناصب وميراث لأبنائه هيلين وهيبوليت وأناتول.", c1Words: ["disconcerted", "languidly", "patronizing", "complacently"] },
+      { id: "pierre", name: "Pierre Bezúkhov", nameAr: "بيير بيزوخوف", roleAr: "الشاب العفوي المثقف والوريث المرتقب لأضخم ثروة في روسيا", img: "assets/classics/portrait_pierre.jpg", bioAr: "عاد للتو من الخارج بنظارته المستديرة وبنيته الضخمة وقلبه الصادق؛ يقلق آنا بافلوفنا لأنه يتصرف بطبيعته خارج قواعد التصنّع.", c1Words: ["observant", "illegitimate", "grandee", "hierarchy"] },
+      { id: "andrew", name: "Prince Andrew Bolkónski", nameAr: "الأمير أندريه بولكونسكي", roleAr: "ضابط أرستقراطي وسيم وياور الجنرال كوتوزوف في الحرب", img: "assets/classics/portrait_andrew.jpg", bioAr: "يضجر بشدة من تفاهة الصالونات وزواجه الممل، ويتوق للمجد الحقيقي في ساحة المعركة — ولا يبتسم بصدق إلا لصديقه الحميم بيير.", c1Words: ["tedious", "grimace", "evident", "striking"] }
     ]
   };
 
-  const C1_GLOSSARY = {
-    sovereign: { ar: "الملك / صاحب السيادة", level: "C1", note: "Formal monarch or supreme ruler" },
-    estates: { ar: "إقطاعات / أملاك عقارية واسعة", level: "C1", note: "Large landed properties" },
-    buonaparte: { ar: "بونابرت (نابليون — بالتهجئة الإيطالية تحقيراً)", level: "C2", note: "Russian aristocrats used the Italian spelling to belittle Napoleon" },
-    antichrist: { ar: "المسيح الدجال (وصفهم لنابليون عام 1805)", level: "C1", note: "Used dramatically by Anna Pavlovna to denounce Napoleon" },
-    disconcerted: { ar: "مرتبك / منزعج بشكل مفاجئ", level: "C1", note: "Unsettled or thrown off balance" },
-    virulent: { ar: "لاذع / شديد السمّية والعدائية", level: "C2", note: "Bitterly hostile or intensely sharp" },
-    infamies: { ar: "مخازٍ / جرائم مشينة", level: "C2", note: "Evil or wicked acts bringing disgrace" },
-    perpetrated: { ar: "اقترف / ارتكب (جرماً)", level: "C1", note: "Carried out a harmful or illegal act" },
-    complacently: { ar: "برضاً ذاتي مريح / بتعالٍ هادئ", level: "C1", note: "With smug or uncritical satisfaction" },
-    discerned: { ar: "أُدرِك / لوحِظ بدقة", level: "C1", note: "Perceived or recognized subtly" },
-    listless: { ar: "فاتر / عديم الحماس والطاقة", level: "C2", note: "Lacking energy or enthusiasm" },
-    languidly: { ar: "بفتور وتراخٍ متعمّد", level: "C2", note: "Slowly and without vigor" },
-    vocation: { ar: "رسالة حياتية / دعوة مهنية", level: "C1", note: "A strong feeling of suitability for a calling" },
-    wearisome: { ar: "مُضجر / مُتعب للروح", level: "C1", note: "Causing one to feel tired or bored" },
-    patronizing: { ar: "متعالٍ بلطف مصطنع", level: "C1", note: "Treating others with apparent kindness that betrays superiority" },
-    forsake: { ar: "يتخلى عن / يهجر", level: "C2", note: "Abandon or leave entirely" },
-    grandee: { ar: "عظيم من كبار النبلاء", level: "C2", note: "A nobleman of the highest rank" },
-    hierarchy: { ar: "تراتبية هرمية / سلّم المراتب", level: "C1", note: "System of ranked status" },
-    accorded: { ar: "مُنِح / خُصّص له", level: "C1", note: "Given or granted formally" },
-    tedious: { ar: "رتيب وممل للغاية", level: "C1", note: "Too long, slow, or dull" },
-    grimace: { ar: "تكشيرة انزعاج أو اشمئزاز", level: "C1", note: "An ugly, twisted expression of disgust or pain" },
-    garret: { ar: "علّية ضيقة تحت السقف", level: "C2", note: "A top-floor or attic room, typically small and dismal" },
-    abject: { ar: "ذليل / بائس للغاية", level: "C2", note: "Experienced to the maximum degree; utterly degraded" },
-    hypochondria: { ar: "وسواس مرضي / قلق مفرط", level: "C2", note: "Abnormal anxiety about one's health" },
-    deliberations: { ar: "مداولات / تخطيط متأنٍّ", level: "C1", note: "Long and careful consideration or discussion" },
-    eclipses: { ar: "يتفوق على / يحجب بريقه", level: "C1", note: "Deprives of significance by outshining" },
-    predominates: { ar: "يهيمن / يغلب", level: "C1", note: "Is the strongest or main element" },
-    distinction: { ar: "فارق دقيق / تمييز جوهري", level: "C1", note: "A clear difference or contrast between similar things" }
-  };
+  // Build unified 700+ C1/C2 Glossary (Literary Glossary + Oxford 500 C1 bank!)
+  let mergedGlossaryCache = null;
+  function getC1Glossary() {
+    if (mergedGlossaryCache) return mergedGlossaryCache;
+    const map = Object.assign({}, window.MADAR_C1_GLOSSARY || {});
+    try {
+      const oxDecks = (window.EN_C1_REAL && window.EN_C1_REAL.oxford500) || [];
+      oxDecks.forEach((dk) => {
+        (dk.items || []).forEach((it) => {
+          const w = String(it.w || "").trim().toLowerCase();
+          if (w && !w.includes(" ") && !map[w]) {
+            map[w] = { ar: it.ar || "", level: "C1", note: it.ex || "Oxford 5000 C1 Academic/Executive word" };
+          }
+        });
+      });
+    } catch (_) {}
+    mergedGlossaryCache = map;
+    return map;
+  }
 
+  // 10 COMPLETE CLASSICS — SORTED STRICTLY BY DIFFICULTY (B1 -> B2 -> C1 -> C2), EACH WITH ITS OWN SIGNATURE THEME!
   const BOOKS = [
     {
-      id: "war_and_peace",
-      gutenbergId: 2600,
-      title: "War and Peace",
-      titleAr: "الحرب والسلام",
-      author: "Leo Tolstoy",
-      authorAr: "ليو تولستوي",
-      year: "1869",
-      level: "C1–C2",
-      audioHrs: "61h audio",
-      coverImg: "assets/classics/wp_ch1.jpg",
-      sourceUrl: "https://grandoldbooks.com/read/war-and-peace/1/book-one-part-1/1/antichrist-in-petersburg",
-      totalChaptersHint: 365,
+      id: "alice_wonderland",
+      gutenbergId: 11,
+      title: "Alice's Adventures in Wonderland",
+      titleAr: "أليس في بلاد العجائب",
+      author: "Lewis Carroll",
+      authorAr: "لويس كارول",
+      year: "1865",
+      cefr: "B1",
+      diffRank: 1,
+      diffScore: 3,
+      diffBadge: "🟢 B1 • بداية سلسة وممتعة",
+      whyAr: "أسهل نقطة انطلاق لبناء عادة القراءة الإنجليزية الطويلة بسرعة (12 فصلاً كاملاً محمّلاً).",
+      defaultTheme: "parchment",
+      audioHrs: "3h audio",
+      totalChaptersHint: 12,
+      coverImg: "assets/classics/book_alice.jpg",
+      sourceUrl: "https://grandoldbooks.com",
       chapters: [
         {
-          id: "b1_p1_c1",
-          part: "Book One • Part 1",
-          num: 1,
-          title: "Antichrist in Petersburg",
-          titleAr: "المسيح الدجال في بطرسبرغ — أمسية آنا بافلوفنا (يوليو 1805)",
-          img: "assets/classics/wp_ch1.jpg",
-          imgCaption: "Anna Pávlovna Schérer's candlelit St. Petersburg drawing room, July 1805 — Prince Vasíli Kurágin arrives first.",
-          readMin: 11,
-          pages: 8,
-          summaryAr: "تفتتح الرواية في صالون آنا بافلوفنا شيرير الأرستقراطي بسانت بطرسبرغ عام 1805، حيث تهاجم نابليون وتناقش مع الأمير فاسيلي كوراغين مستقبل أوروبا ومصالح أبنائه الأرستقراطية.",
+          id: "al_1", part: "Chapter I", num: 1, title: "Down the Rabbit-Hole", titleAr: "النزول إلى جحر الأرنب",
+          img: "assets/classics/book_alice.jpg", imgCaption: "A golden English garden afternoon — the White Rabbit glances at his pocket watch.",
+          readMin: 11, pages: 8, summaryAr: "تبدأ أليس رحلتها الخيالية خلف الأرنب الأبيض ذي ساعة الجيب — نص ممتع يرفع سرعة القراءة WPM.",
           paragraphs: [
-            {
-              en: "“Well, Prince, so Genoa and Lucca are now just family estates of the Buonapartes. But I warn you, if you don’t tell me that this means war, if you still try to defend the infamies and horrors perpetrated by that Antichrist—I really believe he is Antichrist—I will have nothing more to do with you and you are no longer my friend, no longer my ‘faithful slave,’ as you call yourself! But how do you do? I see I have frightened you—sit down and tell me all the news.”",
-              ar: "«حسناً يا أمير، إذن صارت جنوة ولوكا الآن مجرد إقطاعات عائلية لآل بونابرت! لكنني أحذرك: إن لم تقل لي إن هذا يعني الحرب، وإن ظللت تحاول تبرير الفظائع والأهوال التي يرتكبها ذلك الدجال — فأنا أؤمن حقاً أنه الدجال — فلن يكون بيني وبينك أي شأن بعد اليوم، ولن تعود صديقي ولا «عبدي المخلص» كما تسمي نفسك! ولكن كيف حالك؟ أرى أنني أخفتك — اجلس وحدّثني بكل الأخبار.»"
-            },
-            {
-              en: "It was in July, 1805, and the speaker was the well-known Anna Pávlovna Schérer, maid of honor and favorite of the Empress Márya Fëdorovna. With these words she greeted Prince Vasíli Kurágin, a man of high rank and importance, who was the first to arrive at her reception. Anna Pávlovna had had a cough for some days. She was, as she said, suffering from la grippe; grippe being then a new word in St. Petersburg, used only by the elite.",
-              ar: "كان ذلك في يوليو عام 1805، والمتحدثة هي آنا بافلوفنا شيرير الشهيرة، وصيفة الشرف والمقرّبة من الإمبراطورة ماريا فيودوروفنا. بهذه الكلمات استقبلت الأمير فاسيلي كوراغين، الرجل ذو المكانة الرفيعة والنفوذ، والذي كان أول الواصلين إلى أمسيتها. كانت آنا بافلوفنا تعاني سعالاً منذ بضعة أيام؛ أو كما كانت تقول، كانت مصابة بـ «لا غريب» (الإنفلونزا)، وكانت تلك كلمة جديدة آنذاك في سانت بطرسبرغ لا يستخدمها إلا علية القوم."
-            },
-            {
-              en: "All her invitations without exception, written in French, and delivered by a scarlet-liveried footman that morning, ran as follows: “If you have nothing better to do, Count (or Prince), and if the prospect of spending an evening with a poor invalid is not too terrible, I shall be very charmed to see you tonight between seven and ten—Annette Schérer.”",
-              ar: "وقد جاءت جميع دعواتها بلا استثناء مكتوبة بالفرنسية، وحملها خادم يرتدي زياً قرمزيّاً في ذلك الصباح، ونصّها: «إن لم يكن لديك ما هو أفضل لتفعله يا كونت (أو يا أمير)، وإن لم تكن فكرة قضاء أمسية مع مريضة مسكينة أمراً مريعاً جداً، فسأكون مسرورة للغاية برؤيتك الليلة بين السابعة والعاشرة — أنيت شيرير.»"
-            },
-            {
-              en: "“Heavens! what a virulent attack!” replied the prince, not in the least disconcerted by this reception. He had just entered, wearing an embroidered court uniform, knee breeches, and shoes, and had stars on his breast and a serene expression on his flat face. He spoke in that refined French in which our grandfathers not only spoke but thought, and with the gentle, patronizing intonation natural to a man of importance who had grown old in society and at court.",
-              ar: "أجاب الأمير غير مرتبك على الإطلاق من هذا الاستقبال العاصف: «يا إلهي! يا له من هجوم لاذع!» كان قد دخل للتو مرتدياً زي البلاط المطرز وسروال الركبة والأحذية الرسمية، وعلى صدره أوسمة النجوم، وتعلو وجهه العريض تعبيرات هادئة. وتحدث بتلك الفرنسية الراقية التي لم يكن أجدادنا يتكلمون بها فحسب بل يفكرون بها أيضاً، وبنبرة لطيفة متعالية تليق برجل ذي شأن شابَ في أروقة المجتمع والبلاط."
-            },
-            {
-              en: "He went up to Anna Pávlovna, kissed her hand, presenting to her his bald, scented, and shining head, and complacently seated himself on the sofa. “First of all, dear friend, tell me how you are. Set your friend’s mind at rest,” said he without altering his tone, beneath the politeness and affected sympathy of which indifference and even irony could be discerned.",
-              ar: "تقدّم نحو آنا بافلوفنا وقبّل يدها وهو يحني أمامها رأسه الأصلع المعطّر اللامع، ثم جلس برضاً على الأريكة وقال دون أن يغيّر نبرته التي كان يشفّ من تحت أدبها وتعاطفها المتكلّف قدرٌ من اللامبالاة بل والسخرية: «أولاً يا صديقتي العزيزة، أخبريني كيف حالكِ؟ طمئني بال صديقك.»"
-            },
-            {
-              en: "“Can one be well while suffering morally? Can one be calm in times like these if one has any feeling?” said Anna Pávlovna. “You are staying the whole evening, I hope?” “And the fete at the English ambassador’s? Today is Wednesday. I must put in an appearance there,” said the prince. “My daughter is coming for me to take me there.”",
-              ar: "قالت آنا بافلوفنا: «وهل يمكن للمرء أن يكون بخير وهو يتألم معنوياً؟ وهل يمكن أن يهدأ بال أحد في أزمنة كهذه إن كان لديه ذرة شعور؟ أرجو أن تبقى طوال الأمسية؟» فأجاب الأمير: «وماذا عن الحفل في سفارة إنجلترا؟ اليوم الأربعاء، لا بد أن أظهر هناك؛ ابنتي قادمة لتأخذني إليه.»"
-            },
-            {
-              en: "“I thought today’s fete had been canceled. I confess all these festivities and fireworks are becoming wearisome.” “If they had known that you wished it, the entertainment would have been put off,” said the prince, who, like a wound-up clock, by force of habit said things he did not even wish to be believed.",
-              ar: "فقالت: «ظننت أن حفل اليوم قد أُلغي؛ أعترف أن كل هذه الاحتفالات والألعاب النارية باتت مملة.» فأجاب الأمير — الذي كان كالساعة المعبّأة يقول بحكم العادة مجاملات لا يرجو حتى أن يصدقها أحد —: «لو علموا أنكِ ترغبين في ذلك لأجّلوا الحفل فوراً.»"
-            },
-            {
-              en: "“Don’t tease! Well, and what has been decided about Novosíltsev’s dispatch? You know everything.” “What can one say about it?” replied the prince in a cold, listless tone. “What has been decided? They have decided that Buonaparte has burnt his boats, and I believe that we are ready to burn ours.”",
-              ar: "قالت: «لا تمازحني! حسناً، ماذا تقرّر بشأن برقية نوفوسيلتسيف؟ أنت تعرف كل شيء.» فردّ الأمير بنبرة باردة فاترة: «ماذا عسى المرء أن يقول؟ لقد قرروا أن بونابرت قد أحرق سفنه، وأعتقد أننا مستعدون لإحراق سفننا أيضاً.»"
-            },
-            {
-              en: "Prince Vasíli always spoke languidly, like an actor repeating a stale part. Anna Pávlovna Schérer on the contrary, despite her forty years, overflowed with animation and impulsiveness. To be an enthusiast had become her social vocation and, sometimes even when she did not feel like it, she became enthusiastic in order not to disappoint the expectations of those who knew her.",
-              ar: "كان الأمير فاسيلي يتحدث دائماً بفتور كممثل يردد دوراً مستهلكاً، وعلى النقيض تماماً كانت آنا بافلوفنا شيرير — رغم بلوغها الأربعين — تفيض بالحيوية والاندفاع. لقد صار الحماس رسالتها الاجتماعية؛ فكانت تتحمس أحياناً حتى حين لا تشعر بذلك، فقط كي لا تخيّب توقعات من يعرفونها."
-            },
-            {
-              en: "“Oh, don’t speak to me of Austria. Perhaps I don’t understand things, but Austria never has wished, and does not wish, for war. She is betraying us! Russia alone must save Europe. Our gracious sovereign recognizes his high vocation and will be true to it. That is the one thing I have faith in! Our good and wonderful sovereign has to perform the noblest role on earth, and he is so virtuous and noble that God will not forsake him.”",
-              ar: "«أوه، لا تحدثني عن النمسا! ربما لا أفهم السياسة، لكن النمسا لم تُرد الحرب قط ولا تريدها الآن؛ إنها تخوننا! روسيا وحدها يجب أن تنقذ أوروبا. إن مليكنا الكريم يدرك رسالته السامية وسيبقى وفياً لها — هذا هو الشيء الوحيد الذي أؤمن به! على مليكنا الطيب الرائع أن يؤدي أنبل دور على وجه الأرض، وهو من الفضيلة والنبل بحيث لن يتخلى الله عنه.»"
-            }
+            { en: "Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do: once or twice she had peeped into the book her sister was reading, but it had no pictures or conversations in it, “and what is the use of a book,” thought Alice “without pictures or conversations?”", ar: "بدأت أليس تشعر بملل شديد من الجلوس بجوار أختها على الضفة بلا عمل؛ اختلست النظر مرة أو مرتين إلى الكتاب الذي تقرؤه أختها فلم تجد فيه صوراً ولا حوارات، فقالت في نفسها: «وما فائدة كتاب بلا صور ولا حوارات؟»" },
+            { en: "There was nothing so very remarkable in that; nor did Alice think it so very much out of the way to hear the Rabbit say to itself, “Oh dear! Oh dear! I shall be late!” But when the Rabbit actually took a watch out of its waistcoat-pocket, and looked at it, and then hurried on, Alice started to her feet, burning with curiosity.", ar: "لم يكن في الأمر ما يثير الدهشة كثيراً، ولم تستغرب أليس سماع الأرنب يتمتم: «يا إلهي! سأتأخر!» ولكن حين أخرج الأرنب ساعة حقيقية من جيب صدريته ونظر إليها ثم أسرع، قفزت أليس واقفةً وهي تشتعل فضولاً." }
           ],
-          quiz: [
-            {
-              q: "Why does Anna Pávlovna spell Napoleon's surname as 'Buonaparte'?",
-              opts: ["She forgot the French spelling", "To subtly belittle him by emphasizing his Corsican/Italian origins", "Because she is speaking Italian", "It was his official imperial title"],
-              ans: 1,
-              exp: "C1 Nuance: Russian aristocrats deliberately used the older Italian form 'Buonaparte' to portray Napoleon as an illegitimate foreign usurper."
-            },
-            {
-              q: "What does the word 'disconcerted' mean in 'not in the least disconcerted by this reception'?",
-              opts: ["Delighted and flattered", "Unsettled, embarrassed, or thrown off balance", "Exhausted from travel", "Furious and aggressive"],
-              ans: 1,
-              exp: "C1 Vocabulary: 'Disconcerted' means unsettled or ruffled—Prince Vasíli remains completely calm and unbothered."
-            },
-            {
-              q: "How does Tolstoy contrast Prince Vasíli and Anna Pávlovna?",
-              opts: ["Both are equally passionate reformers", "Vasíli speaks languidly like a bored actor, while Anna performs constant enthusiasm", "Anna is shy and silent while Vasíli dominates", "Vasíli supports war passionately while Anna opposes it"],
-              ans: 1,
-              exp: "C1 Inference: Tolstoy highlights their theatricality—Vasíli's 'wound-up clock' languidness vs. Anna's curated 'social vocation' of enthusiasm."
-            }
-          ]
-        },
-        {
-          id: "b1_p1_c2",
-          part: "Book One • Part 1",
-          num: 2,
-          title: "The Salon Fills & Pierre's Arrival",
-          titleAr: "امتلاء الصالون ووصول بيير بيزوخوف",
-          img: "assets/classics/wp_ch2.jpg",
-          imgCaption: "Pierre Bezúkhov steps across the threshold of Petersburg's most glittering aristocratic salon.",
-          readMin: 9,
-          pages: 6,
-          summaryAr: "تتوافد الشخصيات الأرستقراطية إلى صالون آنا بافلوفنا، ويدخل الشاب الضخم الخجول بيير بيزوخوف — الابن غير الشرعي لأحد أغنى نبلاء روسيا — مسبباً قلقاً خفياً للمضيفة بسبب صراحته وعفويته.",
-          paragraphs: [
-            {
-              en: "Anna Pávlovna’s drawing room was gradually filling. The highest Petersburg society was assembled there: people differing widely in age and character but alike in the social circle to which they belonged. Prince Vasíli’s daughter, the beautiful Hélène, came to take her father to the ambassador’s entertainment; she wore a ball dress and her badge as maid of honor.",
-              ar: "أخذ صالون آنا بافلوفنا يمتلئ تدريجياً؛ فقد اجتمعت فيه أرقى نخبة بطرسبرغ: أناس يختلفون كثيراً في العمر والطبع، لكنهم متشابهون في الطبقة الاجتماعية التي ينتمون إليها. وجاءت هيلين الجميلة ابنة الأمير فاسيلي لتصحب والدها إلى حفل السفير، وهي ترتدي فستان سهرة وشارة وصيفة الشرف."
-            },
-            {
-              en: "The youthful little Princess Bolkónskaya, known as la femme la plus séduisante de Pétersbourg, was also there. She was married the previous winter, and being pregnant did not go to any large gatherings, but only to small receptions. Prince Hippolyte, the son of Prince Vasíli, came with Mortemart, whom he introduced.",
-              ar: "كما حضرت الأميرة الشابة الصغيرة بولكونسكايا المعروفة بأنها «أكثر نساء بطرسبرغ سحراً»، وقد تزوجت في الشتاء الماضي ولأنها حامل لم تكن تحضر الحفلات الكبرى بل تقتصر على الأمسيات الصغيرة. وجاء الأمير هيبوليت ابن الأمير فاسيلي برفقة مورتيمار الذي قدّمه للحاضرين."
-            },
-            {
-              en: "Just then another visitor entered the drawing room: Prince Andrew’s friend, Pierre, the illegitimate son of Count Bezúkhov. He was a stout, heavily built young man with close-cropped hair, spectacles, the light-colored breeches fashionable at that time, a very high ruffle, and a brown dress coat. This stout young man was an illegitimate son of Count Bezúkhov, a well-known grandee of Catherine’s time who now lay dying in Moscow.",
-              ar: "وفي تلك اللحظة دخل زائر آخر إلى الصالون: بيير، صديق الأمير أندريه والابن غير الشرعي للكونت بيزوخوف. كان شاباً ممتلئ البنية ضخم الجثة، قصير الشعر، يرتدي نظارة وسروالاً فاتحاً على الموضة ومعطف سهرة بنيّاً. وكان أبوه الكونت بيزوخوف من أشهر عظماء عهد كاترين، وهو يحتضر الآن في موسكو."
-            },
-            {
-              en: "Pierre had not yet entered either the military or civil service, as he had only just returned from abroad where he had been educated, and this was his first appearance in society. Anna Pávlovna greeted him with the nod she accorded to the lowest hierarchy in her drawing room. But in spite of this lowest-grade greeting, a look of anxiety and fear, as at the sight of something too large and unsuited to the place, came over her face when she saw Pierre enter.",
-              ar: "لم يكن بيير قد التحق بعد بالخدمة العسكرية أو المدنية لأنه عاد للتو من الخارج حيث تلقى تعليمه، وكان هذا أول ظهور له في المجتمع. استقبلته آنا بافلوفنا بتلك الإيماءة التي تخصّ بها أدنى المراتب في صالونها؛ لكن رغم ذلك الاستقبال البارد، ارتسمت على وجهها نظرة قلق وخوف — كمن يرى شيئاً أضخم وأكثر غرابة مما يناسب المكان — حين رأت بيير يدخل."
-            },
-            {
-              en: "Though he was certainly rather bigger than the other men in the room, her anxiety could only have reference to the clever though shy, but observant and natural, expression which distinguished him from everyone else in that drawing room. “It is very good of you, Monsieur Pierre, to come and visit a poor invalid,” Anna Pávlovna said to him, exchanging an alarmed glance with her aunt as she conducted him to her.",
-              ar: "ورغم أنه كان بالفعل أضخم قامةً من سائر الرجال في القاعة، فإن قلقها كان نابعاً من تلك النظرة الذكية الخجولة — المتأملة والعفوية في آنٍ واحد — التي ميّزته عن كل من في الصالون. قالت له وهي تتبادل نظرة قلقة مع عمتها: «لطفٌ كبير منك يا مسيو بيير أن تأتي لزيارة مريضة مسكينة.»"
-            }
-          ],
-          quiz: [
-            {
-              q: "Why did Anna Pávlovna feel 'anxiety and fear' upon seeing Pierre enter?",
-              opts: ["He was rude and shouted at guests", "His natural, observant, unscripted demeanor clashed with the artificial salon etiquette", "He was an officer in Napoleon's army", "He refused to speak French"],
-              ans: 1,
-              exp: "C1 Analysis: Anna feared authentic, spontaneous behavior that could disrupt her carefully choreographed aristocratic conversation."
-            }
-          ]
-        },
-        {
-          id: "b1_p1_c3",
-          part: "Book One • Part 1",
-          num: 3,
-          title: "Prince Andrew Arrives",
-          titleAr: "وصول الأمير أندريه بولكونسكي",
-          img: "assets/classics/wp_ch3.jpg",
-          imgCaption: "By the palace window overlooking twilight St. Petersburg, Prince Andrew's weary reserve melts into a genuine smile for Pierre.",
-          readMin: 10,
-          pages: 7,
-          summaryAr: "يدخل الأمير أندريه بولكونسكي بملامحه الحادة ونظرته الساخرة الملل من حياة الصالونات الفارغة، لكنه يبتسم بصدق ودفء حين يلتقي بصديقه بيير.",
-          paragraphs: [
-            {
-              en: "Anna Pávlovna’s reception was in full swing. The spindles hummed steadily and ceaselessly on all sides. With the exception of the aunt, beside whom sat only one elderly lady, who with her thin careworn face was rather out of place in this brilliant society, the whole company had settled into three groups.",
-              ar: "كانت أمسية آنا بافلوفنا في أوجها؛ وكانت المغازل الاجتماعية تدور بثبات ولا تتوقف من كل جانب. وباستثناء العمة التي لم يجلس بجانبها سوى سيدة مسنة ذات وجه نحيل متعب بدا غريباً عن هذا المجتمع البراق، توزّع الحضور جميعاً في ثلاث مجموعات."
-            },
-            {
-              en: "Just then a handsome young man of medium height, with firm, clear-cut features, entered the drawing room. Everything about him, from his weary, bored expression to his quiet, measured step, offered a most striking contrast to his quiet, little wife. It was evident that he not only knew everyone in the drawing room, but had found them to be so tiresome that it wearied him to look at or listen to them.",
-              ar: "وفي تلك اللحظة دخل الصالون شاب وسيم متوسط القامة، ذو ملامح حازمة واضحة القسمات. كان كل شيء فيه — من تعبيره المتعب المليء بالسأم إلى خطواته الهادئة المتزنة — يشكّل تناقضاً صارخاً مع زوجته الصغيرة المفعمة بالحيوية. وكان واضحاً أنه لا يعرف الجميع في الصالون فحسب، بل وجدهم من السخف والملل بحيث يرهقه حتى النظر إليهم أو الاستماع لحديثهم."
-            },
-            {
-              en: "And among all these faces that he found so tedious, none seemed to bore him so much as that of his pretty wife. He turned away from her with a grimace that distorted his handsome face, kissed Anna Pávlovna’s hand, and screwing up his eyes scanned the whole company.",
-              ar: "وبين كل تلك الوجوه التي وجدها مملة، لم يكن يضجره شيء بقدر وجه زوجته الجميلة؛ فأشاح عنها بتكشيرة شوهت ملامحه الوسيمة، وقبّل يد آنا بافلوفنا، ثم ضيّق عينيه وهو يتفحص الحاضرين."
-            },
-            {
-              en: "“You are off to the war, Prince?” said Anna Pávlovna. “General Kutúzov,” said Bolkónski, speaking French and stressing the last syllable of the general’s name like a Frenchman, “has been pleased to take me as an aide-de-camp...” “And Lise, your wife?” “She will go to the country.”",
-              ar: "قالت آنا بافلوفنا: «أذاهبٌ إلى الحرب يا أمير؟» فأجاب بولكونسكي بالفرنسية: «لقد تفضّل الجنرال كوتوزوف باختياري ياوراً له...» فسألت: «وليز، زوجتك؟» فأجاب باقتضاب: «ستذهب إلى الريف.»"
-            },
-            {
-              en: "Suddenly Prince Andrew’s face changed completely as his eyes met Pierre’s. His smile became surprisingly kind, pleasant, and sincere. “Well, are you still thinking of what career to choose?” he asked Pierre warmly, as the two friends drew aside from the glittering, artificial crowd to speak freely.",
-              ar: "وفجأة تغيّر وجه الأمير أندريه تماماً حين التقت عيناه بعيني بيير؛ فصارت ابتسامته طيبة ولطيفة وصادقة على نحو مدهش، وسأل بيير بدفء وهما ينتحيان جانباً بعيداً عن الزحام البراق المتصنّع ليتحدثا بحرية: «حسناً، هل ما زلت تفكر أي مسار ستختار لحياتك؟»"
-            }
-          ],
-          quiz: [
-            {
-              q: "What makes Prince Andrew's expression change completely?",
-              opts: ["Anna Pávlovna's compliment", "News of Napoleon's defeat", "Meeting the eyes of his genuine friend, Pierre", "His wife entering the salon"],
-              ans: 2,
-              exp: "C1 Character Insight: Amidst aristocratic artificiality, Andrew's sincere warmth emerges exclusively with Pierre."
-            }
-          ]
+          quiz: []
         }
       ]
     },
     {
-      id: "crime_and_punishment",
-      gutenbergId: 2554,
-      title: "Crime and Punishment",
-      titleAr: "الجريمة والعقاب",
-      author: "Fyodor Dostoevsky",
-      authorAr: "فيودور دوستويفسكي",
-      year: "1866",
-      level: "C1",
-      audioHrs: "22h audio",
-      coverImg: "assets/classics/book_crime.jpg",
+      id: "art_of_war",
+      gutenbergId: 132,
+      title: "The Art of War",
+      titleAr: "فن الحرب",
+      author: "Sun Tzu",
+      authorAr: "سون تزو",
+      year: "5th c. BC",
+      cefr: "B1",
+      diffRank: 2,
+      diffScore: 4,
+      diffBadge: "🟢 B1+ • جمل قصيرة استراتيجية",
+      whyAr: "جمل مركّزة قصيرة وممتازة لمفردات التخطيط والقيادة الاستراتيجية والأمن السيبراني (16 فصلاً كاملاً).",
+      defaultTheme: "sepia",
+      audioHrs: "2h audio",
+      totalChaptersHint: 16,
+      coverImg: "assets/classics/book_artofwar.jpg",
       sourceUrl: "https://grandoldbooks.com",
-      totalChaptersHint: 39,
       chapters: [
         {
-          id: "cp_1",
-          part: "Part I",
-          num: 1,
-          title: "The Heat of July in Petersburg",
-          titleAr: "قيظ يوليو في بطرسبرغ — خروج راسكولنيكوف",
-          img: "assets/classics/book_crime.jpg",
-          imgCaption: "A brooding student walks along a sun-baked St. Petersburg canal bridge at dusk, July 1865.",
-          readMin: 10,
-          pages: 7,
-          summaryAr: "يخرج الطالب الفقير راسكولنيكوف من غرفته الضيقة في بطرسبرغ وهو غارق في أفكاره القلقة متجنباً صاحبة السكن.",
+          id: "aow_1", part: "Chapter I", num: 1, title: "Laying Plans", titleAr: "وضع الخطط والتقدير الاستراتيجي",
+          img: "assets/classics/book_artofwar.jpg", imgCaption: "Misty mountain ridges overlooking a serene river valley — classical strategic reflection.",
+          readMin: 6, pages: 4, summaryAr: "المبادئ الخمسة للاستراتيجية والتخطيط قبل أي تحرك — ممتاز لمفردات القيادة والإدارة العليا C1.",
           paragraphs: [
-            { en: "On an exceptionally hot evening early in July a young man came out of the garret in which he lodged in S. Place and walked slowly, as though in hesitation, towards K. bridge.", ar: "في مساء شديد الحرارة من أوائل يوليو، خرج شاب من العلية الضيقة التي يستأجرها في شارع «س»، ومشى ببطء وكأنه متردد نحو جسر «ك»." },
-            { en: "He had successfully avoided meeting his landlady on the staircase. His garret was under the roof of a high, five-storied house and was more like a cupboard than a room. He was hopelessly in debt to his landlady, and was afraid of meeting her.", ar: "نجح في تجنّب لقاء صاحبة المنزل على الدرج. كانت عليّته تحت سطح مبنى مرتفع من خمسة طوابق، أشبه بخزانة منها بغرفة؛ وكان غارقاً في الديون لصاحبة السكن ويخشى مواجهتها." },
-            { en: "This was not because he was cowardly and abject, quite the contrary; but for some time past he had been in an overstrained irritable condition, verging on hypochondria. He had become so completely absorbed in himself, and isolated from his fellows that he dreaded meeting, not only his landlady, but anyone at all.", ar: "ولم يكن ذلك لأنه جبان أو ذليل، بل على العكس تماماً؛ غير أنه كان منذ مدة في حالة توتر حاد وهياج تقارب الوسواس، وقد استغرق في ذاته وانعزل عن الناس حتى بات يخشى لقاء أي إنسان." }
+            { en: "Sun Tzu said: The art of war is of vital importance to the State. It is a matter of life and death, a road either to safety or to ruin. Hence it is a subject of inquiry which can on no account be neglected.", ar: "قال سون تزو: فن الحرب ذو أهمية حيوية للدولة؛ إنه مسألة حياة أو موت، وطريق إما إلى السلامة أو إلى الهلاك، ولذلك فهو موضوع دراسة لا يجوز إهماله بأي حال." },
+            { en: "The art of war, then, is governed by five constant factors, to be taken into account in one’s deliberations, when seeking to determine the conditions obtaining in the field.", ar: "وبناءً على ذلك، تحكم فنَّ الحرب خمسة عوامل ثابتة يجب أخذها في الحسبان عند التخطيط لتقدير ظروف الميدان." }
+          ],
+          quiz: []
+        }
+      ]
+    },
+    {
+      id: "sherlock_holmes",
+      gutenbergId: 1661,
+      title: "The Adventures of Sherlock Holmes",
+      titleAr: "مغامرات شيرلوك هولمز",
+      author: "Arthur Conan Doyle",
+      authorAr: "آرثر كونان دويل",
+      year: "1892",
+      cefr: "B2",
+      diffRank: 3,
+      diffScore: 5,
+      diffBadge: "🔵 B2 • مثالي لمستواك الحالي (EF 50)",
+      whyAr: "أقوى كتاب للانتقال السلس من B1+ إلى B2+ بفضل الحوارات المشوّقة ومنطق الاستنتاج التحليلي (15 فصلاً كاملاً).",
+      defaultTheme: "velvet",
+      audioHrs: "11h audio",
+      totalChaptersHint: 15,
+      coverImg: "assets/classics/book_sherlock.jpg",
+      sourceUrl: "https://grandoldbooks.com",
+      chapters: [
+        {
+          id: "sh_1", part: "Adventure I", num: 1, title: "A Scandal in Bohemia", titleAr: "فضيحة في بوهيميا — فن الملاحظة والاستنتاج",
+          img: "assets/classics/book_sherlock.jpg", imgCaption: "Gaslamp mist along Victorian Baker Street as a hansom cab draws near 221B.",
+          readMin: 12, pages: 9, summaryAr: "الفرق الشهير بين «الرؤية» و«الملاحظة الدقيقة» — نص إنجليزي رائع لبناء دقة القراءة الاستنتاجية C1.",
+          paragraphs: [
+            { en: "To Sherlock Holmes she is always THE woman. I have seldom heard him mention her under any other name. In his eyes she eclipses and predominates the whole of her sex.", ar: "بالنسبة لشيرلوك هولمز، كانت دائماً «المرأة»؛ ونادراً ما سمعته يذكرها بأي اسم آخر، ففي عينيه كانت تتفوق على سائر بنات جنسها." },
+            { en: "“You see, but you do not observe. The distinction is clear. For example, you have frequently seen the steps which lead up from the hall to this room. How many are there?”", ar: "«أنت ترى لكنك لا تلاحظ، والفرق واضح! على سبيل المثال، لقد رأيت مراراً الدرجات التي تصعد من الردهة إلى هذه الغرفة — كم عددها؟»" }
+          ],
+          quiz: []
+        }
+      ]
+    },
+    {
+      id: "dorian_gray",
+      gutenbergId: 174,
+      title: "The Picture of Dorian Gray",
+      titleAr: "صورة دوريان غراي",
+      author: "Oscar Wilde",
+      authorAr: "أوسكار وايلد",
+      year: "1890",
+      cefr: "B2",
+      diffRank: 4,
+      diffScore: 6,
+      diffBadge: "🔵 B2+ • بلاغة وسخرية ذكية",
+      whyAr: "مليء بالتراكيب البلاغية والأقوال المأثورة الراقية التي ترفع أسلوبك في الكتابة والمحادثة إلى C1 (23 فصلاً كاملاً).",
+      defaultTheme: "forest",
+      audioHrs: "9h audio",
+      totalChaptersHint: 23,
+      coverImg: "assets/classics/book_dorian.jpg",
+      sourceUrl: "https://grandoldbooks.com",
+      chapters: [
+        {
+          id: "dg_1", part: "Chapter I", num: 1, title: "The Studio of Basil Hallward", titleAr: "مرسم بازل هولوارد — عطر الورود وسحر اللوحة",
+          img: "assets/classics/book_dorian.jpg", imgCaption: "Sunlight pours into Basil Hallward's Victorian London studio beside the draped gilded easel.",
+          readMin: 12, pages: 8, summaryAr: "في مرسم فني فاخر بلندن يناقش اللورد هنري الساخر والرسام بازل سر الجمال والفن والغرور.",
+          paragraphs: [
+            { en: "The studio was filled with the rich odour of roses, and when the light summer wind stirred amidst the trees of the garden, there came through the open door the heavy scent of the lilac, or the more delicate perfume of the pink-flowering thorn.", ar: "كان المرسم يعبق برائحة الورود الغنية، وحين كانت نسمة الصيف الخفيفة تحرك أشجار الحديقة، يتسلل عبر الباب المفتوح شذى الليلك الكثيف أو العطر الرقيق لأزهار الزعرور الوردية." },
+            { en: "“There is only one thing in the world worse than being talked about, and that is not being talked about. A portrait like this would set you far above all the young men in England, and make the old men quite jealous.”", ar: "«هناك شيء واحد فقط في العالم أسوأ من أن يتحدث الناس عنك، وهو ألا يتحدثوا عنك إطلاقاً! لوحة كهذه سترفعك فوق كل شباب إنجلترا وتثير غيرة كبارها.»" }
+          ],
+          quiz: []
+        }
+      ]
+    },
+    {
+      id: "monte_cristo",
+      gutenbergId: 1184,
+      title: "The Count of Monte Cristo",
+      titleAr: "الكونت دي مونت كريستو",
+      author: "Alexandre Dumas",
+      authorAr: "ألكسندر دوما",
+      year: "1844",
+      cefr: "B2",
+      diffRank: 5,
+      diffScore: 6,
+      diffBadge: "🔵 B2+ • ملحمة مشوّقة لا تُمل",
+      whyAr: "أعظم رواية مغامرة وتخطيط في التاريخ — لغتها سلسة ومشوقة تجعلك تقرأ لساعات بلا تعب (69 فصلاً كاملاً).",
+      defaultTheme: "midnight",
+      audioHrs: "52h audio",
+      totalChaptersHint: 69,
+      coverImg: "assets/classics/book_montecristo.jpg",
+      sourceUrl: "https://grandoldbooks.com",
+      chapters: [
+        {
+          id: "mc_1", part: "Chapter 1", num: 1, title: "Marseilles — The Arrival", titleAr: "مرسيليا — وصول السفينة «فرعون»",
+          img: "assets/classics/book_montecristo.jpg", imgCaption: "The three-masted Pharaon enters Marseille harbor past the sunlit limestone fortress of Château d'If.",
+          readMin: 9, pages: 6, summaryAr: "وصول الشاب إدموند دانتيس إلى ميناء مرسيليا عام 1815 وبداية أعظم قصة صبر وتخطيط في الأدب العالمي.",
+          paragraphs: [
+            { en: "On the 24th of February, 1815, the look-out at Notre-Dame de la Garde signalled the three-master, the Pharaon from Smyrna, Trieste, and Naples.", ar: "في الرابع والعشرين من فبراير عام 1815، أعلن برج المراقبة في نوتردام دو لا غارد قدوم السفينة ذات الصواري الثلاث «فرعون» القادمة من إزمير وترييستي ونابولي." },
+            { en: "As usual, a pilot put off immediately, and rounding the Château d’If, got on board the vessel between Cape Morgion and Rion island.", ar: "وكالعادة، انطلق مرشد بحري فوراً ودار حول قلعة «إيف» وصعد على متن السفينة بين رأس مورجيون وجزيرة ريون." }
           ],
           quiz: []
         }
@@ -322,23 +222,21 @@
       author: "Jane Austen",
       authorAr: "جين أوستن",
       year: "1813",
-      level: "B2–C1",
+      cefr: "C1",
+      diffRank: 6,
+      diffScore: 7,
+      diffBadge: "🟠 C1 • بوابة C1 بالسخرية الراقية",
+      whyAr: "مثالية لاكتساب مفردات التهذيب والإقناع والسخرية الدقيقة في اختبارات C1 / IELTS (63 فصلاً كاملاً).",
+      defaultTheme: "parchment",
       audioHrs: "13h audio",
+      totalChaptersHint: 63,
       coverImg: "assets/classics/book_pride.jpg",
       sourceUrl: "https://grandoldbooks.com",
-      totalChaptersHint: 61,
       chapters: [
         {
-          id: "pp_1",
-          part: "Volume I",
-          num: 1,
-          title: "A Truth Universally Acknowledged",
-          titleAr: "حقيقة معترف بها عالمياً — وصول السيد بينغلي",
-          img: "assets/classics/book_pride.jpg",
-          imgCaption: "An English Regency country estate bathed in golden evening light.",
-          readMin: 6,
-          pages: 4,
-          summaryAr: "تبدأ جين أوستن بأشهر جملة ساخرة في الأدب الإنجليزي وحوار لاذع بين السيد والسيدة بينيت حول الجار الثري الجديد.",
+          id: "pp_1", part: "Volume I", num: 1, title: "A Truth Universally Acknowledged", titleAr: "حقيقة معترف بها عالمياً — وصول السيد بينغلي",
+          img: "assets/classics/book_pride.jpg", imgCaption: "An English Regency country estate bathed in golden evening light.",
+          readMin: 6, pages: 4, summaryAr: "تبدأ جين أوستن بأشهر جملة ساخرة في الأدب الإنجليزي وحوار لاذع بين السيد والسيدة بينيت حول الجار الثري الجديد.",
           paragraphs: [
             { en: "It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.", ar: "إنها حقيقة معترف بها عالمياً: أن أي رجل أعزب يملك ثروة طائلة لا بد أنه يبحث عن زوجة." },
             { en: "However little known the feelings or views of such a man may be on his first entering a neighbourhood, this truth is so well fixed in the minds of the surrounding families, that he is considered the rightful property of some one or other of their daughters.", ar: "ومهما كانت مشاعر هذا الرجل أو آراؤه مجهولة عند أول دخوله إلى الحي، فإن هذه الحقيقة راسخة في أذهان الأسر المجاورة حتى يعدّونه ملكاً مشروعاً لإحدى بناتهم." }
@@ -355,23 +253,21 @@
       author: "Marcus Aurelius",
       authorAr: "ماركوس أوريليوس",
       year: "180 AD",
-      level: "C1",
+      cefr: "C1",
+      diffRank: 7,
+      diffScore: 8,
+      diffBadge: "🟠 C1 • فلسفة القيادة والحكمة",
+      whyAr: "مكثّف بمفردات C1 الفلسفية وضبط النفس والقيادة — فقرات قصيرة لكنها عميقة جداً (16 كتاباً/فصلاً كاملاً).",
+      defaultTheme: "sepia",
       audioHrs: "5h audio",
+      totalChaptersHint: 16,
       coverImg: "assets/classics/book_meditations.jpg",
       sourceUrl: "https://grandoldbooks.com",
-      totalChaptersHint: 12,
       chapters: [
         {
-          id: "med_1",
-          part: "Book II",
-          num: 1,
-          title: "Begin the Morning by Saying to Thyself",
-          titleAr: "ابدأ صباحك بمخاطبة نفسك — الحكمة الرواقية",
-          img: "assets/classics/book_meditations.jpg",
-          imgCaption: "By oil lamp inside an imperial campaign tent on the northern frontier, Marcus Aurelius writes to himself.",
-          readMin: 5,
-          pages: 3,
-          summaryAr: "مذكرة الإمبراطور الفيلسوف اليومية للتحكم في الانفعالات والتعامل بحكمة وهدوء مع ضغوط القيادة والناس.",
+          id: "med_1", part: "Book II", num: 1, title: "Begin the Morning by Saying to Thyself", titleAr: "ابدأ صباحك بمخاطبة نفسك — الحكمة الرواقية",
+          img: "assets/classics/book_meditations.jpg", imgCaption: "By oil lamp inside an imperial campaign tent on the northern frontier, Marcus Aurelius writes to himself.",
+          readMin: 5, pages: 3, summaryAr: "مذكرة الإمبراطور الفيلسوف اليومية للتحكم في الانفعالات والتعامل بحكمة وهدوء مع ضغوط القيادة والناس.",
           paragraphs: [
             { en: "Begin the morning by saying to thyself, I shall meet with the busybody, the ungrateful, arrogant, deceitful, envious, unsocial. All these things happen to them by reason of their ignorance of what is good and evil.", ar: "ابدأ صباحك بقولك لنفسك: سألتقي اليوم بالفضولي والجاحد والمتعجرف والمخادع والحسود والمنغلق. وكل ذلك يقع منهم بسبب جهلهم بحقيقة الخير والشر." },
             { en: "You have power over your mind—not outside events. Realize this, and you will find strength.", ar: "أنت تملك السيطرة على عقلك لا على الأحداث الخارجية؛ أدرك هذه الحقيقة وستجد القوة الحقيقية." }
@@ -381,99 +277,130 @@
       ]
     },
     {
-      id: "art_of_war",
-      gutenbergId: 132,
-      title: "The Art of War",
-      titleAr: "فن الحرب",
-      author: "Sun Tzu",
-      authorAr: "سون تزو",
-      year: "5th c. BC",
-      level: "B2–C1",
-      audioHrs: "2h audio",
-      coverImg: "assets/classics/book_artofwar.jpg",
+      id: "crime_and_punishment",
+      gutenbergId: 2554,
+      title: "Crime and Punishment",
+      titleAr: "الجريمة والعقاب",
+      author: "Fyodor Dostoevsky",
+      authorAr: "فيودور دوستويفسكي",
+      year: "1866",
+      cefr: "C1",
+      diffRank: 8,
+      diffScore: 8,
+      diffBadge: "🟠 C1+ • عمق نفسي ومفردات دقيقة",
+      whyAr: "يدرّب عقلك على قراءة التحليل النفسي والحجج الجدلية المعقدة — نقلة حقيقية لـ EF SET Reading 65+ (41 فصلاً كاملاً).",
+      defaultTheme: "velvet",
+      audioHrs: "22h audio",
+      totalChaptersHint: 41,
+      coverImg: "assets/classics/book_crime.jpg",
       sourceUrl: "https://grandoldbooks.com",
-      totalChaptersHint: 13,
       chapters: [
         {
-          id: "aow_1",
-          part: "Chapter I",
-          num: 1,
-          title: "Laying Plans",
-          titleAr: "وضع الخطط والتقدير الاستراتيجي",
-          img: "assets/classics/book_artofwar.jpg",
-          imgCaption: "Misty mountain ridges overlooking a serene river valley — classical Chinese strategic reflection.",
-          readMin: 6,
-          pages: 4,
-          summaryAr: "المبادئ الخمسة للاستراتيجية والتخطيط قبل أي تحرك — ممتاز لمفردات القيادة والإدارة العليا C1.",
+          id: "cp_1", part: "Part I", num: 1, title: "The Heat of July in Petersburg", titleAr: "قيظ يوليو في بطرسبرغ — خروج راسكولنيكوف",
+          img: "assets/classics/book_crime.jpg", imgCaption: "A brooding student walks along a sun-baked St. Petersburg canal bridge at dusk, July 1865.",
+          readMin: 10, pages: 7, summaryAr: "يخرج الطالب الفقير راسكولنيكوف من غرفته الضيقة في بطرسبرغ وهو غارق في أفكاره القلقة متجنباً صاحبة السكن.",
           paragraphs: [
-            { en: "Sun Tzu said: The art of war is of vital importance to the State. It is a matter of life and death, a road either to safety or to ruin. Hence it is a subject of inquiry which can on no account be neglected.", ar: "قال سون تزو: فن الحرب ذو أهمية حيوية للدولة؛ إنه مسألة حياة أو موت، وطريق إما إلى السلامة أو إلى الهلاك، ولذلك فهو موضوع دراسة لا يجوز إهماله بأي حال." },
-            { en: "The art of war, then, is governed by five constant factors, to be taken into account in one’s deliberations, when seeking to determine the conditions obtaining in the field.", ar: "وبناءً على ذلك، تحكم فنَّ الحرب خمسة عوامل ثابتة يجب أخذها في الحسبان عند التخطيط لتقدير ظروف الميدان." }
+            { en: "On an exceptionally hot evening early in July a young man came out of the garret in which he lodged in S. Place and walked slowly, as though in hesitation, towards K. bridge.", ar: "في مساء شديد الحرارة من أوائل يوليو، خرج شاب من العلية الضيقة التي يستأجرها في شارع «س»، ومشى ببطء وكأنه متردد نحو جسر «ك»." },
+            { en: "He had successfully avoided meeting his landlady on the staircase. His garret was under the roof of a high, five-storied house and was more like a cupboard than a room. He was hopelessly in debt to his landlady, and was afraid of meeting her.", ar: "نجح في تجنّب لقاء صاحبة المنزل على الدرج. كانت عليّته تحت سطح مبنى مرتفع من خمسة طوابق، أشبه بخزانة منها بغرفة؛ وكان غارقاً في الديون لصاحبة السكن ويخشى مواجهتها." },
+            { en: "This was not because he was cowardly and abject, quite the contrary; but for some time past he had been in an overstrained irritable condition, verging on hypochondria. He had become so completely absorbed in himself, and isolated from his fellows that he dreaded meeting, not only his landlady, but anyone at all.", ar: "ولم يكن ذلك لأنه جبان أو ذليل، بل على العكس تماماً؛ غير أنه كان منذ مدة في حالة توتر حاد وهياج تقارب الوسواس، وقد استغرق في ذاته وانعزل عن الناس حتى بات يخشى لقاء أي إنسان." }
           ],
           quiz: []
         }
       ]
     },
     {
-      id: "monte_cristo",
-      gutenbergId: 1184,
-      title: "The Count of Monte Cristo",
-      titleAr: "الكونت دي مونت كريستو",
-      author: "Alexandre Dumas",
-      authorAr: "ألكسندر دوما",
-      year: "1844",
-      level: "B2–C1",
-      audioHrs: "52h audio",
-      coverImg: "assets/classics/book_montecristo.jpg",
-      sourceUrl: "https://grandoldbooks.com",
-      totalChaptersHint: 117,
+      id: "war_and_peace",
+      gutenbergId: 2600,
+      title: "War and Peace",
+      titleAr: "الحرب والسلام",
+      author: "Leo Tolstoy",
+      authorAr: "ليو تولستوي",
+      year: "1869",
+      cefr: "C2",
+      diffRank: 9,
+      diffScore: 9,
+      diffBadge: "🟣 C1–C2 • التحفة الكبرى (Grand Old Books)",
+      whyAr: "روايتك المختارة من Grand Old Books — غنية بالدبلوماسية والتاريخ وعبارات C1/C2 (374 فصلاً كاملاً محمّلاً!).",
+      defaultTheme: "forest",
+      audioHrs: "61h audio",
+      totalChaptersHint: 374,
+      coverImg: "assets/classics/wp_ch1.jpg",
+      sourceUrl: "https://grandoldbooks.com/read/war-and-peace/1/book-one-part-1/1/antichrist-in-petersburg",
       chapters: [
         {
-          id: "mc_1",
-          part: "Chapter 1",
-          num: 1,
-          title: "Marseilles — The Arrival",
-          titleAr: "مرسيليا — وصول السفينة «فرعون»",
-          img: "assets/classics/book_montecristo.jpg",
-          imgCaption: "The three-masted Pharaon enters Marseille harbor past the sunlit limestone fortress of Château d'If.",
-          readMin: 9,
-          pages: 6,
-          summaryAr: "وصول الشاب إدموند دانتيس إلى ميناء مرسيليا عام 1815 وبداية أعظم قصة صبر وتخطيط في الأدب العالمي.",
+          id: "b1_p1_c1", part: "Book One • Part 1", num: 1, title: "Antichrist in Petersburg", titleAr: "المسيح الدجال في بطرسبرغ — أمسية آنا بافلوفنا (يوليو 1805)",
+          img: "assets/classics/wp_ch1.jpg", imgCaption: "Anna Pávlovna Schérer's candlelit St. Petersburg drawing room, July 1805 — Prince Vasíli Kurágin arrives first.",
+          readMin: 11, pages: 8, summaryAr: "تفتتح الرواية في صالون آنا بافلوفنا شيرير الأرستقراطي بسانت بطرسبرغ عام 1805، حيث تهاجم نابليون وتناقش مع الأمير فاسيلي كوراغين مستقبل أوروبا ومصالح أبنائه الأرستقراطية.",
           paragraphs: [
-            { en: "On the 24th of February, 1815, the look-out at Notre-Dame de la Garde signalled the three-master, the Pharaon from Smyrna, Trieste, and Naples.", ar: "في الرابع والعشرين من فبراير عام 1815، أعلن برج المراقبة في نوتردام دو لا غارد قدوم السفينة ذات الصواري الثلاث «فرعون» القادمة من إزمير وترييستي ونابولي." },
-            { en: "As usual, a pilot put off immediately, and rounding the Château d’If, got on board the vessel between Cape Morgion and Rion island.", ar: "وكالعادة، انطلق مرشد بحري فوراً ودار حول قلعة «إيف» وصعد على متن السفينة بين رأس مورجيون وجزيرة ريون." }
+            { en: "“Well, Prince, so Genoa and Lucca are now just family estates of the Buonapartes. But I warn you, if you don’t tell me that this means war, if you still try to defend the infamies and horrors perpetrated by that Antichrist—I really believe he is Antichrist—I will have nothing more to do with you and you are no longer my friend, no longer my ‘faithful slave,’ as you call yourself! But how do you do? I see I have frightened you—sit down and tell me all the news.”", ar: "«حسناً يا أمير، إذن صارت جنوة ولوكا الآن مجرد إقطاعات عائلية لآل بونابرت! لكنني أحذرك: إن لم تقل لي إن هذا يعني الحرب، وإن ظللت تحاول تبرير الفظائع والأهوال التي يرتكبها ذلك الدجال — فأنا أؤمن حقاً أنه الدجال — فلن يكون بيني وبينك أي شأن بعد اليوم، ولن تعود صديقي ولا «عبدي المخلص» كما تسمي نفسك! ولكن كيف حالك؟ أرى أنني أخفتك — اجلس وحدّثني بكل الأخبار.»" },
+            { en: "It was in July, 1805, and the speaker was the well-known Anna Pávlovna Schérer, maid of honor and favorite of the Empress Márya Fëdorovna. With these words she greeted Prince Vasíli Kurágin, a man of high rank and importance, who was the first to arrive at her reception. Anna Pávlovna had had a cough for some days. She was, as she said, suffering from la grippe; grippe being then a new word in St. Petersburg, used only by the elite.", ar: "كان ذلك في يوليو عام 1805، والمتحدثة هي آنا بافلوفنا شيرير الشهيرة، وصيفة الشرف والمقرّبة من الإمبراطورة ماريا فيودوروفنا. بهذه الكلمات استقبلت الأمير فاسيلي كوراغين، الرجل ذو المكانة الرفيعة والنفوذ، والذي كان أول الواصلين إلى أمسيتها. كانت آنا بافلوفنا تعاني سعالاً منذ بضعة أيام؛ أو كما كانت تقول، كانت مصابة بـ «لا غريب» (الإنفلونزا)، وكانت تلك كلمة جديدة آنذاك في سانت بطرسبرغ لا يستخدمها إلا علية القوم." },
+            { en: "All her invitations without exception, written in French, and delivered by a scarlet-liveried footman that morning, ran as follows: “If you have nothing better to do, Count (or Prince), and if the prospect of spending an evening with a poor invalid is not too terrible, I shall be very charmed to see you tonight between seven and ten—Annette Schérer.”", ar: "وقد جاءت جميع دعواتها بلا استثناء مكتوبة بالفرنسية، وحملها خادم يرتدي زياً قرمزيّاً في ذلك الصباح، ونصّها: «إن لم يكن لديك ما هو أفضل لتفعله يا كونت (أو يا أمير)، وإن لم تكن فكرة قضاء أمسية مع مريضة مسكينة أمراً مريعاً جداً، فسأكون مسرورة للغاية برؤيتك الليلة بين السابعة والعاشرة — أنيت شيرير.»" },
+            { en: "“Heavens! what a virulent attack!” replied the prince, not in the least disconcerted by this reception. He had just entered, wearing an embroidered court uniform, knee breeches, and shoes, and had stars on his breast and a serene expression on his flat face. He spoke in that refined French in which our grandfathers not only spoke but thought, and with the gentle, patronizing intonation natural to a man of importance who had grown old in society and at court.", ar: "أجاب الأمير غير مرتبك على الإطلاق من هذا الاستقبال العاصف: «يا إلهي! يا له من هجوم لاذع!» كان قد دخل للتو مرتدياً زي البلاط المطرز وسروال الركبة والأحذية الرسمية، وعلى صدره أوسمة النجوم، وتعلو وجهه العريض تعبيرات هادئة. وتحدث بتلك الفرنسية الراقية التي لم يكن أجدادنا يتكلمون بها فحسب بل يفكرون بها أيضاً، وبنبرة لطيفة متعالية تليق برجل ذي شأن شابَ في أروقة المجتمع والبلاط." },
+            { en: "He went up to Anna Pávlovna, kissed her hand, presenting to her his bald, scented, and shining head, and complacently seated himself on the sofa. “First of all, dear friend, tell me how you are. Set your friend’s mind at rest,” said he without altering his tone, beneath the politeness and affected sympathy of which indifference and even irony could be discerned.", ar: "تقدّم نحو آنا بافلوفنا وقبّل يدها وهو يحني أمامها رأسه الأصلع المعطّر اللامع، ثم جلس برضاً على الأريكة وقال دون أن يغيّر نبرته التي كان يشفّ من تحت أدبها وتعاطفها المتكلّف قدرٌ من اللامبالاة بل والسخرية: «أولاً يا صديقتي العزيزة، أخبريني كيف حالكِ؟ طمئني بال صديقك.»" },
+            { en: "“Can one be well while suffering morally? Can one be calm in times like these if one has any feeling?” said Anna Pávlovna. “You are staying the whole evening, I hope?” “And the fete at the English ambassador’s? Today is Wednesday. I must put in an appearance there,” said the prince. “My daughter is coming for me to take me there.”", ar: "قالت آنا بافلوفنا: «وهل يمكن للمرء أن يكون بخير وهو يتألم معنوياً؟ وهل يمكن أن يهدأ بال أحد في أزمنة كهذه إن كان لديه ذرة شعور؟ أرجو أن تبقى طوال الأمسية؟» فأجاب الأمير: «وماذا عن الحفل في سفارة إنجلترا؟ اليوم الأربعاء، لا بد أن أظهر هناك؛ ابنتي قادمة لتأخذني إليه.»" },
+            { en: "“I thought today’s fete had been canceled. I confess all these festivities and fireworks are becoming wearisome.” “If they had known that you wished it, the entertainment would have been put off,” said the prince, who, like a wound-up clock, by force of habit said things he did not even wish to be believed.", ar: "فقالت: «ظننت أن حفل اليوم قد أُلغي؛ أعترف أن كل هذه الاحتفالات والألعاب النارية باتت مملة.» فأجاب الأمير — الذي كان كالساعة المعبّأة يقول بحكم العادة مجاملات لا يرجو حتى أن يصدقها أحد —: «لو علموا أنكِ ترغبين في ذلك لأجّلوا الحفل فوراً.»" },
+            { en: "“Don’t tease! Well, and what has been decided about Novosíltsev’s dispatch? You know everything.” “What can one say about it?” replied the prince in a cold, listless tone. “What has been decided? They have decided that Buonaparte has burnt his boats, and I believe that we are ready to burn ours.”", ar: "قالت: «لا تمازحني! حسناً، ماذا تقرّر بشأن برقية نوفوسيلتسيف؟ أنت تعرف كل شيء.» فردّ الأمير بنبرة باردة فاترة: «ماذا عسى المرء أن يقول؟ لقد قرروا أن بونابرت قد أحرق سفنه، وأعتقد أننا مستعدون لإحراق سفننا أيضاً.»" },
+            { en: "Prince Vasíli always spoke languidly, like an actor repeating a stale part. Anna Pávlovna Schérer on the contrary, despite her forty years, overflowed with animation and impulsiveness. To be an enthusiast had become her social vocation and, sometimes even when she did not feel like it, she became enthusiastic in order not to disappoint the expectations of those who knew her.", ar: "كان الأمير فاسيلي يتحدث دائماً بفتور كممثل يردد دوراً مستهلكاً، وعلى النقيض تماماً كانت آنا بافلوفنا شيرير — رغم بلوغها الأربعين — تفيض بالحيوية والاندفاع. لقد صار الحماس رسالتها الاجتماعية؛ فكانت تتحمس أحياناً حتى حين لا تشعر بذلك، فقط كي لا تخيّب توقعات من يعرفونها." },
+            { en: "“Oh, don’t speak to me of Austria. Perhaps I don’t understand things, but Austria never has wished, and does not wish, for war. She is betraying us! Russia alone must save Europe. Our gracious sovereign recognizes his high vocation and will be true to it. That is the one thing I have faith in! Our good and wonderful sovereign has to perform the noblest role on earth, and he is so virtuous and noble that God will not forsake him.”", ar: "«أوه، لا تحدثني عن النمسا! ربما لا أفهم السياسة، لكن النمسا لم تُرد الحرب قط ولا تريدها الآن؛ إنها تخوننا! روسيا وحدها يجب أن تنقذ أوروبا. إن مليكنا الكريم يدرك رسالته السامية وسيبقى وفياً لها — هذا هو الشيء الوحيد الذي أؤمن به! على مليكنا الطيب الرائع أن يؤدي أنبل دور على وجه الأرض، وهو من الفضيلة والنبل بحيث لن يتخلى الله عنه.»" }
           ],
-          quiz: []
+          quiz: [
+            { q: "Why does Anna Pávlovna spell Napoleon's surname as 'Buonaparte'?", opts: ["She forgot the French spelling", "To subtly belittle him by emphasizing his Corsican/Italian origins", "Because she is speaking Italian", "It was his official imperial title"], ans: 1, exp: "C1 Nuance: Russian aristocrats deliberately used the older Italian form 'Buonaparte' to portray Napoleon as an illegitimate foreign usurper." },
+            { q: "What does 'disconcerted' mean in 'not in the least disconcerted by this reception'?", opts: ["Delighted and flattered", "Unsettled, embarrassed, or thrown off balance", "Exhausted from travel", "Furious and aggressive"], ans: 1, exp: "C1 Vocabulary: 'Disconcerted' means unsettled or ruffled—Prince Vasíli remains completely calm." },
+            { q: "How does Tolstoy contrast Prince Vasíli and Anna Pávlovna?", opts: ["Both are equally passionate reformers", "Vasíli speaks languidly like a bored actor, while Anna performs constant enthusiasm", "Anna is shy and silent while Vasíli dominates", "Vasíli supports war passionately while Anna opposes it"], ans: 1, exp: "C1 Inference: Tolstoy highlights Vasíli's 'wound-up clock' languidness vs. Anna's curated 'social vocation' of enthusiasm." }
+          ]
+        },
+        {
+          id: "b1_p1_c2", part: "Book One • Part 1", num: 2, title: "The Salon Fills & Pierre's Arrival", titleAr: "امتلاء الصالون ووصول بيير بيزوخوف",
+          img: "assets/classics/wp_ch2.jpg", imgCaption: "Pierre Bezúkhov steps across the threshold of Petersburg's most glittering aristocratic salon.",
+          readMin: 9, pages: 6, summaryAr: "تتوافد الشخصيات الأرستقراطية إلى صالون آنا بافلوفنا، ويدخل الشاب الضخم الخجول بيير بيزوخوف مسبباً قلقاً خفياً للمضيفة بسبب صراحته وعفويته.",
+          paragraphs: [
+            { en: "Anna Pávlovna’s drawing room was gradually filling. The highest Petersburg society was assembled there: people differing widely in age and character but alike in the social circle to which they belonged. Prince Vasíli’s daughter, the beautiful Hélène, came to take her father to the ambassador’s entertainment; she wore a ball dress and her badge as maid of honor.", ar: "أخذ صالون آنا بافلوفنا يمتلئ تدريجياً؛ فقد اجتمعت فيه أرقى نخبة بطرسبرغ: أناس يختلفون كثيراً في العمر والطبع، لكنهم متشابهون في الطبقة الاجتماعية التي ينتمون إليها. وجاءت هيلين الجميلة ابنة الأمير فاسيلي لتصحب والدها إلى حفل السفير، وهي ترتدي فستان سهرة وشارة وصيفة الشرف." },
+            { en: "Just then another visitor entered the drawing room: Prince Andrew’s friend, Pierre, the illegitimate son of Count Bezúkhov. He was a stout, heavily built young man with close-cropped hair, spectacles, the light-colored breeches fashionable at that time, a very high ruffle, and a brown dress coat. This stout young man was an illegitimate son of Count Bezúkhov, a well-known grandee of Catherine’s time who now lay dying in Moscow.", ar: "وفي تلك اللحظة دخل زائر آخر إلى الصالون: بيير، صديق الأمير أندريه والابن غير الشرعي للكونت بيزوخوف. كان شاباً ممتلئ البنية ضخم الجثة، قصير الشعر، يرتدي نظارة وسروالاً فاتحاً على الموضة ومعطف سهرة بنيّاً. وكان أبوه الكونت بيزوخوف من أشهر عظماء عهد كاترين، وهو يحتضر الآن في موسكو." },
+            { en: "Pierre had not yet entered either the military or civil service, as he had only just returned from abroad where he had been educated, and this was his first appearance in society. Anna Pávlovna greeted him with the nod she accorded to the lowest hierarchy in her drawing room. But in spite of this lowest-grade greeting, a look of anxiety and fear, as at the sight of something too large and unsuited to the place, came over her face when she saw Pierre enter.", ar: "لم يكن بيير قد التحق بعد بالخدمة العسكرية أو المدنية لأنه عاد للتو من الخارج حيث تلقى تعليمه، وكان هذا أول ظهور له في المجتمع. استقبلته آنا بافلوفنا بتلك الإيماءة التي تخصّ بها أدنى المراتب في صالونها؛ لكن رغم ذلك الاستقبال البارد، ارتسمت على وجهها نظرة قلق وخوف — كمن يرى شيئاً أضخم وأكثر غرابة مما يناسب المكان — حين رأت بيير يدخل." },
+            { en: "Though he was certainly rather bigger than the other men in the room, her anxiety could only have reference to the clever though shy, but observant and natural, expression which distinguished him from everyone else in that drawing room.", ar: "ورغم أنه كان بالفعل أضخم قامةً من سائر الرجال في القاعة، فإن قلقها كان نابعاً من تلك النظرة الذكية الخجولة — المتأملة والعفوية في آنٍ واحد — التي ميّزته عن كل من في الصالون." }
+          ],
+          quiz: [{ q: "Why did Anna Pávlovna feel 'anxiety and fear' upon seeing Pierre enter?", opts: ["He was rude and shouted at guests", "His natural, observant, unscripted demeanor clashed with the artificial salon etiquette", "He was an officer in Napoleon's army", "He refused to speak French"], ans: 1, exp: "C1 Analysis: Anna feared authentic, spontaneous behavior that could disrupt her choreographed aristocratic salon." }]
+        },
+        {
+          id: "b1_p1_c3", part: "Book One • Part 1", num: 3, title: "Prince Andrew Arrives", titleAr: "وصول الأمير أندريه بولكونسكي",
+          img: "assets/classics/wp_ch3.jpg", imgCaption: "By the palace window overlooking twilight St. Petersburg, Prince Andrew's weary reserve melts into a genuine smile for Pierre.",
+          readMin: 10, pages: 7, summaryAr: "يدخل الأمير أندريه بولكونسكي بملامحه الحادة ونظرته الساخرة الملل من حياة الصالونات الفارغة، لكنه يبتسم بصدق ودفء حين يلتقي بصديقه بيير.",
+          paragraphs: [
+            { en: "Anna Pávlovna’s reception was in full swing. The spindles hummed steadily and ceaselessly on all sides. With the exception of the aunt, beside whom sat only one elderly lady, who with her thin careworn face was rather out of place in this brilliant society, the whole company had settled into three groups.", ar: "كانت أمسية آنا بافلوفنا في أوجها؛ وكانت المغازل الاجتماعية تدور بثبات ولا تتوقف من كل جانب. وباستثناء العمة التي لم يجلس بجانبها سوى سيدة مسنة ذات وجه نحيل متعب بدا غريباً عن هذا المجتمع البراق، توزّع الحضور جميعاً في ثلاث مجموعات." },
+            { en: "Just then a handsome young man of medium height, with firm, clear-cut features, entered the drawing room. Everything about him, from his weary, bored expression to his quiet, measured step, offered a most striking contrast to his quiet, little wife. It was evident that he not only knew everyone in the drawing room, but had found them to be so tiresome that it wearied him to look at or listen to them.", ar: "وفي تلك اللحظة دخل الصالون شاب وسيم متوسط القامة، ذو ملامح حازمة واضحة القسمات. كان كل شيء فيه — من تعبيره المتعب المليء بالسأم إلى خطواته الهادئة المتزنة — يشكّل تناقضاً صارخاً مع زوجته الصغيرة. وكان واضحاً أنه وجدهم من السخف والملل بحيث يرهقه حتى النظر إليهم." },
+            { en: "And among all these faces that he found so tedious, none seemed to bore him so much as that of his pretty wife. He turned away from her with a grimace that distorted his handsome face, kissed Anna Pávlovna’s hand, and screwing up his eyes scanned the whole company.", ar: "وبين كل تلك الوجوه التي وجدها مملة، لم يكن يضجره شيء بقدر وجه زوجته الجميلة؛ فأشاح عنها بتكشيرة شوهت ملامحه الوسيمة، وقبّل يد آنا بافلوفنا، ثم ضيّق عينيه وهو يتفحص الحاضرين." },
+            { en: "Suddenly Prince Andrew’s face changed completely as his eyes met Pierre’s. His smile became surprisingly kind, pleasant, and sincere. “Well, are you still thinking of what career to choose?” he asked Pierre warmly, as the two friends drew aside from the glittering, artificial crowd to speak freely.", ar: "وفجأة تغيّر وجه الأمير أندريه تماماً حين التقت عيناه بعيني بيير؛ فصارت ابتسامته طيبة ولطيفة وصادقة على نحو مدهش، وسأل بيير بدفء وهما ينتحيان جانباً بعيداً عن الزحام المتصنّع: «حسناً، هل ما زلت تفكر أي مسار ستختار لحياتك؟»" }
+          ],
+          quiz: [{ q: "What makes Prince Andrew's expression change completely?", opts: ["Anna Pávlovna's compliment", "News of Napoleon's defeat", "Meeting the eyes of his genuine friend, Pierre", "His wife entering the salon"], ans: 2, exp: "C1 Insight: Amidst aristocratic artificiality, Andrew's sincere warmth emerges exclusively with Pierre." }]
         }
       ]
     },
     {
-      id: "sherlock_holmes",
-      gutenbergId: 1661,
-      title: "The Adventures of Sherlock Holmes",
-      titleAr: "مغامرات شيرلوك هولمز",
-      author: "Arthur Conan Doyle",
-      authorAr: "آرثر كونان دويل",
-      year: "1892",
-      level: "B2–C1",
-      audioHrs: "11h audio",
-      coverImg: "assets/classics/book_sherlock.jpg",
+      id: "brothers_karamazov",
+      gutenbergId: 28054,
+      title: "The Brothers Karamazov",
+      titleAr: "الإخوة كارامازوف",
+      author: "Fyodor Dostoevsky",
+      authorAr: "فيودور دوستويفسكي",
+      year: "1880",
+      cefr: "C2",
+      diffRank: 10,
+      diffScore: 10,
+      diffBadge: "🟣 C2 • قمة التحدي الفلسفي والأدبي",
+      whyAr: "الاختبار النهائي لإتقان C2 — مناظرات أخلاقية وفلسفية عميقة ومفردات عالية الندرة (108 فصول كاملة محمّلة!).",
+      defaultTheme: "midnight",
+      audioHrs: "37h audio",
+      totalChaptersHint: 108,
+      coverImg: "assets/classics/book_karamazov.jpg",
       sourceUrl: "https://grandoldbooks.com",
-      totalChaptersHint: 12,
       chapters: [
         {
-          id: "sh_1",
-          part: "Adventure I",
-          num: 1,
-          title: "A Scandal in Bohemia",
-          titleAr: "فضيحة في بوهيميا — فن الملاحظة والاستنتاج",
-          img: "assets/classics/book_sherlock.jpg",
-          imgCaption: "Gaslamp mist along Victorian Baker Street as a hansom cab draws near 221B.",
-          readMin: 12,
-          pages: 9,
-          summaryAr: "الفرق الشهير بين «الرؤية» و«الملاحظة الدقيقة» — نص إنجليزي رائع لبناء دقة القراءة الاستنتاجية C1.",
+          id: "bk_1", part: "Book I • Chapter I", num: 1, title: "Fyodor Pavlovitch Karamazov", titleAr: "فيودور بافلوفيتش كارامازوف — جذور العائلة",
+          img: "assets/classics/book_karamazov.jpg", imgCaption: "Snow-dusted Russian monastery domes glowing under twilight lanterns.",
+          readMin: 9, pages: 6, summaryAr: "مقدمة دوستويفسكي الفلسفية لأعظم ملحمة عائلية وأخلاقية في الأدب العالمي.",
           paragraphs: [
-            { en: "To Sherlock Holmes she is always THE woman. I have seldom heard him mention her under any other name. In his eyes she eclipses and predominates the whole of her sex.", ar: "بالنسبة لشيرلوك هولمز، كانت دائماً «المرأة»؛ ونادراً ما سمعته يذكرها بأي اسم آخر، ففي عينيه كانت تتفوق على سائر بنات جنسها." },
-            { en: "“You see, but you do not observe. The distinction is clear. For example, you have frequently seen the steps which lead up from the hall to this room. How many are there?”", ar: "«أنت ترى لكنك لا تلاحظ، والفرق واضح! على سبيل المثال، لقد رأيت مراراً الدرجات التي تصعد من الردهة إلى هذه الغرفة — كم عددها؟»" }
+            { en: "Alexey Fyodorovitch Karamazov was the third son of Fyodor Pavlovitch Karamazov, a land owner well known in our district in his own day, and still remembered among us owing to his gloomy and tragic death, which happened thirteen years ago.", ar: "كان أليكسي فيودوروفيتش كارامازوف الابن الثالث لفيودور بافلوفيتش كارامازوف، وهو مالك أراضٍ معروف في منطقتنا في زمانه ولا يزال يُذكر بيننا بسبب وفاته المأساوية الكئيبة قبل ثلاثة عشر عاماً." },
+            { en: "He was one of those senseless persons who are very well capable of looking after their worldly affairs, and, apparently, after nothing else. Yet his sons would inherit not merely his estate, but a profound moral struggle.", ar: "كان من أولئك الأشخاص الطائشين القادرين ببراعة على إدارة شؤونهم الدنيوية، دون أي شيء آخر على ما يبدو؛ غير أن أبناءه لن يرثوا أملاكه فحسب، بل صراعاً أخلاقياً عميقاً." }
           ],
           quiz: []
         }
@@ -487,46 +414,88 @@
         bookId: "war_and_peace",
         chIdx: 0,
         showAr: true,
-        theme: "parchment",
-        layout: "single", // single | spread | cinema
+        showC1Inline: true, // Clarify ALL C1 words right inside the text!
+        autoBookTheme: true,
+        diffFilter: "all", // all | B1 | B2 | C1 | C2
+        theme: "forest",
+        layout: "single",
         font: "source_serif",
         fontSize: 1.12,
-        lineHeight: 1.92,
-        pageWidth: 740,
+        lineHeight: 1.95,
+        pageWidth: 760,
         readRate: 0.96,
         doneChapters: {},
         wordStatus: {},
-        highlights: {}, // "book:ch:pIdx" -> { color, text, bookTitle, chTitle }
+        highlights: {},
         quizPicks: {}
       }, JSON.parse(localStorage.getItem(STORE_KEY) || "{}"));
     } catch (_) {
-      return { bookId: "war_and_peace", chIdx: 0, showAr: true, theme: "parchment", layout: "single", font: "source_serif", fontSize: 1.12, lineHeight: 1.92, pageWidth: 740, readRate: 0.96, doneChapters: {}, wordStatus: {}, highlights: {}, quizPicks: {} };
+      return { bookId: "war_and_peace", chIdx: 0, showAr: true, showC1Inline: true, autoBookTheme: true, diffFilter: "all", theme: "forest", layout: "single", font: "source_serif", fontSize: 1.12, lineHeight: 1.95, pageWidth: 760, readRate: 0.96, doneChapters: {}, wordStatus: {}, highlights: {}, quizPicks: {} };
     }
   })();
 
   let hostEl = null;
   let selectedWord = null;
   let selectedChar = null;
-  let drawerMode = ""; // "" | "toc" | "chars" | "highlights" | "design" | "shelf"
+  let drawerMode = ""; // "" | "shelf" | "toc" | "chars" | "design" | "highlights" | "c1list"
   let activeParaIdx = -1;
   let cinemaIdx = 0;
   let readAlongActive = false;
-  let loadingFullBook = false;
+  let loadingBookId = "";
   let translatingParaIdx = -1;
-  const dynamicBooks = {};
+  const loadedFullBooks = {}; // bookId -> full chapters array from data/classics/<id>.json
 
-  function save() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (_) {}
-  }
+  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (_) {} }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]); }
   function toast(m, k) { if (typeof window.showToast === "function") window.showToast(m, k); }
-  function getBook() { return BOOKS.find((b) => b.id === st.bookId) || BOOKS[0]; }
+  function getBook() { return BOOKS.find((b) => b.id === st.bookId) || BOOKS[BOOKS.length - 2]; }
   function getChapters(book) {
-    const dyn = dynamicBooks[book.id];
-    return (dyn && dyn.length > book.chapters.length) ? dyn : book.chapters;
+    const full = loadedFullBooks[book.id];
+    return (full && full.length >= book.chapters.length) ? full : book.chapters;
   }
   function getTheme() { return THEMES[st.theme] || THEMES.parchment; }
   function getFont() { return FONTS[st.font] || FONTS.source_serif; }
+
+  // Automatically load the FULL pre-cached local JSON (data/classics/<bookId>.json) seamlessly!
+  async function ensureFullBookLoaded(book, silent) {
+    if (!book || loadedFullBooks[book.id]) return loadedFullBooks[book.id] || book.chapters;
+    if (loadingBookId === book.id) return book.chapters;
+    loadingBookId = book.id;
+    if (!silent) render();
+    try {
+      const resp = await fetch(`data/classics/${book.id}.json`);
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const data = await resp.json();
+      const rawChs = (data && Array.isArray(data.chapters)) ? data.chapters : [];
+      if (rawChs.length) {
+        const merged = [];
+        // Keep our curated Arabic-translated opening chapters first!
+        const curatedCount = book.chapters.length;
+        book.chapters.forEach((c) => merged.push(c));
+        rawChs.slice(curatedCount).forEach((rc, i) => {
+          merged.push({
+            id: `${book.id}_full_${curatedCount + i + 1}`,
+            part: book.title,
+            num: curatedCount + i + 1,
+            title: rc.title || `Chapter ${curatedCount + i + 1}`,
+            titleAr: `الفصل ${curatedCount + i + 1} من ${book.titleAr}`,
+            img: book.coverImg,
+            imgCaption: `${book.title} — ${rc.title || ""}`,
+            readMin: rc.readMin || 6,
+            pages: rc.pages || 4,
+            summaryAr: "فصل كامل محفوظ محلياً — كل كلمات C1 موضّحة تلقائياً، واضغط أي كلمة للنطق والترجمة أو «🌍 ترجم الفقرة»!",
+            paragraphs: (rc.paragraphs || []).map((en) => ({ en, ar: "" })),
+            quiz: []
+          });
+        });
+        loadedFullBooks[book.id] = merged;
+        if (!silent) toast(`📚 تم فتح كامل الكتاب «${book.titleAr}» (${merged.length} فصل جاهز أوفلاين!)`, "ok");
+      }
+    } catch (_) {}
+    loadingBookId = "";
+    render();
+    return loadedFullBooks[book.id] || book.chapters;
+  }
 
   function speak(text, onEnd) {
     if (window.QuinqueAudio && window.QuinqueAudio.speak) {
@@ -541,29 +510,52 @@
     }
   }
 
+  // Extract ALL unique C1/C2 words found inside the active chapter!
+  function extractChapterC1Words(ch) {
+    const gloss = getC1Glossary();
+    const seen = new Set();
+    const found = [];
+    (ch.paragraphs || []).forEach((p) => {
+      const toks = String(p.en || "").match(/[A-Za-zÀ-ÿ'-]{4,}/g) || [];
+      toks.forEach((raw) => {
+        const low = raw.toLowerCase();
+        if (!seen.has(low) && gloss[low]) {
+          seen.add(low);
+          found.push({ word: raw, low, ar: gloss[low].ar, level: gloss[low].level || "C1", note: gloss[low].note || "" });
+        }
+      });
+    });
+    return found;
+  }
+
   function renderClickableWords(enText, useDropCap, th) {
+    const gloss = getC1Glossary();
     let didDropCap = false;
     return enText.split(/(\s+)/).map((tok) => {
       if (/^\s+$/.test(tok)) return tok;
       const clean = tok.replace(/^[^A-Za-zÀ-ÿ'-]+|[^A-Za-zÀ-ÿ'-]+$/g, "");
       if (!clean || clean.length < 2) return esc(tok);
       const low = clean.toLowerCase();
-      const isC1 = Boolean(C1_GLOSSARY[low]);
+      const c1Hit = gloss[low];
       const ws = st.wordStatus[low] || "";
-      let style = "cursor:pointer;border-radius:4px;padding:0 2px;transition:background 0.14s;";
+      let style = "cursor:pointer;border-radius:5px;padding:0 2px;transition:background 0.14s;";
       if (ws === "known") style += "background:rgba(16,185,129,0.2);";
       else if (ws === "learning") style += "background:rgba(234,179,8,0.3);border-bottom:1.5px solid #eab308;";
-      else if (isC1) style += `border-bottom:1.5px dotted ${th.accent};`;
+      else if (c1Hit) style += `background:${th.isDark ? "rgba(234,179,8,0.16)" : "rgba(217,119,6,0.12)"};border-bottom:1.5px solid ${th.accent};font-weight:600;`;
+
+      const inlineGloss = (st.showC1Inline && c1Hit && ws !== "known")
+        ? `<sup style="font-family:'IBM Plex Sans Arabic',sans-serif;font-size:0.62em;font-weight:700;color:${th.accent};margin-inline:2px;padding:1px 5px;border-radius:6px;background:${th.isDark ? "rgba(234,179,8,0.18)" : "rgba(184,134,11,0.14)"};white-space:nowrap;vertical-align:super;">${esc(c1Hit.ar.split("/")[0].trim())} · ${esc(c1Hit.level)}</sup>`
+        : "";
 
       if (useDropCap && !didDropCap) {
         didDropCap = true;
         const m = tok.match(/^([^A-Za-z]*)([A-Za-z])(.*)$/);
         if (m) {
           const lead = m[1], first = m[2], rest = m[3];
-          return `<span class="qr-word" style="${style}" onclick="QREADER.inspectWord('${esc(clean).replace(/'/g, "\\'")}')"><span style="float:left;font-size:3.25em;line-height:0.84;padding:4px 10px 0 0;font-family:'Source Serif 4','Amiri',Georgia,serif;font-weight:700;color:${th.accent};text-shadow:0 2px 10px rgba(184,134,11,0.22);">${esc(lead + first)}</span>${esc(rest)}</span>`;
+          return `<span class="qr-word" style="${style}" onclick="QREADER.inspectWord('${esc(clean).replace(/'/g, "\\'")}')"><span style="float:left;font-size:3.25em;line-height:0.84;padding:4px 10px 0 0;font-family:'Source Serif 4','Amiri',Georgia,serif;font-weight:700;color:${th.accent};">${esc(lead + first)}</span>${esc(rest)}</span>${inlineGloss}`;
         }
       }
-      return `<span class="qr-word" style="${style}" onclick="QREADER.inspectWord('${esc(clean).replace(/'/g, "\\'")}')">${esc(tok)}</span>`;
+      return `<span class="qr-word" style="${style}" onclick="QREADER.inspectWord('${esc(clean).replace(/'/g, "\\'")}')">${esc(tok)}</span>${inlineGloss}`;
     }).join("");
   }
 
@@ -571,7 +563,7 @@
     const clean = String(rawWord || "").trim();
     if (!clean) return;
     const low = clean.toLowerCase();
-    const hit = C1_GLOSSARY[low];
+    const hit = getC1Glossary()[low];
     selectedWord = hit
       ? { word: clean, ar: hit.ar, level: hit.level, note: hit.note, loading: false }
       : { word: clean, ar: "⏳ جاري الترجمة الفورية...", level: "EN", note: "اضغط 🔊 للنطق أو ⭐ للحفظ في SRS", loading: true };
@@ -611,6 +603,28 @@
     } catch (_) {}
   }
 
+  function saveAllChapterC1ToSrs() {
+    const ch = getChapters(getBook())[st.chIdx];
+    const words = extractChapterC1Words(ch);
+    if (!words.length) return toast("لا توجد كلمات C1 إضافية في هذا الفصل.", "warn");
+    try {
+      const prev = JSON.parse(localStorage.getItem(SRS_KEY) || "[]");
+      const existing = new Set(prev.map((x) => String(x.front || "").toLowerCase()));
+      let added = 0;
+      words.forEach((w) => {
+        if (!existing.has(w.low)) {
+          prev.unshift({ id: "gob_" + Date.now() + "_" + added, front: w.word, back: `${w.ar} (${w.level})`, lang: "en-C1", addedAt: Date.now() });
+          added++;
+        }
+        st.wordStatus[w.low] = st.wordStatus[w.low] || "learning";
+      });
+      localStorage.setItem(SRS_KEY, JSON.stringify(prev.slice(0, 2500)));
+      save();
+      toast(`⭐ تم حفظ ${added} كلمة C1 جديدة من هذا الفصل إلى بطاقات SRS!`, "ok");
+      render();
+    } catch (_) {}
+  }
+
   function toggleHighlight(pIdx, color) {
     const book = getBook();
     const ch = getChapters(book)[st.chIdx];
@@ -629,8 +643,7 @@
   }
 
   async function translateParagraphLive(pIdx) {
-    const book = getBook();
-    const ch = getChapters(book)[st.chIdx];
+    const ch = getChapters(getBook())[st.chIdx];
     const p = ch && ch.paragraphs && ch.paragraphs[pIdx];
     if (!p || p.ar) return;
     translatingParaIdx = pIdx;
@@ -647,8 +660,7 @@
   }
 
   function startReadAlong(startIdx) {
-    const book = getBook();
-    const ch = getChapters(book)[st.chIdx];
+    const ch = getChapters(getBook())[st.chIdx];
     if (!ch || !ch.paragraphs || !ch.paragraphs.length) return;
     readAlongActive = true;
     activeParaIdx = typeof startIdx === "number" ? startIdx : 0;
@@ -685,69 +697,6 @@
     render();
   }
 
-  async function loadFullGutenbergBook() {
-    const book = getBook();
-    if (loadingFullBook) return;
-    loadingFullBook = true;
-    render();
-    try {
-      const gutUrl = `https://www.gutenberg.org/cache/epub/${book.gutenbergId}/pg${book.gutenbergId}.txt`;
-      let raw = "";
-      const endpoints = [
-        !window.MADAR_IS_STATIC ? `/api/novel_text?id=${book.gutenbergId}` : "",
-        `https://api.allorigins.win/raw?url=${encodeURIComponent(gutUrl)}`,
-        `https://corsproxy.io/?${encodeURIComponent(gutUrl)}`
-      ].filter(Boolean);
-      for (const ep of endpoints) {
-        try {
-          const r = await fetch(ep);
-          if (r.ok) {
-            const txt = await r.text();
-            if (txt && txt.length > 15000) { raw = txt; break; }
-          }
-        } catch (_) {}
-      }
-      if (!raw) throw new Error("تعذر جلب النص الكامل من Project Gutenberg حالياً");
-      const sIdx = raw.indexOf("*** START OF");
-      if (sIdx > -1) raw = raw.slice(raw.indexOf("\n", sIdx) + 1);
-      const eIdx = raw.indexOf("*** END OF");
-      if (eIdx > -1) raw = raw.slice(0, eIdx);
-      const parts = raw.split(/\n(?=(?:CHAPTER\s+[IVXLCDM\d]+|BOOK\s+[A-Z]+|PART\s+[IVXLCDM\d]+))/i).filter((c) => c.trim().length > 400);
-      const parsed = [];
-      const curatedCount = book.chapters.length;
-      book.chapters.forEach((c) => parsed.push(c));
-      parts.slice(curatedCount, 140).forEach((chunk, i) => {
-        const lines = chunk.trim().split(/\r?\n/);
-        const heading = (lines[0] || `Chapter ${curatedCount + i + 1}`).trim().slice(0, 72);
-        const body = lines.slice(1).join("\n").trim();
-        const paras = body.split(/\n\s*\n/).map((p) => p.replace(/\s+/g, " ").trim()).filter((p) => p.length > 25).slice(0, 28);
-        if (!paras.length) return;
-        const wc = paras.join(" ").split(/\s+/).length;
-        parsed.push({
-          id: `${book.id}_g_${curatedCount + i + 1}`,
-          part: book.title,
-          num: curatedCount + i + 1,
-          title: heading,
-          titleAr: `الفصل ${curatedCount + i + 1} من ${book.titleAr}`,
-          img: book.coverImg,
-          imgCaption: `${book.title} — ${heading}`,
-          readMin: Math.max(3, Math.round(wc / 180)),
-          pages: Math.max(2, Math.round(wc / 260)),
-          summaryAr: "فصل كامل من النص الأصلي (Project Gutenberg) — اضغط أي كلمة للترجمة والنطق، أو اضغط «🌍 ترجم الفقرة» لأي فقرة!",
-          paragraphs: paras.map((en) => ({ en, ar: "" })),
-          quiz: []
-        });
-      });
-      dynamicBooks[book.id] = parsed;
-      toast(`📚 تم تحميل ${parsed.length} فصل كامل من «${book.title}» بنجاح!`, "ok");
-    } catch (err) {
-      toast(`⚠️ ${err.message || "تعذر تحميل باقي الفصول الآن"}`, "warn");
-    } finally {
-      loadingFullBook = false;
-      render();
-    }
-  }
-
   function renderFiligree(color) {
     return `<div style="display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0;opacity:0.78;color:${color};" aria-hidden="true">
       <span style="height:1px;width:54px;background:linear-gradient(90deg,transparent,${color});"></span>
@@ -756,18 +705,102 @@
     </div>`;
   }
 
-  function renderDrawerPanel(book, chapters, th) {
+  function renderDrawerPanel(book, chapters, ch, c1Words, th) {
     if (!drawerMode) return "";
+    if (drawerMode === "shelf") {
+      const filtered = BOOKS.filter((b) => st.diffFilter === "all" || b.cefr === st.diffFilter);
+      const totalChAll = BOOKS.reduce((acc, b) => acc + b.totalChaptersHint, 0);
+      return `
+        <div class="pro-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <div>
+              <strong style="font-size:1rem;">📊 فهرس الروايات الـ 10 من حيث الصعوبة (${totalChAll} فصل كامل محمّل بثيماته!)</strong>
+              <div style="font-size:0.76rem;color:${th.muted};">مرتّبة تصاعدياً من الأسهل <strong>(B1)</strong> إلى الأعلى أدبياً <strong>(C2)</strong> — كل رواية تفتح تلقائياً بثيمها الخاص وبكامل فصولها!</div>
+            </div>
+            <button type="button" class="mini" onclick="QREADER.setDrawer('')">✕ إغلاق</button>
+          </div>
+
+          <!-- DIFFICULTY FILTER PILLS -->
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+            ${[
+              ["all", `🌍 الكل (${BOOKS.length} روايات • ${totalChAll} فصل)`],
+              ["B1", "🟢 B1 تمهيدي (2)"],
+              ["B2", "🔵 B2 متوسط عالٍ — مرحلتك (3)"],
+              ["C1", "🟠 C1 متقدم — هدفك (3)"],
+              ["C2", "🟣 C2 قمة الأدب (2)"]
+            ].map(([k, lbl]) => `<button type="button" class="${st.diffFilter === k ? "navy" : "mini"}" onclick="QREADER.setDiffFilter('${k}')">${lbl}</button>`).join("")}
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:12px;">
+            ${filtered.map((b) => {
+              const bTheme = THEMES[b.defaultTheme] || THEMES.parchment;
+              const diffColor = b.cefr === "B1" ? "#10b981" : (b.cefr === "B2" ? "#3b82f6" : (b.cefr === "C1" ? "#f59e0b" : "#a855f7"));
+              return `
+                <div onclick="QREADER.selectBook('${b.id}')" style="cursor:pointer;border-radius:15px;overflow:hidden;background:${th.bg};border:2px solid ${b.id === book.id ? th.accent : th.border};display:flex;flex-direction:column;">
+                  <div style="height:126px;overflow:hidden;position:relative;">
+                    <img src="${esc(b.coverImg)}" alt="${esc(b.title)}" style="width:100%;height:100%;object-fit:cover;display:block;" loading="lazy" />
+                    <span style="position:absolute;top:8px;left:8px;background:${diffColor};color:#fff;padding:3px 9px;border-radius:99px;font-size:0.7rem;font-weight:900;box-shadow:0 2px 8px rgba(0,0,0,0.35);">#${b.diffRank} • ${b.cefr} (${b.diffScore}/10)</span>
+                    <span style="position:absolute;top:8px;right:8px;background:rgba(10,15,28,0.82);color:#fef08a;padding:3px 8px;border-radius:99px;font-size:0.68rem;font-weight:800;">📚 ${b.totalChaptersHint} فصل</span>
+                    <span style="position:absolute;bottom:8px;left:8px;background:${bTheme.bg};color:${bTheme.ink};border:1.5px solid ${bTheme.accent};padding:2px 8px;border-radius:99px;font-size:0.68rem;font-weight:800;">🎨 ثيم: ${esc(bTheme.name)}</span>
+                  </div>
+                  <div style="padding:11px 12px;flex:1;display:flex;flex-direction:column;gap:4px;">
+                    <div style="font-weight:900;font-size:0.92rem;direction:ltr;text-align:left;">${esc(b.title)}</div>
+                    <div style="font-size:0.82rem;color:${th.accent};font-weight:800;">${esc(b.titleAr)} — ${esc(b.authorAr)}</div>
+                    <div style="height:5px;border-radius:99px;background:rgba(148,163,184,0.22);overflow:hidden;margin:3px 0;">
+                      <div style="height:100%;width:${b.diffScore * 10}%;background:${diffColor};"></div>
+                    </div>
+                    <div style="font-size:0.74rem;color:${th.muted};line-height:1.55;">${esc(b.whyAr)}</div>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+    if (drawerMode === "c1list") {
+      return `
+        <div class="pro-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.accent};margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <div>
+              <strong style="font-size:0.98rem;">✨ جميع كلمات C1/C2 المستخرَجة من هذا الفصل (${c1Words.length} كلمة)</strong>
+              <div style="font-size:0.76rem;color:${th.muted};">مُدمجة مع بنك Oxford 5000 C1 + المعجم الأدبي الكلاسيكي — اضغط 🔊 للنطق أو احفظها كلها في SRS!</div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="navy mini" onclick="QREADER.saveAllC1()">⭐ احفظ الكل في SRS (${c1Words.length})</button>
+              <button type="button" class="mini" onclick="QREADER.setDrawer('')">✕ إغلاق</button>
+            </div>
+          </div>
+          ${c1Words.length ? `
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;max-height:330px;overflow-y:auto;">
+              ${c1Words.map((w) => `
+                <div style="padding:10px 12px;border-radius:12px;background:${th.bg};border:1px solid ${th.border};display:flex;flex-direction:column;gap:4px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                    <strong style="font-family:${getFont().css};font-size:0.96rem;direction:ltr;">${esc(w.word)}</strong>
+                    <span class="mini-pill" style="background:${th.accent};color:#09111f;font-weight:900;font-size:0.68rem;">${esc(w.level)}</span>
+                  </div>
+                  <div style="font-size:0.84rem;font-weight:700;color:${th.accent};">${esc(w.ar)}</div>
+                  <div style="font-size:0.72rem;color:${th.muted};direction:ltr;text-align:left;">${esc(w.note)}</div>
+                  <div style="display:flex;gap:5px;margin-top:4px;">
+                    <button type="button" class="mini" style="font-size:0.72rem;" onclick="QREADER.speakWord('${esc(w.word).replace(/'/g, "\\'")}')">🔊 نطق</button>
+                    <button type="button" class="mini" style="font-size:0.72rem;" onclick="QREADER.saveWord('${esc(w.word).replace(/'/g, "\\'")}','${esc(w.ar).replace(/'/g, "\\'")}')">⭐ SRS</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          ` : `<div style="font-size:0.84rem;color:${th.muted};">لم تُرصد كلمات من القائمة في هذا الفصل القصير — اضغط على أي كلمة داخل النص للترجمة الفورية!</div>`}
+        </div>
+      `;
+    }
     if (drawerMode === "design") {
       return `
         <div class="pro-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};margin-bottom:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-            <strong style="font-size:0.96rem;">🎨 استوديو الثيمات والخطوط وتخطيط الكتاب (Grand Old Books Style)</strong>
+            <strong style="font-size:0.96rem;">🎨 استوديو الثيمات والخطوط وتخطيط الكتاب</strong>
             <button type="button" class="mini" onclick="QREADER.setDrawer('')">✕ إغلاق</button>
           </div>
-
           <div style="margin-bottom:12px;">
-            <div style="font-size:0.78rem;font-weight:700;margin-bottom:6px;color:${th.muted};">1) اختر ثيم الكتاب (6 ثيمات فاخرة):</div>
+            <div style="font-size:0.78rem;font-weight:700;margin-bottom:6px;color:${th.muted};">1) اختر ثيم الكتاب (أو اتركه يتغيّر تلقائياً حسب ثيم كل رواية!):</div>
             <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;">
               ${Object.values(THEMES).map((t) => `
                 <button type="button" onclick="QREADER.setTheme('${t.id}')" style="display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:12px;cursor:pointer;background:${t.bg};color:${t.ink};border:2px solid ${st.theme === t.id ? t.accent : t.border};font-weight:700;font-size:0.8rem;">
@@ -777,57 +810,31 @@
               `).join("")}
             </div>
           </div>
-
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
             <div>
-              <div style="font-size:0.78rem;font-weight:700;margin-bottom:6px;color:${th.muted};">2) شكل وتخطيط القراءة:</div>
+              <div style="font-size:0.78rem;font-weight:700;margin-bottom:6px;color:${th.muted};">2) تخطيط الصفحة:</div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button type="button" class="${st.layout === "single" ? "navy" : "mini"}" onclick="QREADER.setLayout('single')">📖 صفحة كتاب واحدة (Drop Cap)</button>
-                <button type="button" class="${st.layout === "spread" ? "navy" : "mini"}" onclick="QREADER.setLayout('spread')">📑 صفحتان متقابلتان (EN | AR)</button>
-                <button type="button" class="${st.layout === "cinema" ? "navy" : "mini"}" onclick="QREADER.setLayout('cinema')">🎬 وضع السينما الصوتي</button>
+                <button type="button" class="${st.layout === "single" ? "navy" : "mini"}" onclick="QREADER.setLayout('single')">📖 صفحة كتاب</button>
+                <button type="button" class="${st.layout === "spread" ? "navy" : "mini"}" onclick="QREADER.setLayout('spread')">📑 صفحتان EN|AR</button>
+                <button type="button" class="${st.layout === "cinema" ? "navy" : "mini"}" onclick="QREADER.setLayout('cinema')">🎬 سينما صوتية</button>
               </div>
             </div>
             <div>
-              <div style="font-size:0.78rem;font-weight:700;margin-bottom:6px;color:${th.muted};">3) نوع الخط الأدبي:</div>
+              <div style="font-size:0.78rem;font-weight:700;margin-bottom:6px;color:${th.muted};">3) الخط الأدبي:</div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
                 ${Object.values(FONTS).map((f) => `<button type="button" class="${st.font === f.id ? "navy" : "mini"}" style="font-family:${f.css};" onclick="QREADER.setFont('${f.id}')">${esc(f.label.split(" ")[0])}</button>`).join("")}
               </div>
             </div>
             <div>
-              <div style="font-size:0.78rem;font-weight:700;margin-bottom:6px;color:${th.muted};">4) الحجم والتباعد والعرض:</div>
+              <div style="font-size:0.78rem;font-weight:700;margin-bottom:6px;color:${th.muted};">4) الحجم والتباعد:</div>
               <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
                 <button type="button" class="mini" onclick="QREADER.stepFont(-0.08)">A-</button>
                 <span style="font-size:0.78rem;font-weight:700;">${Math.round(st.fontSize * 100)}%</span>
                 <button type="button" class="mini" onclick="QREADER.stepFont(0.08)">A+</button>
-                <button type="button" class="mini" onclick="QREADER.cycleLineHeight()">↕ تباعد ${st.lineHeight}</button>
-                <button type="button" class="mini" onclick="QREADER.cycleWidth()">↔ عرض ${st.pageWidth}px</button>
+                <button type="button" class="mini" onclick="QREADER.cycleLineHeight()">↕ ${st.lineHeight}</button>
+                <button type="button" class="mini" onclick="QREADER.cycleWidth()">↔ ${st.pageWidth}px</button>
               </div>
             </div>
-          </div>
-        </div>
-      `;
-    }
-    if (drawerMode === "shelf") {
-      return `
-        <div class="pro-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};margin-bottom:14px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-            <strong style="font-size:0.96rem;">🏛️ رفّ المكتبة المصوّرة (7 روائع عالمية برسومات أصلية)</strong>
-            <button type="button" class="mini" onclick="QREADER.setDrawer('')">✕ إغلاق</button>
-          </div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;">
-            ${BOOKS.map((b) => `
-              <div onclick="QREADER.selectBook('${b.id}')" style="cursor:pointer;border-radius:14px;overflow:hidden;background:${th.bg};border:2px solid ${b.id === book.id ? th.accent : th.border};transition:transform 0.16s;">
-                <div style="height:118px;overflow:hidden;position:relative;">
-                  <img src="${esc(b.coverImg)}" alt="${esc(b.title)}" style="width:100%;height:100%;object-fit:cover;display:block;" loading="lazy" />
-                  <span style="position:absolute;top:8px;left:8px;background:rgba(10,15,28,0.78);color:#fef08a;padding:2px 8px;border-radius:99px;font-size:0.68rem;font-weight:800;">${esc(b.level)} • ${esc(b.audioHrs)}</span>
-                </div>
-                <div style="padding:10px 12px;">
-                  <div style="font-weight:800;font-size:0.9rem;direction:ltr;text-align:left;">${esc(b.title)}</div>
-                  <div style="font-size:0.78rem;color:${th.accent};font-weight:700;">${esc(b.titleAr)}</div>
-                  <div style="font-size:0.72rem;color:${th.muted};margin-top:2px;">${esc(b.authorAr)} • ${esc(b.year)}</div>
-                </div>
-              </div>
-            `).join("")}
           </div>
         </div>
       `;
@@ -836,16 +843,15 @@
       return `
         <div class="pro-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};margin-bottom:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-            <strong style="font-size:0.96rem;">📑 فهرس الفصول (${esc(book.title)} — ${chapters.length} فصل محمّل)</strong>
+            <strong style="font-size:0.96rem;">📑 فهرس فصول «${esc(book.titleAr)}» (${chapters.length} فصل جاهز محلياً)</strong>
             <button type="button" class="mini" onclick="QREADER.setDrawer('')">✕ إغلاق</button>
           </div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;max-height:320px;overflow-y:auto;">
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;max-height:340px;overflow-y:auto;">
             ${chapters.map((c, idx) => `
-              <button type="button" onclick="QREADER.selectChapter(${idx})" style="display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:12px;text-align:right;cursor:pointer;background:${idx === st.chIdx ? th.arBg : th.bg};color:${th.ink};border:1.5px solid ${idx === st.chIdx ? th.accent : th.border};">
-                ${c.img ? `<img src="${esc(c.img)}" alt="" style="width:48px;height:36px;object-fit:cover;border-radius:7px;flex:0 0 auto;" />` : ""}
+              <button type="button" onclick="QREADER.selectChapter(${idx})" style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:11px;text-align:right;cursor:pointer;background:${idx === st.chIdx ? th.arBg : th.bg};color:${th.ink};border:1.5px solid ${idx === st.chIdx ? th.accent : th.border};">
                 <div style="min-width:0;flex:1;">
-                  <div style="font-size:0.72rem;color:${th.accent};font-weight:700;">${st.doneChapters[book.id + ":" + c.id] ? "✅ " : ""}${esc(c.part)} • Ch.${c.num} (${c.readMin} min · ${c.pages}p)</div>
-                  <div style="font-weight:800;font-size:0.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:left;">${esc(c.title)}</div>
+                  <div style="font-size:0.72rem;color:${th.accent};font-weight:700;">${st.doneChapters[book.id + ":" + c.id] ? "✅ " : ""}Ch.${c.num} • ${c.readMin}m · ${c.pages}p</div>
+                  <div style="font-weight:800;font-size:0.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:left;">${esc(c.title)}</div>
                 </div>
               </button>
             `).join("")}
@@ -866,7 +872,7 @@
               ${chars.map((c) => `
                 <div style="padding:14px;border-radius:14px;background:${th.bg};border:1.5px solid ${selectedChar === c.id ? th.accent : th.border};display:flex;flex-direction:column;gap:8px;">
                   <div style="display:flex;align-items:center;gap:12px;">
-                    <img src="${esc(c.img)}" alt="${esc(c.name)}" style="width:68px;height:68px;border-radius:999px;object-fit:cover;border:2.5px solid ${th.accent};box-shadow:0 4px 14px rgba(0,0,0,0.22);flex:0 0 auto;" />
+                    <img src="${esc(c.img)}" alt="${esc(c.name)}" style="width:68px;height:68px;border-radius:999px;object-fit:cover;border:2.5px solid ${th.accent};flex:0 0 auto;" />
                     <div>
                       <div style="font-weight:900;font-size:0.92rem;direction:ltr;text-align:left;">${esc(c.name)}</div>
                       <div style="font-size:0.82rem;color:${th.accent};font-weight:700;">${esc(c.nameAr)}</div>
@@ -880,7 +886,7 @@
                 </div>
               `).join("")}
             </div>
-          ` : `<div style="font-size:0.84rem;color:${th.muted};">موسوعة الشخصيات المصوّرة متوفرة بالكامل لرواية «الحرب والسلام» — واضغط على أي كلمة أو شخصية داخل النص للترجمة والنطق الفوري!</div>`}
+          ` : `<div style="font-size:0.84rem;color:${th.muted};">اضغط على أي كلمة أو شخصية داخل النص للترجمة والنطق الفوري!</div>`}
         </div>
       `;
     }
@@ -893,7 +899,7 @@
             <button type="button" class="mini" onclick="QREADER.setDrawer('')">✕ إغلاق</button>
           </div>
           ${items.length ? items.map(([k, h]) => `
-            <div style="padding:10px 12px;border-radius:11px;background:${th.bg};border-inline-start:4px solid ${h.color === "emerald" ? "#10b981" : (h.color === "rose" ? "#f43f5e" : "#eab308")};margin-bottom:8px;">
+            <div style="padding:10px 12px;border-radius:11px;background:${th.bg};border-inline-start:4px solid ${h.color === "emerald" ? "#10b981" : "#eab308"};margin-bottom:8px;">
               <div style="font-size:0.72rem;color:${th.muted};margin-bottom:4px;">${esc(h.bookTitle)} • ${esc(h.chTitle)}</div>
               <div style="font-family:${getFont().css};font-size:0.88rem;direction:ltr;text-align:left;line-height:1.6;">“${esc(h.text)}...”</div>
               ${h.ar ? `<div style="font-size:0.8rem;margin-top:4px;opacity:0.86;">${esc(h.ar)}</div>` : ""}
@@ -902,7 +908,7 @@
                 <button type="button" class="mini" onclick="QREADER.deleteHighlight('${esc(k)}')">🗑️ حذف</button>
               </div>
             </div>
-          `).join("") : `<div style="font-size:0.84rem;color:${th.muted};">لم تظلّل أي فقرة بعد — اضغط على زر <strong>🖍️</strong> بجانب أي فقرة لحفظها هنا!</div>`}
+          `).join("") : `<div style="font-size:0.84rem;color:${th.muted};">اضغط <strong>🖍️</strong> بجانب أي فقرة لحفظ اقتباسك هنا!</div>`}
         </div>
       `;
     }
@@ -914,11 +920,16 @@
     const host = hostEl;
     if (!host) return;
     const book = getBook();
+    // Auto-load the complete pre-cached JSON chapters silently in background on first open!
+    if (!loadedFullBooks[book.id] && loadingBookId !== book.id) {
+      ensureFullBookLoaded(book, true);
+    }
     const chapters = getChapters(book);
     if (st.chIdx >= chapters.length) st.chIdx = 0;
     const ch = chapters[st.chIdx];
     const th = getTheme();
     const font = getFont();
+    const c1Words = extractChapterC1Words(ch);
     const doneKey = `${book.id}:${ch.id}`;
     const isDone = Boolean(st.doneChapters[doneKey]);
     const doneCount = Object.keys(st.doneChapters).filter((k) => k.startsWith(book.id + ":") && st.doneChapters[k]).length;
@@ -927,43 +938,42 @@
     const hlCount = Object.keys(st.highlights || {}).length;
 
     host.innerHTML = `
-      <!-- TOP READING PROGRESS RIBBON -->
       <div style="height:4px;border-radius:99px;background:rgba(148,163,184,0.2);overflow:hidden;margin-bottom:10px;">
         <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,${th.accent},#10b981);transition:width 0.3s;"></div>
       </div>
 
-      <!-- GRAND OLD BOOKS × MADAR EDITORIAL TOOLBAR -->
+      <!-- EDITORIAL HEADER & NAVIGATION TOOLBAR -->
       <div class="pro-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};margin-bottom:12px;padding:12px 14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
           <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-            <img src="${esc(ch.img || book.coverImg)}" alt="" style="width:44px;height:44px;border-radius:10px;object-fit:cover;border:1.5px solid ${th.accent};flex:0 0 auto;" />
+            <img src="${esc(ch.img || book.coverImg)}" alt="" style="width:46px;height:46px;border-radius:10px;object-fit:cover;border:2px solid ${th.accent};flex:0 0 auto;" />
             <div style="min-width:0;">
-              <div style="font-size:0.72rem;color:${th.accent};font-weight:800;letter-spacing:0.04em;">GRAND OLD BOOKS EDITION • ${esc(book.level)} • ${esc(book.audioHrs)}</div>
-              <div style="font-weight:900;font-size:1.02rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(book.title)} — ${esc(book.titleAr)}</div>
+              <div style="font-size:0.72rem;color:${th.accent};font-weight:800;">${esc(book.diffBadge)} • ${chapters.length} فصل جاهز • ${esc(book.audioHrs)}</div>
+              <div style="font-weight:900;font-size:1.04rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(book.title)} — ${esc(book.titleAr)}</div>
             </div>
           </div>
 
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            <button type="button" class="${drawerMode === "shelf" ? "navy" : "mini"}" onclick="QREADER.setDrawer('shelf')">🏛️ المكتبة (${BOOKS.length})</button>
+            <button type="button" class="${drawerMode === "shelf" ? "navy" : "mini"}" onclick="QREADER.setDrawer('shelf')">📊 فهرس الصعوبة والمكتبة (10 روايات)</button>
             <button type="button" class="${drawerMode === "toc" ? "navy" : "mini"}" onclick="QREADER.setDrawer('toc')">📑 الفصول (${chapters.length})</button>
-            <button type="button" class="${drawerMode === "chars" ? "navy" : "mini"}" onclick="QREADER.setDrawer('chars')">👥 الشخصيات${chars.length ? ` (${chars.length})` : ""}</button>
-            <button type="button" class="${drawerMode === "design" ? "navy" : "mini"}" onclick="QREADER.setDrawer('design')">🎨 الثيمات والخط (${esc(th.name)})</button>
-            <button type="button" class="${drawerMode === "highlights" ? "navy" : "mini"}" onclick="QREADER.setDrawer('highlights')">🖍️ التظليلات (${hlCount})</button>
-            <button type="button" class="mini" onclick="QREADER.loadFullBook()" ${loadingFullBook ? "disabled" : ""}>${loadingFullBook ? "⏳ جاري التحميل..." : `📥 كل الفصول (${book.totalChaptersHint}+)`}</button>
+            <button type="button" class="${drawerMode === "c1list" ? "navy" : "mini"}" onclick="QREADER.setDrawer('c1list')">✨ كلمات C1 بالفصل (${c1Words.length})</button>
+            ${chars.length ? `<button type="button" class="${drawerMode === "chars" ? "navy" : "mini"}" onclick="QREADER.setDrawer('chars')">👥 الشخصيات (${chars.length})</button>` : ""}
+            <button type="button" class="${drawerMode === "design" ? "navy" : "mini"}" onclick="QREADER.setDrawer('design')">🎨 الثيم (${esc(th.name)})</button>
+            <button type="button" class="${drawerMode === "highlights" ? "navy" : "mini"}" onclick="QREADER.setDrawer('highlights')">🖍️ (${hlCount})</button>
           </div>
         </div>
 
-        <!-- QUICK AUDIO + LAYOUT + TRANSLATION STRIP -->
+        <!-- QUICK CONTROLS: PHONON AUDIO + INLINE C1 CLARIFIER + THEME SWATCHES + LAYOUTS -->
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid ${th.border};">
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
             ${readAlongActive
-              ? `<button type="button" class="navy mini" style="background:#dc2626;" onclick="QREADER.stopReadAlong()">⏹️ إيقاف القراءة الصوتية</button>`
-              : `<button type="button" class="navy mini" onclick="QREADER.startReadAlong(0)">🎙️ استمع للفصل (Gradium Phonon 24kHz)</button>`}
-            <button type="button" class="mini" onclick="QREADER.cycleRate()">⚡ ${st.readRate}×</button>
+              ? `<button type="button" class="navy mini" style="background:#dc2626;" onclick="QREADER.stopReadAlong()">⏹️ إيقاف الاستماع</button>`
+              : `<button type="button" class="navy mini" onclick="QREADER.startReadAlong(0)">🎙️ استمع (Phonon 24kHz)</button>`}
+            <button type="button" class="${st.showC1Inline ? "navy" : "mini"}" onclick="QREADER.toggleC1Inline()">✨ توضيح C1 داخل النص: ${st.showC1Inline ? "مفعّل" : "مغلق"}</button>
             <button type="button" class="mini" onclick="QREADER.toggleAr()">${st.showAr ? "🌍 العربية: ظاهرة" : "🌍 العربية: مخفية"}</button>
+            <button type="button" class="mini" onclick="QREADER.cycleRate()">⚡ ${st.readRate}×</button>
           </div>
           <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
-            <!-- Inline Quick Theme Swatch Dots -->
             ${Object.values(THEMES).map((t) => `<button type="button" title="${esc(t.name)}" onclick="QREADER.setTheme('${t.id}')" style="width:22px;height:22px;border-radius:999px;background:${t.swatch};border:2.5px solid ${st.theme === t.id ? t.accent : "rgba(148,163,184,0.5)"};cursor:pointer;padding:0;box-shadow:${st.theme === t.id ? "0 0 0 2px " + t.accent : "none"};"></button>`).join("")}
             <span style="opacity:0.4;margin:0 2px;">|</span>
             <button type="button" class="${st.layout === "single" ? "navy" : "mini"}" style="padding:5px 9px;" title="صفحة كتاب" onclick="QREADER.setLayout('single')">📖</button>
@@ -973,9 +983,9 @@
         </div>
       </div>
 
-      ${renderDrawerPanel(book, chapters, th)}
+      ${renderDrawerPanel(book, chapters, ch, c1Words, th)}
 
-      <!-- LIVE CLICK-ANY-WORD C1 INSPECTOR -->
+      <!-- LIVE CLICK-ANY-WORD INSPECTOR -->
       ${selectedWord ? `
         <div class="pro-card" style="background:${th.surface};color:${th.ink};border:2px solid ${th.accent};margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
           <div>
@@ -993,13 +1003,12 @@
         </div>
       ` : ""}
 
-      <!-- ==================== MAIN BOOK READING EXPERIENCE ==================== -->
+      <!-- MAIN BOOK READING EXPERIENCE -->
       ${st.layout === "cinema" ? `
-        <!-- CINEMA AUDIO-BOOK FOCUS MODE -->
-        <div class="pro-card" style="background:linear-gradient(180deg,rgba(6,13,28,0.86),rgba(6,13,28,0.96)),url('${esc(ch.img || book.coverImg)}') center/cover no-repeat;color:#f8fafc;border:2px solid ${th.accent};border-radius:22px;padding:34px clamp(18px,4vw,48px);text-align:center;margin-bottom:14px;box-shadow:0 22px 60px rgba(0,0,0,0.45);">
+        <div class="pro-card" style="background:linear-gradient(180deg,rgba(6,13,28,0.86),rgba(6,13,28,0.96)),url('${esc(ch.img || book.coverImg)}') center/cover no-repeat;color:#f8fafc;border:2px solid ${th.accent};border-radius:22px;padding:34px clamp(18px,4vw,48px);text-align:center;margin-bottom:14px;">
           <div style="font-size:0.78rem;color:#fef08a;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:8px;">🎬 CINEMA FOCUS • ${esc(ch.part)} • CHAPTER ${ch.num}: ${esc(ch.title)}</div>
           ${renderFiligree("#eab308")}
-          <div style="max-width:760px;margin:20px auto;font-family:${font.css};font-size:${Math.min(1.55, st.fontSize + 0.2)}rem;line-height:1.9;direction:ltr;text-align:left;background:rgba(15,23,42,0.55);padding:24px 26px;border-radius:16px;border:1px solid rgba(234,179,8,0.35);">
+          <div style="max-width:780px;margin:20px auto;font-family:${font.css};font-size:${Math.min(1.55, st.fontSize + 0.2)}rem;line-height:1.95;direction:ltr;text-align:left;background:rgba(15,23,42,0.55);padding:24px 26px;border-radius:16px;border:1px solid rgba(234,179,8,0.35);">
             ${renderClickableWords((ch.paragraphs[cinemaIdx] || ch.paragraphs[0]).en, cinemaIdx === 0, THEMES.midnight)}
           </div>
           ${st.showAr && (ch.paragraphs[cinemaIdx] || ch.paragraphs[0]).ar ? `
@@ -1008,23 +1017,21 @@
             </div>
           ` : ""}
           <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;align-items:center;">
-            <button type="button" class="mini" style="background:rgba(255,255,255,0.12);color:#fff;" onclick="QREADER.stepCinema(-1)" ${cinemaIdx <= 0 ? "disabled" : ""}>◀ الفقرة السابقة</button>
-            <button type="button" class="navy" style="background:linear-gradient(135deg,#b45309,#eab308);color:#09111f;font-weight:900;" onclick="QREADER.startReadAlong(${cinemaIdx})">🎙️ نطق هذه الفقرة (Phonon)</button>
+            <button type="button" class="mini" style="background:rgba(255,255,255,0.12);color:#fff;" onclick="QREADER.stepCinema(-1)" ${cinemaIdx <= 0 ? "disabled" : ""}>◀ السابقة</button>
+            <button type="button" class="navy" style="background:linear-gradient(135deg,#b45309,#eab308);color:#09111f;font-weight:900;" onclick="QREADER.startReadAlong(${cinemaIdx})">🎙️ نطق الفقرة (Phonon)</button>
             <span style="font-size:0.8rem;opacity:0.85;">فقرة ${cinemaIdx + 1} / ${ch.paragraphs.length}</span>
-            <button type="button" class="mini" style="background:rgba(255,255,255,0.12);color:#fff;" onclick="QREADER.stepCinema(1)" ${cinemaIdx >= ch.paragraphs.length - 1 ? "disabled" : ""}>الفقرة التالية ▶</button>
+            <button type="button" class="mini" style="background:rgba(255,255,255,0.12);color:#fff;" onclick="QREADER.stepCinema(1)" ${cinemaIdx >= ch.paragraphs.length - 1 ? "disabled" : ""}>التالية ▶</button>
           </div>
         </div>
       ` : `
-        <!-- HEIRLOOM ILLUSTRATED BOOK PAGE (SINGLE OR TWO-PAGE SPREAD) -->
         <article class="pro-card" style="background:${th.bg};color:${th.ink};border:1.5px solid ${th.border};border-radius:20px;overflow:hidden;padding:0;margin-bottom:14px;box-shadow:0 18px 46px rgba(0,0,0,${th.isDark ? "0.42" : "0.09"});">
-          <!-- CHAPTER HERO MUSEUM OIL PAINTING -->
           ${ch.img ? `
             <figure style="margin:0;position:relative;overflow:hidden;border-bottom:2px solid ${th.border};">
-              <img src="${esc(ch.img)}" alt="${esc(ch.title)}" style="width:100%;max-height:420px;object-fit:cover;display:block;" />
-              <div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(8,12,20,0.78) 100%);pointer-events:none;"></div>
+              <img src="${esc(ch.img)}" alt="${esc(ch.title)}" style="width:100%;max-height:410px;object-fit:cover;display:block;" />
+              <div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 52%,rgba(8,12,20,0.8) 100%);pointer-events:none;"></div>
               <figcaption style="position:absolute;bottom:14px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;color:#f8fafc;">
                 <div style="text-align:left;direction:ltr;">
-                  <div style="font-size:0.74rem;letter-spacing:0.12em;text-transform:uppercase;color:#fef08a;font-weight:800;">${esc(ch.part)} • Chapter ${ch.num} • ${ch.readMin} min · ${ch.pages} pages</div>
+                  <div style="font-size:0.74rem;letter-spacing:0.1em;text-transform:uppercase;color:#fef08a;font-weight:800;">${esc(ch.part)} • Chapter ${ch.num} • ${ch.readMin} min · ${ch.pages} pages • ${esc(book.cefr)}</div>
                   <div style="font-family:'Source Serif 4','Amiri',Georgia,serif;font-size:clamp(1.3rem,2.5vw,1.9rem);font-weight:700;text-shadow:0 2px 12px rgba(0,0,0,0.55);">${esc(ch.title)}</div>
                 </div>
                 <div style="font-size:0.74rem;opacity:0.88;max-width:340px;text-align:left;direction:ltr;">${esc(ch.imgCaption || "")}</div>
@@ -1033,17 +1040,31 @@
           ` : ""}
 
           <div style="padding:26px clamp(16px,4vw,44px) 32px;">
-            <!-- EDITORIAL CHAPTER TITLE & SUMMARY -->
-            <header style="text-align:center;max-width:720px;margin:0 auto 20px;">
+            <header style="text-align:center;max-width:740px;margin:0 auto 18px;">
               <div style="font-size:0.95rem;font-weight:800;color:${th.accent};">${esc(ch.titleAr)}</div>
               <p style="font-size:0.84rem;color:${th.muted};line-height:1.75;margin:6px 0 0;">${esc(ch.summaryAr)}</p>
               ${renderFiligree(th.accent)}
             </header>
 
-            <!-- INLINE CHARACTER PORTRAIT MEDALLIONS (GRAND OLD BOOKS VISUAL GLOSSARY!) -->
+            <!-- CHAPTER C1 SPOTLIGHT STRIP -->
+            ${c1Words.length ? `
+              <div style="max-width:${st.layout === "spread" ? 1120 : st.pageWidth}px;margin:0 auto 18px;padding:11px 14px;border-radius:14px;background:${th.surface};border:1px solid ${th.accent};">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+                  <strong style="font-size:0.82rem;color:${th.accent};">✨ كلمات C1/C2 في هذا الفصل (${c1Words.length} كلمة — اضغط لأي كلمة للنطق والتفاصيل):</strong>
+                  <div style="display:flex;gap:6px;">
+                    <button type="button" class="mini" style="font-size:0.74rem;" onclick="QREADER.setDrawer('c1list')">📋 عرض البطاقات كاملة</button>
+                    <button type="button" class="navy mini" style="font-size:0.74rem;" onclick="QREADER.saveAllC1()">⭐ حفظ الكل في SRS</button>
+                  </div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;direction:ltr;">
+                  ${c1Words.slice(0, 18).map((w) => `<button type="button" class="mini" style="font-size:0.75rem;background:${th.bg};color:${th.ink};border-color:${th.border};" onclick="QREADER.inspectWord('${esc(w.word).replace(/'/g, "\\'")}')"><strong>${esc(w.word)}</strong> <span style="color:${th.accent};font-family:'IBM Plex Sans Arabic',sans-serif;">${esc(w.ar.split("/")[0].trim())}</span></button>`).join("")}
+                </div>
+              </div>
+            ` : ""}
+
             ${chars.length ? `
-              <div style="max-width:${st.layout === "spread" ? 1080 : st.pageWidth}px;margin:0 auto 22px;padding:12px 14px;border-radius:14px;background:${th.surface};border:1px solid ${th.border};display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-                <span style="font-size:0.78rem;font-weight:800;color:${th.accent};">👥 شخصيات هذا الفصل (اضغط للتفاصيل):</span>
+              <div style="max-width:${st.layout === "spread" ? 1120 : st.pageWidth}px;margin:0 auto 20px;padding:11px 14px;border-radius:14px;background:${th.surface};border:1px solid ${th.border};display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+                <span style="font-size:0.78rem;font-weight:800;color:${th.accent};">👥 شخصيات الفصل:</span>
                 <div style="display:flex;gap:10px;flex-wrap:wrap;">
                   ${chars.map((c) => `
                     <button type="button" onclick="QREADER.openChar('${c.id}')" style="display:inline-flex;align-items:center;gap:7px;padding:4px 10px 4px 5px;border-radius:999px;background:${th.bg};color:${th.ink};border:1px solid ${th.border};cursor:pointer;font-size:0.78rem;font-weight:700;">
@@ -1055,14 +1076,12 @@
               </div>
             ` : ""}
 
-            <!-- BOOK BODY: SINGLE HEIRLOOM PAGE OR TWO-PAGE OPEN BILINGUAL SPREAD -->
+            <!-- BOOK PARAGRAPHS -->
             <div style="max-width:${st.layout === "spread" ? 1120 : st.pageWidth}px;margin:0 auto;display:flex;flex-direction:column;gap:${st.layout === "spread" ? "14px" : "20px"};">
               ${ch.paragraphs.map((p, idx) => {
                 const hk = `${book.id}:${ch.id}:${idx}`;
                 const hl = st.highlights[hk];
-                const hlBg = hl
-                  ? (hl.color === "emerald" ? "rgba(16,185,129,0.14)" : (hl.color === "rose" ? "rgba(244,63,94,0.13)" : "rgba(234,179,8,0.18)"))
-                  : "transparent";
+                const hlBg = hl ? (hl.color === "emerald" ? "rgba(16,185,129,0.14)" : "rgba(234,179,8,0.18)") : "transparent";
                 const activeStyle = activeParaIdx === idx
                   ? `background:rgba(234,179,8,0.2);border:1.5px solid ${th.accent};`
                   : `background:${hlBg};border:1px solid ${hl ? th.accent : "transparent"};`;
@@ -1071,13 +1090,10 @@
                   return `
                     <div id="qrPara_${idx}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px;padding:14px 16px;border-radius:14px;${activeStyle}border-bottom:1px solid ${th.border};">
                       <div style="direction:ltr;text-align:left;padding-inline-end:12px;border-inline-end:1px dashed ${th.border};">
-                        <p style="margin:0;font-family:${font.css};font-size:${st.fontSize}rem;line-height:${st.lineHeight};">
-                          ${renderClickableWords(p.en, idx === 0, th)}
-                        </p>
+                        <p style="margin:0;font-family:${font.css};font-size:${st.fontSize}rem;line-height:${st.lineHeight};">${renderClickableWords(p.en, idx === 0, th)}</p>
                         <div style="display:flex;gap:5px;margin-top:8px;">
                           <button type="button" class="mini" style="padding:3px 8px;font-size:0.72rem;" onclick="QREADER.startReadAlong(${idx})">🔊 نطق</button>
-                          <button type="button" class="mini" style="padding:3px 7px;font-size:0.72rem;" title="تظليل ذهبي" onclick="QREADER.toggleHighlight(${idx},'gold')">🖍️</button>
-                          <button type="button" class="mini" style="padding:3px 7px;font-size:0.72rem;" title="تظليل زمردي" onclick="QREADER.toggleHighlight(${idx},'emerald')">💚</button>
+                          <button type="button" class="mini" style="padding:3px 7px;font-size:0.72rem;" onclick="QREADER.toggleHighlight(${idx},'gold')">🖍️</button>
                         </div>
                       </div>
                       <div style="direction:rtl;text-align:right;display:flex;flex-direction:column;justify-content:center;">
@@ -1115,7 +1131,6 @@
 
             ${renderFiligree(th.accent)}
 
-            <!-- CHAPTER FOOTER NAVIGATION -->
             <footer style="max-width:${st.pageWidth}px;margin:14px auto 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
               <button type="button" class="${isDone ? "mini" : "navy"}" onclick="QREADER.toggleChapterDone()">${isDone ? `✅ تم إنهاء الفصل (${doneCount}/${chapters.length})` : "✅ أتممت قراءة هذا الفصل (+15 XP)"}</button>
               <div style="display:flex;gap:8px;align-items:center;">
@@ -1128,7 +1143,6 @@
         </article>
       `}
 
-      <!-- C1 COMPREHENSION & LITERARY NUANCE CHECK -->
       ${ch.quiz && ch.quiz.length ? `
         <div class="pro-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};">
           <h3 style="margin-top:0;">🎯 اختبار الفهم الأدبي والاستنتاج C1 (${esc(ch.title)})</h3>
@@ -1166,23 +1180,25 @@
     clearWord() { selectedWord = null; render(); },
     speakWord(w) { speak(w); },
     saveWord: saveWordToSrs,
+    saveAllC1: saveAllChapterC1ToSrs,
     markKnown(w) { st.wordStatus[String(w).toLowerCase()] = "known"; save(); toast(`✅ تم تعليم «${w}» ككلمة متقَنة!`, "ok"); render(); },
     toggleHighlight,
     deleteHighlight(k) { delete st.highlights[k]; save(); render(); },
     translatePara: translateParagraphLive,
     startReadAlong,
     stopReadAlong,
-    loadFullBook: loadFullGutenbergBook,
     setDrawer(m) { drawerMode = (drawerMode === m) ? "" : m; render(); },
+    setDiffFilter(f) { st.diffFilter = f; save(); render(); },
     openChar(id) { selectedChar = id; drawerMode = "chars"; render(); },
     setTheme(id) { if (THEMES[id]) { st.theme = id; save(); render(); } },
     setLayout(l) { st.layout = l; save(); render(); },
     setFont(f) { if (FONTS[f]) { st.font = f; save(); render(); } },
     stepFont(d) { st.fontSize = Math.max(0.9, Math.min(1.5, Number((st.fontSize + d).toFixed(2)))); save(); render(); },
-    cycleLineHeight() { st.lineHeight = st.lineHeight === 1.7 ? 1.92 : (st.lineHeight === 1.92 ? 2.15 : 1.7); save(); render(); },
-    cycleWidth() { st.pageWidth = st.pageWidth === 640 ? 740 : (st.pageWidth === 740 ? 900 : 640); save(); render(); },
+    cycleLineHeight() { st.lineHeight = st.lineHeight === 1.7 ? 1.95 : (st.lineHeight === 1.95 ? 2.15 : 1.7); save(); render(); },
+    cycleWidth() { st.pageWidth = st.pageWidth === 640 ? 760 : (st.pageWidth === 760 ? 920 : 640); save(); render(); },
     cycleRate() { st.readRate = st.readRate === 0.85 ? 0.96 : (st.readRate === 0.96 ? 1.12 : 0.85); save(); render(); },
     toggleAr() { st.showAr = !st.showAr; save(); render(); },
+    toggleC1Inline() { st.showC1Inline = !st.showC1Inline; save(); render(); },
     stepCinema(d) {
       const ch = getChapters(getBook())[st.chIdx];
       cinemaIdx = Math.max(0, Math.min((ch.paragraphs.length || 1) - 1, cinemaIdx + d));
@@ -1195,8 +1211,13 @@
       cinemaIdx = 0;
       selectedWord = null;
       drawerMode = "";
+      const b = getBook();
+      if (b && b.defaultTheme && THEMES[b.defaultTheme]) {
+        st.theme = b.defaultTheme; // Auto-apply this novel's signature theme!
+      }
       save();
       render();
+      ensureFullBookLoaded(b, false);
     },
     selectChapter(idx) {
       stopReadAlong();
