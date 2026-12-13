@@ -697,7 +697,7 @@
           <button type="button" class="lounge-stab ${lState.subtab === "songs" ? "active" : ""}" onclick="QL.setSubtab('songs')">🎵 ${T("الأغاني", "Songs")} (${totalSongs}+)</button>
           <button type="button" class="lounge-stab ${lState.subtab === "comics" ? "active" : ""}" onclick="QL.setSubtab('comics')">🖼️ ${T("القصص المصوّرة", "Mini Comics")}</button>
           <button type="button" class="lounge-stab ${lState.subtab === "playlists" ? "active" : ""}" onclick="QL.setSubtab('playlists')">⭐ ${T("قوائمي", "My Playlists")}</button>
-          <button type="button" class="lounge-stab" style="background:linear-gradient(135deg,#0f4c3a,#1b5e49);color:#fef08a;border-color:#eab308;" onclick="if(typeof switchView==='function'){switchView('english_c1');if(window.QEN)QEN.setTab('classics');}">📚 ${T("مكتبة الكلاسيكيات المصوّرة (22 رواية • 6 لغات)", "Illustrated Classics (22 Works)")}</button>
+          <button type="button" class="lounge-stab ${lState.subtab === "classics" ? "active" : ""}" style="${lState.subtab === "classics" ? "" : "background:linear-gradient(135deg,#0f4c3a,#1b5e49);color:#fef08a;border-color:#eab308;"}" onclick="QL.setSubtab('classics')">🏛️ ${T("الكلاسيكيات المصوّرة (5 لغات)", "Illustrated Classics (5 Langs)")}</button>
         </div>
       </div>
 
@@ -726,6 +726,12 @@
     if (lState.subtab === "novels") renderNovelsView();
     else if (lState.subtab === "songs") renderSongsView();
     else if (lState.subtab === "comics") renderComicsView();
+    else if (lState.subtab === "classics") {
+      const bh = document.getElementById("loungeBodyHost");
+      if (bh && window.QREADER && window.QREADER.render) {
+        window.QREADER.render(bh, { scope: "five", preferLang: lState.lang });
+      }
+    }
     else renderPlaylistsView();
     renderCapsule();
   }

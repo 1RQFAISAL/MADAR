@@ -551,14 +551,29 @@
     { code: "zh", bcp: "zh-CN", flag: "🇨🇳", ar: "الصينية", mt: "zh-CN" }
   ];
 
+  let activeScope = "en"; // "en" (inside English C1!) | "five" (inside Cultural Lounge 5 langs!) | "all"
+
   function getAllBooks() {
     const enBooks = BOOKS.map((b) => Object.assign({ lang: "en", bcp: "en-GB" }, b));
     const extra = Array.isArray(window.MADAR_CLASSICS_5LANGS) ? window.MADAR_CLASSICS_5LANGS : [];
     return enBooks.concat(extra);
   }
-  function getBook() {
+  function getScopedBooks() {
     const all = getAllBooks();
-    return all.find((b) => b.id === st.bookId) || all.find((b) => b.id === "war_and_peace") || all[0];
+    if (activeScope === "en") return all.filter((b) => (b.lang || "en") === "en");
+    if (activeScope === "five") return all.filter((b) => (b.lang || "en") !== "en");
+    return all;
+  }
+  function getScopedLangs() {
+    if (activeScope === "en") return LANGS_6.filter((l) => l.code === "en");
+    if (activeScope === "five") return LANGS_6.filter((l) => l.code !== "en");
+    return LANGS_6;
+  }
+  function getBook() {
+    const scoped = getScopedBooks();
+    const hit = scoped.find((b) => b.id === st.bookId);
+    if (hit) return hit;
+    return scoped.find((b) => b.id === "war_and_peace") || scoped[0] || getAllBooks()[0];
   }
   function getLangInfo(code) {
     return LANGS_6.find((l) => l.code === code) || LANGS_6[0];
@@ -569,6 +584,13 @@
   }
   function getTheme() { return THEMES[st.theme] || THEMES.parchment; }
   function getFont() { return FONTS[st.font] || FONTS.caveat; }
+  // Caveat handwritten font is ONLY for English! Newer languages (DE/FR/IT/RU/ZH) use ultra-legible print typography!
+  function getEffectiveFont(book) {
+    const lang = (book && book.lang) || "en";
+    if (lang === "en") return getFont();
+    if (lang === "zh") return { id: "zh_print", label: "Chinese Print", css: "'PingFang SC', 'Noto Sans SC', 'Hiragino Sans GB', sans-serif", boost: 0.04 };
+    return { id: "source_serif", label: "Source Serif 4 (واضح للقراءة)", css: "'Source Serif 4', Georgia, serif", boost: 0 };
+  }
 
   // Automatically load the FULL pre-cached local JSON (data/classics/<bookId>.json) seamlessly!
   async function ensureFullBookLoaded(book, silent) {
@@ -692,7 +714,7 @@
       return enText.split(/([，。！？；：、“”‘’（）\s]+)/).map((seg) => {
         if (!seg || /^[，。！？；：、“”‘’（）\s]+$/.test(seg)) return esc(seg);
         const chunks = seg.match(/.{1,2}/g) || [seg];
-        return chunks.map((tok) => `<span class="qr-word" style="cursor:pointer;border-radius:4px;padding:0 1px;" onclick="QREADER.inspectWord('${esc(tok).replace(/'/g, "\\'")}')">${esc(tok)}</span>`).join("");
+        return chunks.map((tok) => `<span class="qr-word" style="cursor:pointer;border-radius:4px;padding:0 1px;" onclick="QREADER.inspectWord('${esc(tok).replace(/'/g, "\\'")}', event)">${esc(tok)}</span>`).join("");
       }).join("");
     }
     const isEn = !b || b.lang === "en";
@@ -713,22 +735,84 @@
         ? `<sup class="qr-c1-sup" style="font-size:0.62em;font-weight:700;color:${th.accent};margin-inline:3px;padding:1px 6px;border-radius:6px;background:${th.isDark ? "rgba(234,179,8,0.2)" : "rgba(184,134,11,0.14)"};white-space:nowrap;vertical-align:super;">${esc(c1Hit.ar.split("/")[0].trim())} · ${esc(c1Hit.level)}</sup>`
         : "";
 
-      return `<span class="qr-word" style="${style}" onclick="QREADER.inspectWord('${esc(clean).replace(/'/g, "\\'")}')">${esc(tok)}</span>${inlineGloss}`;
+      return `<span class="qr-word" style="${style}" onclick="QREADER.inspectWord('${esc(clean).replace(/'/g, "\\'")}', event)">${esc(tok)}</span>${inlineGloss}`;
     }).join("");
   }
 
-  async function inspectWord(rawWord) {
+  // Anchored floating popover RIGHT NEXT TO THE CLICKED WORD (never far away at top of page!)
+  let popoverAnchorRect = null;
+  function closeWordPopover() {
+    selectedWord = null;
+    const pop = document.getElementById("qrFloatingWordPop");
+    if (pop) pop.remove();
+  }
+  function renderWordPopover() {
+    let pop = document.getElementById("qrFloatingWordPop");
+    if (!selectedWord) { if (pop) pop.remove(); return; }
+    const th = getTheme();
+    const b = getBook();
+    const effFont = getEffectiveFont(b);
+    const btnBg = th.isDark ? "rgba(255,255,255,0.1)" : "rgba(15,23,42,0.06)";
+    if (!pop) {
+      pop = document.createElement("div");
+      pop.id = "qrFloatingWordPop";
+      document.body.appendChild(pop);
+    }
+    const w = Math.min(340, window.innerWidth - 24);
+    let top = 120, left = Math.max(12, (window.innerWidth - w) / 2);
+    if (popoverAnchorRect) {
+      left = Math.max(12, Math.min(window.innerWidth - w - 12, popoverAnchorRect.left + popoverAnchorRect.width / 2 - w / 2));
+      const spaceBelow = window.innerHeight - popoverAnchorRect.bottom;
+      top = spaceBelow >= 175 ? (popoverAnchorRect.bottom + 8) : Math.max(12, popoverAnchorRect.top - 165);
+    }
+    pop.style.cssText = `position:fixed;z-index:99999;top:${Math.round(top)}px;left:${Math.round(left)}px;width:${w}px;background:${th.surface};color:${th.ink};border:2px solid ${th.accent};border-radius:15px;padding:12px 14px;box-shadow:0 16px 44px rgba(0,0,0,0.38);--qr-ink:${th.ink};--qr-accent:${th.accent};--qr-border:${th.border};--qr-btn-bg:${btnBg};direction:rtl;`;
+    pop.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+        <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+          <strong style="font-size:1.12rem;direction:ltr;font-family:${effFont.css};">${esc(selectedWord.word)}</strong>
+          <span class="mini-pill" style="background:${th.accent};color:#09111f;font-weight:900;font-size:0.68rem;">${esc(selectedWord.level)}</span>
+        </div>
+        <button type="button" class="qr-btn" style="padding:2px 8px;" onclick="QREADER.clearWord()">✕</button>
+      </div>
+      <div style="font-size:0.95rem;font-weight:800;color:${th.accent};margin-bottom:3px;">${esc(selectedWord.ar)}</div>
+      <div style="font-size:0.74rem;color:${th.muted};line-height:1.5;margin-bottom:10px;">${esc(selectedWord.note)}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="qr-btn-active" style="padding:5px 10px;font-size:0.76rem;" onclick="QREADER.speakWord('${esc(selectedWord.word).replace(/'/g, "\\'")}')">🔊 نطق</button>
+        <button type="button" class="qr-btn" style="padding:5px 10px;font-size:0.76rem;" onclick="QREADER.saveWord('${esc(selectedWord.word).replace(/'/g, "\\'")}','${esc(selectedWord.ar).replace(/'/g, "\\'")}')">⭐ حفظ SRS</button>
+        <button type="button" class="qr-btn" style="padding:5px 10px;font-size:0.76rem;" onclick="QREADER.markKnown('${esc(selectedWord.word).replace(/'/g, "\\'")}')">✅ أتقنتها</button>
+      </div>
+    `;
+  }
+
+  document.addEventListener("click", (ev) => {
+    const pop = document.getElementById("qrFloatingWordPop");
+    if (!pop) return;
+    if (pop.contains(ev.target) || (ev.target && ev.target.closest && ev.target.closest(".qr-word"))) return;
+    closeWordPopover();
+  });
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") closeWordPopover();
+  });
+
+  async function inspectWord(rawWord, ev) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
     const clean = String(rawWord || "").trim();
     if (!clean) return;
+    const anchor = ev && (ev.currentTarget || ev.target);
+    popoverAnchorRect = (anchor && anchor.getBoundingClientRect) ? anchor.getBoundingClientRect() : null;
     const b = getBook();
     const langInfo = getLangInfo(b.lang || "en");
     const low = clean.toLowerCase();
     const hit = (b.lang === "en") ? getC1Glossary()[low] : null;
     selectedWord = hit
       ? { word: clean, ar: hit.ar, level: hit.level, note: hit.note, loading: false }
-      : { word: clean, ar: "⏳ جاري الترجمة الفورية...", level: langInfo.code.toUpperCase(), note: `${langInfo.flag} ${langInfo.ar} — اضغط 🔊 للنطق أو ⭐ للحفظ في SRS`, loading: true };
+      : { word: clean, ar: "⏳ جاري الترجمة الفورية...", level: langInfo.code.toUpperCase(), note: `${langInfo.flag} ${langInfo.ar}`, loading: true };
     if (!st.wordStatus[low]) { st.wordStatus[low] = "learning"; save(); }
-    render();
+    if (anchor && anchor.style) {
+      anchor.style.background = "rgba(234,179,8,0.34)";
+      anchor.style.borderBottom = "1.5px solid #eab308";
+    }
+    renderWordPopover();
     speak(clean);
     if (!hit) {
       try {
@@ -737,13 +821,13 @@
         if (selectedWord && selectedWord.word.toLowerCase() === low) {
           selectedWord.ar = tr || "لم تتوفر ترجمة — اضغط 🔊 للنطق";
           selectedWord.loading = false;
-          render();
+          renderWordPopover();
         }
       } catch (_) {
         if (selectedWord && selectedWord.word.toLowerCase() === low) {
           selectedWord.ar = "اضغط 🔊 للنطق أو ⭐ للحفظ في SRS";
           selectedWord.loading = false;
-          render();
+          renderWordPopover();
         }
       }
     }
@@ -870,28 +954,32 @@
   function renderDrawerPanel(book, chapters, ch, c1Words, th) {
     if (!drawerMode) return "";
     if (drawerMode === "shelf") {
-      const allBooks = getAllBooks();
-      const langScoped = allBooks.filter((b) => st.langFilter === "all" || (b.lang || "en") === st.langFilter);
+      const scopedBooks = getScopedBooks();
+      const scopedLangs = getScopedLangs();
+      const langScoped = activeScope === "en"
+        ? scopedBooks
+        : scopedBooks.filter((b) => st.langFilter === "all" || (b.lang || "en") === st.langFilter);
       const filtered = langScoped.filter((b) => st.diffFilter === "all" || b.cefr === st.diffFilter);
-      const totalChAll = allBooks.reduce((acc, b) => acc + b.totalChaptersHint, 0);
+      const totalChAll = scopedBooks.reduce((acc, b) => acc + b.totalChaptersHint, 0);
       return `
         <div class="qr-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};margin-bottom:4px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
             <div>
-              <strong style="font-size:1rem;">📊 فهرس الروايات الـ ${allBooks.length} عبر 6 لغات — مرتّبة حسب الصعوبة (${totalChAll} فصل محمّل!)</strong>
+              <strong style="font-size:1rem;">📊 ${activeScope === "en" ? `فهرس الروايات الإنجليزية (${scopedBooks.length} رواية • ${totalChAll} فصل)` : `فهرس كلاسيكيات اللغات الخمس (${scopedBooks.length} روايات • ${totalChAll} فصل)`} — حسب الصعوبة</strong>
               <div style="font-size:0.76rem;color:${th.muted};">مرتّبة من الأسهل <strong>(B1)</strong> إلى الأعلى <strong>(C2)</strong> — كل رواية تفتح بثيمها المخصص وصوت لغتها الأصلي!</div>
             </div>
             <button type="button" class="qr-btn" onclick="QREADER.setDrawer('')">✕ إغلاق</button>
           </div>
 
-          <!-- 6-LANGUAGE FILTER PILLS -->
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
-            <button type="button" class="${st.langFilter === "all" ? "qr-btn-active" : "qr-btn"}" onclick="QREADER.setLangFilter('all')">🌍 كل اللغات (${allBooks.length})</button>
-            ${LANGS_6.map((l) => {
-              const cnt = allBooks.filter((b) => (b.lang || "en") === l.code).length;
-              return `<button type="button" class="${st.langFilter === l.code ? "qr-btn-active" : "qr-btn"}" onclick="QREADER.setLangFilter('${l.code}')">${l.flag} ${l.ar} (${cnt})</button>`;
-            }).join("")}
-          </div>
+          ${scopedLangs.length > 1 ? `
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+              <button type="button" class="${st.langFilter === "all" ? "qr-btn-active" : "qr-btn"}" onclick="QREADER.setLangFilter('all')">🌍 كل اللغات الخمس (${scopedBooks.length})</button>
+              ${scopedLangs.map((l) => {
+                const cnt = scopedBooks.filter((b) => (b.lang || "en") === l.code).length;
+                return `<button type="button" class="${st.langFilter === l.code ? "qr-btn-active" : "qr-btn"}" onclick="QREADER.setLangFilter('${l.code}')">${l.flag} ${l.ar} (${cnt})</button>`;
+              }).join("")}
+            </div>
+          ` : ""}
 
           <!-- DIFFICULTY FILTER PILLS -->
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
@@ -1089,13 +1177,37 @@
     return "";
   }
 
-  function render(targetEl) {
+  function render(targetEl, opts) {
     ensureReaderStyles();
     if (targetEl) hostEl = targetEl;
+    if (opts && opts.scope) {
+      const prevScope = activeScope;
+      activeScope = opts.scope;
+      if (activeScope === "five") {
+        const pref = opts.preferLang && opts.preferLang !== "en" ? opts.preferLang : "";
+        if (pref) st.langFilter = pref;
+        else if (st.langFilter === "en") st.langFilter = "all";
+        const curB = getScopedBooks().find((b) => b.id === st.bookId);
+        if (!curB) {
+          const pick = getScopedBooks().find((b) => !pref || b.lang === pref) || getScopedBooks()[0];
+          if (pick) {
+            st.bookId = pick.id;
+            st.chIdx = 0;
+            if (pick.defaultTheme && THEMES[pick.defaultTheme]) st.theme = pick.defaultTheme;
+          }
+        }
+      } else if (activeScope === "en" && prevScope !== "en") {
+        st.langFilter = "en";
+        const curB = getScopedBooks().find((b) => b.id === st.bookId);
+        if (!curB) {
+          st.bookId = "war_and_peace";
+          st.chIdx = 0;
+        }
+      }
+    }
     const host = hostEl;
     if (!host) return;
     const book = getBook();
-    // Auto-load the complete pre-cached JSON chapters silently in background on first open!
     if (!loadedFullBooks[book.id] && loadingBookId !== book.id) {
       ensureFullBookLoaded(book, true);
     }
@@ -1103,8 +1215,8 @@
     if (st.chIdx >= chapters.length) st.chIdx = 0;
     const ch = chapters[st.chIdx];
     const th = getTheme();
-    const font = getFont();
-    const c1Words = extractChapterC1Words(ch);
+    const font = getEffectiveFont(book);
+    const c1Words = (book.lang || "en") === "en" ? extractChapterC1Words(ch) : [];
     const doneKey = `${book.id}:${ch.id}`;
     const isDone = Boolean(st.doneChapters[doneKey]);
     const doneCount = Object.keys(st.doneChapters).filter((k) => k.startsWith(book.id + ":") && st.doneChapters[k]).length;
@@ -1112,10 +1224,17 @@
     const chars = CHARACTERS[book.id] || [];
     const hlCount = Object.keys(st.highlights || {}).length;
 
-    const allBooks = getAllBooks();
-    const totalChAll = allBooks.reduce((acc, b) => acc + b.totalChaptersHint, 0);
+    const scopedBooks = getScopedBooks();
+    const scopedLangs = getScopedLangs();
+    const totalChAll = scopedBooks.reduce((acc, b) => acc + b.totalChaptersHint, 0);
     const curLangInfo = getLangInfo(book.lang || "en");
     const btnBg = th.isDark ? "rgba(255,255,255,0.08)" : "rgba(15,23,42,0.05)";
+    const mastheadTitle = activeScope === "en"
+      ? `📚 مكتبة الروايات الإنجليزية (${scopedBooks.length} رواية • ${totalChAll} فصل)`
+      : `🏛️ مكتبة كلاسيكيات اللغات الخمس (${scopedBooks.length} أعمال أصلية • ${totalChAll} فصل)`;
+    const mastheadEyebrow = activeScope === "en"
+      ? `MADAR ENGLISH CLASSICS • ${scopedBooks.length} BOOKS • ${totalChAll} CHAPTERS • CAVEAT & C1 ENGINE`
+      : `MADAR 5-LANGUAGE CLASSICS • DE • FR • IT • RU • ZH • NATIVE PRINT TYPOGRAPHY`;
 
     host.innerHTML = `
       <div class="qr-root" style="--qr-bg:${th.bg};--qr-surface:${th.surface};--qr-ink:${th.ink};--qr-muted:${th.muted};--qr-accent:${th.accent};--qr-border:${th.border};--qr-btn-bg:${btnBg};--qr-font:${font.css};">
@@ -1125,19 +1244,23 @@
 
         <!-- EXECUTIVE 2-TIER LIBRARY MASTHEAD & ACTIVE BOOK BAR -->
         <div class="qr-card" style="background:${th.surface};color:${th.ink};border:1.5px solid ${th.border};padding:16px 18px;">
-          <!-- TIER 1: LIBRARY BRAND TITLE + 6-LANGUAGE SELECTOR -->
+          <!-- TIER 1: LIBRARY BRAND TITLE + SCOPED LANGUAGE SELECTOR -->
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-bottom:12px;border-bottom:1px solid ${th.border};">
             <div>
-              <div style="font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;color:${th.accent};font-weight:800;">MADAR GRAND CLASSICS • ${allBooks.length} COMPLETE WORKS • ${totalChAll} CHAPTERS</div>
-              <div style="font-size:1.18rem;font-weight:900;margin-top:2px;">📚 مكتبة مَدار للكلاسيكيات العالمية (6 لغات أصلية)</div>
+              <div style="font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;color:${th.accent};font-weight:800;">${mastheadEyebrow}</div>
+              <div style="font-size:1.15rem;font-weight:900;margin-top:2px;">${mastheadTitle}</div>
             </div>
-            <div style="display:flex;gap:5px;flex-wrap:wrap;">
-              ${LANGS_6.map((l) => {
-                const cnt = allBooks.filter((b) => (b.lang || "en") === l.code).length;
-                const isCur = (book.lang || "en") === l.code;
-                return `<button type="button" class="${isCur ? "qr-btn-active" : "qr-btn"}" onclick="QREADER.switchLanguage('${l.code}')">${l.flag} ${l.ar} (${cnt})</button>`;
-              }).join("")}
-            </div>
+            ${scopedLangs.length > 1 ? `
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                ${scopedLangs.map((l) => {
+                  const cnt = scopedBooks.filter((b) => (b.lang || "en") === l.code).length;
+                  const isCur = (book.lang || "en") === l.code;
+                  return `<button type="button" class="${isCur ? "qr-btn-active" : "qr-btn"}" onclick="QREADER.switchLanguage('${l.code}')">${l.flag} ${l.ar} (${cnt})</button>`;
+                }).join("")}
+              </div>
+            ` : `
+              <button type="button" class="qr-btn" onclick="if(typeof switchView==='function'){switchView('lounge');if(window.QL)QL.setSubtab('classics');}">🌍 كلاسيكيات اللغات الخمس في الصالون الثقافي ↗</button>
+            `}
           </div>
 
           <!-- TIER 2: SUBORDINATE ACTIVE BOOK BREADCRUMB + CLEAN THEME-ADAPTIVE ACTIONS -->
@@ -1151,7 +1274,7 @@
             </div>
 
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-              <button type="button" class="${drawerMode === "shelf" ? "qr-btn-active" : "qr-btn"}" onclick="QREADER.setDrawer('shelf')">📊 فهرس الصعوبة (${allBooks.length})</button>
+              <button type="button" class="${drawerMode === "shelf" ? "qr-btn-active" : "qr-btn"}" onclick="QREADER.setDrawer('shelf')">📊 فهرس الصعوبة (${scopedBooks.length})</button>
               <button type="button" class="${drawerMode === "toc" ? "qr-btn-active" : "qr-btn"}" onclick="QREADER.setDrawer('toc')">📑 الفصول (${chapters.length})</button>
               ${(book.lang || "en") === "en" ? `<button type="button" class="${drawerMode === "c1list" ? "qr-btn-active" : "qr-btn"}" onclick="QREADER.setDrawer('c1list')">✨ كلمات C1 (${c1Words.length})</button>` : ""}
               ${chars.length ? `<button type="button" class="${drawerMode === "chars" ? "qr-btn-active" : "qr-btn"}" onclick="QREADER.setDrawer('chars')">👥 الشخصيات (${chars.length})</button>` : ""}
@@ -1181,24 +1304,6 @@
         </div>
 
       ${renderDrawerPanel(book, chapters, ch, c1Words, th)}
-
-      <!-- LIVE CLICK-ANY-WORD INSPECTOR -->
-      ${selectedWord ? `
-        <div class="qr-card" style="background:${th.surface};color:${th.ink};border:2px solid ${th.accent};margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-          <div>
-            <span style="font-weight:900;font-size:1.1rem;direction:ltr;display:inline-block;font-family:${font.css};">${esc(selectedWord.word)}</span>
-            <span class="mini-pill" style="margin-inline-start:6px;background:${th.accent};color:#09111f;font-weight:800;">${esc(selectedWord.level)}</span>
-            <div style="font-size:0.94rem;font-weight:700;margin-top:3px;">${esc(selectedWord.ar)}</div>
-            <div style="font-size:0.76rem;color:${th.muted};">${esc(selectedWord.note)}</div>
-          </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="qr-btn-active" onclick="QREADER.speakWord('${esc(selectedWord.word).replace(/'/g, "\\'")}')">🔊 نطق Phonon</button>
-            <button type="button" class="qr-btn" onclick="QREADER.saveWord('${esc(selectedWord.word).replace(/'/g, "\\'")}','${esc(selectedWord.ar).replace(/'/g, "\\'")}')">⭐ حفظ في SRS</button>
-            <button type="button" class="qr-btn" onclick="QREADER.markKnown('${esc(selectedWord.word).replace(/'/g, "\\'")}')">✅ أتقنتها</button>
-            <button type="button" class="qr-btn" onclick="QREADER.clearWord()">✕</button>
-          </div>
-        </div>
-      ` : ""}
 
       <!-- MAIN BOOK READING EXPERIENCE -->
       ${st.layout === "cinema" ? `
@@ -1254,7 +1359,7 @@
                   </div>
                 </div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;direction:ltr;">
-                  ${c1Words.slice(0, 18).map((w) => `<button type="button" class="qr-btn" style="font-size:0.75rem;background:${th.bg};color:${th.ink};border-color:${th.border};" onclick="QREADER.inspectWord('${esc(w.word).replace(/'/g, "\\'")}')"><strong>${esc(w.word)}</strong> <span style="color:${th.accent};font-family:'IBM Plex Sans Arabic',sans-serif;">${esc(w.ar.split("/")[0].trim())}</span></button>`).join("")}
+                  ${c1Words.slice(0, 18).map((w) => `<button type="button" class="qr-btn" style="font-size:0.75rem;background:${th.bg};color:${th.ink};border-color:${th.border};" onclick="QREADER.inspectWord('${esc(w.word).replace(/'/g, "\\'")}', event)"><strong>${esc(w.word)}</strong> <span style="color:${th.accent};font-family:'IBM Plex Sans Arabic',sans-serif;">${esc(w.ar.split("/")[0].trim())}</span></button>`).join("")}
                 </div>
               </div>
             ` : ""}
@@ -1375,11 +1480,11 @@
     render,
     get BOOKS() { return getAllBooks(); },
     inspectWord,
-    clearWord() { selectedWord = null; render(); },
+    clearWord() { closeWordPopover(); },
     speakWord(w) { speak(w); },
-    saveWord: saveWordToSrs,
+    saveWord(w, m) { saveWordToSrs(w, m); closeWordPopover(); },
     saveAllC1: saveAllChapterC1ToSrs,
-    markKnown(w) { st.wordStatus[String(w).toLowerCase()] = "known"; save(); toast(`✅ تم تعليم «${w}» ككلمة متقَنة!`, "ok"); render(); },
+    markKnown(w) { st.wordStatus[String(w).toLowerCase()] = "known"; save(); toast(`✅ تم تعليم «${w}» ككلمة متقَنة!`, "ok"); closeWordPopover(); render(); },
     toggleHighlight,
     deleteHighlight(k) { delete st.highlights[k]; save(); render(); },
     translatePara: translateParagraphLive,
