@@ -6173,3 +6173,337 @@ html.madar-pure-book-mode .container {
   border-radius: 99px;
   transition: width 0.35s ease;
 }
+
+/* ============================================================================
+ * MADAR v84 — TAIZ-INSPIRED LIVING ATMOSPHERE + 100-DESIGN INTERACTIVE STUDIO
+ * + UNIVERSAL YOUGLISH BAR + PLATFORM-WIDE MINIMALIST DECLUTTER
+ * ============================================================================ */
+
+/* 1. PLATFORM-WIDE MINIMALIST DECLUTTER (Zero noisy debug pills & filler bloat!) */
+#audioSourcePill {
+  display: none !important;
+}
+.lounge-hero {
+  padding: 16px 20px !important;
+}
+.lounge-hero h2 {
+  font-size: 1.24rem !important;
+  margin: 4px 0 !important;
+}
+.lounge-hero .uni-kpi-strip {
+  margin-top: 8px !important;
+}
+.en-accent-chip {
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #fef3c7 !important;
+  border: 1px solid rgba(234, 179, 8, 0.48) !important;
+  font-size: 0.72rem !important;
+  font-weight: 800 !important;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.en-accent-chip:hover {
+  background: rgba(234, 179, 8, 0.28) !important;
+  transform: translateY(-1px);
+}
+
+/* Sleek Subtle Single Hold Row (Calm, refined, never noisy!) */
+.arc-single-hold-bar {
+  background: rgba(255, 255, 255, 0.055) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: rgba(241, 245, 249, 0.85) !important;
+}
+.arc-single-hold-bar.is-hold-active {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border-color: rgba(234, 179, 8, 0.28) !important;
+  color: #fde68a !important;
+}
+
+/* 2. COMPACT UNIVERSAL YOUGLISH VIDEO SEARCH BAR (All 6 Languages!) */
+.madar-yg-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  background: var(--paper, rgba(255, 255, 255, 0.92));
+  border: 1.5px solid rgba(234, 179, 8, 0.36);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+.madar-yg-bar .myg-icon {
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+.madar-yg-bar .myg-input {
+  flex: 1;
+  min-width: 0;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--ink, #14213d) !important;
+  font-size: 0.83rem !important;
+  padding: 4px 6px !important;
+  outline: none !important;
+}
+html[data-theme="dark"] .madar-yg-bar {
+  background: rgba(15, 28, 42, 0.86);
+  border-color: rgba(240, 191, 113, 0.38);
+}
+html[data-theme="dark"] .madar-yg-bar .myg-input {
+  color: #f8fafc !important;
+}
+
+/* 3. TAIZ-INSPIRED LIVING ATMOSPHERE SHELL INTEGRATION */
+html[data-madar-atmo]:not([data-madar-atmo="off"]) body,
+html[data-madar-atmo]:not([data-madar-atmo="off"]) .arc-shell {
+  background: transparent !important;
+}
+html[data-madar-atmo]:not([data-madar-atmo="off"]) .arc-rail {
+  background: var(--arc-rail-bg) !important;
+  border: 1px solid rgba(240, 191, 113, 0.22);
+  backdrop-filter: blur(14px);
+}
+html[data-madar-atmo]:not([data-madar-atmo="off"]) .arc-canvas {
+  background: var(--madar-atmo-card, rgba(255, 252, 246, 0.88)) !important;
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(240, 191, 113, 0.22);
+  transition: background 1.2s cubic-bezier(.36, 0, .2, 1), color 0.8s ease;
+}
+html[data-theme="dark"][data-madar-atmo]:not([data-madar-atmo="off"]) .pro-card,
+html[data-theme="dark"][data-madar-atmo]:not([data-madar-atmo="off"]) .panel {
+  background: rgba(8, 30, 42, 0.78) !important;
+  border-color: rgba(240, 191, 113, 0.24) !important;
+  color: var(--madar-atmo-ink, #fff3d8) !important;
+}
+.arc-atmo-btn {
+  background: linear-gradient(135deg, rgba(240, 191, 113, 0.26), rgba(2, 44, 56, 0.45)) !important;
+  border-color: rgba(240, 191, 113, 0.58) !important;
+  color: #fff3d8 !important;
+}
+
+/* 4. TAIZ-STYLE FLOATING DAY/NIGHT CINEMATIC SUN-MOON TOGGLE ORB */
+.madar-taiz-fab {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 9400;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(240, 191, 113, 0.55);
+  background: rgba(2, 44, 56, 0.78);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: background 1.2s cubic-bezier(.36, 0, .2, 1), transform 0.2s ease, border-color 0.6s ease;
+}
+.madar-taiz-fab.is-day {
+  background: rgba(255, 250, 238, 0.86);
+  border-color: rgba(151, 81, 31, 0.45);
+}
+.madar-taiz-fab:hover {
+  transform: scale(1.08);
+}
+.madar-taiz-fab .mtf-sun,
+.madar-taiz-fab .mtf-moon {
+  position: absolute;
+  font-size: 1.15rem;
+  transition: transform 0.85s cubic-bezier(.36, 0, .2, 1), opacity 0.7s ease;
+}
+.madar-taiz-fab .mtf-sun { opacity: 0; transform: translateY(18px) rotate(-60deg); }
+.madar-taiz-fab .mtf-moon { opacity: 1; transform: translateY(0) rotate(0deg); }
+.madar-taiz-fab.is-day .mtf-sun { opacity: 1; transform: translateY(0) rotate(0deg); }
+.madar-taiz-fab.is-day .mtf-moon { opacity: 0; transform: translateY(-18px) rotate(60deg); }
+
+/* 5. INTERACTIVE 100-DESIGN LIVE STUDIO MODAL */
+.atmo-studio-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100020;
+  background: rgba(2, 12, 20, 0.78);
+  backdrop-filter: blur(14px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.atmo-studio-shell {
+  width: min(1240px, 96vw);
+  height: min(88vh, 860px);
+  background: linear-gradient(170deg, #041e27 0%, #091526 100%);
+  color: #fff3d8;
+  border: 1.5px solid rgba(240, 191, 113, 0.48);
+  border-radius: 22px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65);
+  direction: rtl;
+}
+.atmo-studio-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.atmo-mode-toggle {
+  padding: 8px 14px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #f0bf71, #d98e3b) !important;
+  color: #09111f !important;
+  border: 0 !important;
+  font-weight: 900 !important;
+  font-size: 0.78rem !important;
+  cursor: pointer;
+}
+.atmo-studio-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.atmo-search {
+  flex: 1;
+  min-width: 240px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(240, 191, 113, 0.34);
+  color: #fff;
+  font-size: 0.84rem;
+  outline: none;
+}
+.atmo-cats {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.atmo-cat-btn {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
+  font-size: 0.73rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.atmo-cat-btn.is-on {
+  background: #f0bf71;
+  color: #09111f;
+  border-color: #f0bf71;
+  font-weight: 900;
+}
+.atmo-studio-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding-inline-end: 4px;
+}
+.atmo-studio-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.atmo-card {
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+.atmo-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(240, 191, 113, 0.65);
+}
+.atmo-card.is-active {
+  border-color: #f0bf71;
+  box-shadow: 0 0 0 2px rgba(240, 191, 113, 0.35);
+}
+.atmo-stage {
+  position: relative;
+  height: 118px;
+  overflow: hidden;
+}
+.atmo-mini-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.atmo-num {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fef08a;
+  font-size: 0.66rem;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 99px;
+}
+.atmo-fx-tag {
+  position: absolute;
+  top: 7px;
+  left: 8px;
+  background: rgba(0, 0, 0, 0.42);
+  color: #e2e8f0;
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 99px;
+  text-transform: uppercase;
+}
+.atmo-mini-ui {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  pointer-events: none;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+.atmo-mini-title {
+  font-family: "Amiri", serif !important;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.atmo-mini-pills {
+  display: flex;
+  gap: 5px;
+  font-size: 0.63rem;
+  font-weight: 800;
+}
+.atmo-mini-pills span {
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+.atmo-card-foot {
+  padding: 10px 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.atmo-card-foot strong {
+  display: block;
+  font-size: 0.78rem;
+  line-height: 1.3;
+}
+.atmo-card-foot small {
+  display: block;
+  font-size: 0.67rem;
+  color: rgba(255, 243, 216, 0.72);
+  margin-top: 2px;
+}

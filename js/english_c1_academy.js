@@ -458,32 +458,25 @@
     const weak = getWeakestSkill();
 
     host.innerHTML = `
-      <div class="lounge-hero" style="margin-bottom:14px;">
+      <div class="lounge-hero" style="margin-bottom:12px;">
         <div>
-          <span class="kicker">${label("🇬🇧 مسار الإتقان الإنجليزي المكثف — English → C1 Mastery (IELTS 7.5+ / CAE)", "English mastery \u00b7 IELTS 7.5+ / CAE")}</span>
-          <h2 dir="auto">${label("مسارك إلى", "Your path to")} <bdi>C1</bdi></h2>
-          <p>${label("تدرّب على القراءة والكتابة والاستماع والتحدث للوصول إلى C1.", "Build your reading, writing, listening and speaking skills for C1.")}</p>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="kicker">${label("🇬🇧 English → C1 Mastery (IELTS 7.5+ / CAE)", "English mastery · IELTS 7.5+ / CAE")}</span>
+            <button type="button" class="en-accent-chip" onclick="QEN.setAccent('${st.accent === "en-GB" ? "en-US" : "en-GB"}')" title="تبديل اللكنة الإنجليزية (بريطانية ⇄ أمريكية)">
+              ${st.accent === "en-GB" ? "🇬🇧 UK ⇄ US" : "🇺🇸 US ⇄ UK"}
+            </button>
+          </div>
+          <h2 dir="auto" style="margin:4px 0 2px;">${label("مسارك إلى", "Your path to")} <bdi>C1</bdi></h2>
         </div>
         <div class="uni-kpi-strip">
-          <div class="uni-kpi"><span>${label("مستواك في EF SET", "Your EF SET level")}</span><strong>${st.efset.taken ? `${st.efset.overall}/100 (${mapped.cefr.split(" ")[0]})` : label("لم يُختبر بعد", "Not assessed")}</strong></div>
-          <div class="uni-kpi"><span>${label("المعادل في IELTS", "IELTS equivalent")}</span><strong>${mapped.ielts}</strong></div>
-          <div class="uni-kpi"><span>${label("الهدف النهائي", "Target level")}</span><strong>C1 Advanced (7.5+)</strong></div>
-          <div class="uni-kpi"><span>${label("تقدم منهج C1", "C1 course progress")}</span><strong>${doneMods}/${C1_MODULES.length} (${pct}%)</strong></div>
-          <div class="uni-kpi"><span>${label("حالة اللغات الخمس", "Five-language plan")}</span><strong>${st.holdOtherLangs ? label("⏸️ هولد (محفوظة)", "Paused") : label("▶️ نشطة", "Active")}</strong></div>
+          <div class="uni-kpi"><span>${label("EF SET", "EF SET")}</span><strong>${st.efset.taken ? `${st.efset.overall}/100 (${mapped.cefr.split(" ")[0]})` : "—"}</strong></div>
+          <div class="uni-kpi"><span>IELTS</span><strong>${mapped.ielts}</strong></div>
+          <div class="uni-kpi"><span>${label("الهدف", "Goal")}</span><strong>C1 (7.5+)</strong></div>
+          <div class="uni-kpi"><span>${label("التقدّم", "Progress")}</span><strong>${doneMods}/${C1_MODULES.length} (${pct}%)</strong></div>
         </div>
       </div>
 
-      <!-- HOLD CONTROL BAR (Zero-Deletion 1-Click Toggle) -->
-      <div class="pro-card" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border:1.5px solid rgba(234,179,8,0.42);">
-        <div>
-          <strong>${st.holdOtherLangs ? label("⏸️ اللغات الخمس (DE / ZH / RU / FR / IT) في وضع الهولد المؤقت الآن", "Your five-language plan is paused") : label("▶️ اللغات الخمس نشطة حالياً", "Your five-language plan is active")}</strong>
-          <div class="muted" style="font-size:0.8rem;">${label("جميع دروسك وبطاقاتك ومكتبات اللغات الخمس محفوظة 100% ولن يُحذف منها أي شيء — يمكنك فك الهولد في أي لحظة!", "Your lessons, flashcards and libraries are saved. Resume whenever you like.")}</div>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <button type="button" class="${st.holdOtherLangs ? "navy" : "mini"}" onclick="QEN.toggleHold()">${st.holdOtherLangs ? label("▶️ فك الهولد وإرجاع اللغات الخمس", "Resume five-language plan") : label("⏸️ تفعيل الهولد والتركيز على الإنجليزية فقط", "Pause plan and focus on English")}</button>
-          <button type="button" class="mini" onclick="QEN.setAccent('${st.accent === "en-GB" ? "en-US" : "en-GB"}')">${label("🔊 اللكنة:", "Accent:")} ${st.accent === "en-GB" ? label("🇬🇧 بريطانية (UK)", "British (UK)") : label("🇺🇸 أمريكية (US)", "American (US)")}</button>
-        </div>
-      </div>
+      ${typeof window.renderYouglishBarHtml === "function" ? window.renderYouglishBarHtml(st.accent || "en-GB", st.accent === "en-US" ? "الإنجليزية (US)" : "الإنجليزية (UK)") : ""}
 
       <div class="qx-tabs-bar" id="qenSubTabs"></div>
       <div id="qenSubBody"></div>
@@ -951,7 +944,18 @@
     renderView,
     renderSub,
     setTab(t) { subTab = t; renderSub(); },
-    setAccent(a) { st.accent = a; save(); renderView(); },
+    getAccent: () => st.accent || "en-GB",
+    setAccent(a) {
+      st.accent = (a === "en-US" ? "en-US" : "en-GB");
+      save();
+      if (window.QL && typeof window.QL.setDialect === "function") {
+        window.QL.setDialect("en", st.accent, st.accent === "en-GB" ? "British standard accent active." : "American standard accent active.");
+      } else {
+        speakEn(st.accent === "en-GB" ? "British accent active." : "American accent active.");
+      }
+      toast(st.accent === "en-GB" ? "🇬🇧 تم التبديل إلى اللكنة البريطانية (UK)" : "🇺🇸 تم التبديل إلى اللكنة الأمريكية (US)", "ok");
+      renderView();
+    },
     saveEfsetScores,
     toggleDaily(k) { st.dailyChecks[k] = !st.dailyChecks[k]; save(); renderSub(); },
     toggleMod(id) { st.completedLessons[id] = !st.completedLessons[id]; save(); renderView(); },

@@ -634,19 +634,25 @@
   }
 
   AUDIO.onSourceChange((info) => {
+    if (!info) return;
+    const label = info.isHuman ? `🎙 ${info.speaker}` : `🔊 ${info.speaker}`;
     const pill = document.getElementById("audioSourcePill");
-    if (!pill || !info) return;
-    pill.classList.remove("hidden");
-    pill.classList.toggle("quiz-ok", Boolean(info.isHuman));
-    pill.textContent = info.isHuman ? `🎙 Human: ${info.speaker}` : `🤖 Backup: ${info.speaker}`;
+    if (pill) pill.classList.add("hidden"); // Keep top canvas ultra-clean; source displays inside audio capsule!
     if (window.QL && window.QL.notifyAudio) {
-      window.QL.notifyAudio({ subtitle: pill.textContent, isPlaying: AUDIO.isPlaying ? AUDIO.isPlaying() : true });
+      window.QL.notifyAudio({ subtitle: label, isPlaying: AUDIO.isPlaying ? AUDIO.isPlaying() : true });
     }
   });
 
   // Direct 5-Language Sidebar Dropdown Router (opens exact language + destination in 1 click!)
   window.openLanguageTrack = function openLanguageTrack(langId, dest) {
     try {
+      if (dest === "youglish") {
+        const samples = { en: "nevertheless", de: "Guten Tag", fr: "Bonjour", it: "Buongiorno", ru: "Здравствуйте", zh: "你好" };
+        if (typeof window.openYouglishModal === "function") {
+          window.openYouglishModal(langId || "en", samples[langId] || "hello");
+        }
+        return;
+      }
       if (langId && typeof window.selectLanguage === "function") {
         window.selectLanguage(langId);
       } else if (langId) {
@@ -821,6 +827,9 @@
     state.theme = state.theme === "dark" ? "light" : "dark";
     saveState();
     applyTheme();
+    if (window.QATMO && typeof window.QATMO.toggleDayNight === "function") {
+      window.QATMO.toggleDayNight(state.theme === "dark" ? "night" : "day");
+    }
   };
 
   function applyTheme() {
@@ -1061,10 +1070,10 @@
     document.documentElement.dir = isAr ? "rtl" : "ltr";
 
     for (const [id, ar, en] of [
-      ["arcNavEnglishC1", "🇬🇧 الإنجليزية → C1 (التركيز)", "🇬🇧 English → C1"],
-      ["arcNavSuper36", "🚀 مختبر الـ 600 تطبيق (36 ميزة)", "🚀 Applications Lab"],
-      ["arcNavLangAcademy", "🎓 أكاديمية اللغات (جدول + شهادات)", "🎓 Language Academy"],
-      ["arcNavSunElite", "🌟 استوديو النخبة للغات (سيارة/OCR/قلم)", "🌟 Language Studio"]
+      ["arcNavEnglishC1", "🇬🇧 الإنجليزية → C1", "🇬🇧 English → C1"],
+      ["arcNavSuper36", "🚀 مختبر الـ 600 تطبيق", "🚀 600 Apps Lab"],
+      ["arcNavLangAcademy", "🎓 أكاديمية اللغات", "🎓 Language Academy"],
+      ["arcNavSunElite", "🌟 استوديو النخبة", "🌟 Elite Studio"]
     ]) {
       const item = document.getElementById(id);
       if (item) item.textContent = isAr ? ar : en;
@@ -1278,6 +1287,11 @@
 
     updateBadges();
     syncSidebarLangProgress();
+    const curYg = document.getElementById("curriculumYouglishHost");
+    if (curYg && typeof window.renderYouglishBarHtml === "function") {
+      const activeL = currentLangId || (state && state.activeLang) || "de";
+      curYg.innerHTML = window.renderYouglishBarHtml(activeL);
+    }
 
     // Week switcher pills
     const weekBar = document.getElementById("weekBar");
@@ -3009,11 +3023,20 @@
     const clean = String(phrase || "").trim();
     if (!clean) return;
     window.stopSpeech();
-    const ygLangs = { de: "german", zh: "chinese", ru: "russian", fr: "french", it: "italian" };
-    const ygLang = ygLangs[langId] || "german";
+    const ygLangs = {
+      en: "english",
+      "en-GB": "english/uk",
+      "en-US": "english/us",
+      de: "german",
+      zh: "chinese",
+      ru: "russian",
+      fr: "french",
+      it: "italian"
+    };
+    const ygLang = ygLangs[langId] || "english";
     const externalUrl = `https://youglish.com/pronounce/${encodeURIComponent(clean)}/${ygLang}`;
 
-    document.getElementById("ygTitle").textContent = `${clean} (${ygLang})`;
+    document.getElementById("ygTitle").textContent = `🎬 ${clean} (${ygLang})`;
     document.getElementById("ygExternalLink").href = externalUrl;
     document.getElementById("ygStatus").textContent = state.uiLang === "ar"
       ? "جاري تحميل مقاطع حقيقية لمتحدثين أصليين من YouGlish..."
@@ -3056,6 +3079,30 @@
     if (action === "next") ygWidgetInstance.next();
     else if (action === "prev") ygWidgetInstance.previous();
     else if (action === "replay") ygWidgetInstance.replay();
+  };
+
+  // Reusable Compact YouGlish Live Video Pronunciation Bar (embedded inside EVERY language workspace!)
+  window.renderYouglishBarHtml = function renderYouglishBarHtml(langId, accentLabel) {
+    const id = "ygQuickIn_" + String(langId || "en").replace(/[^a-zA-Z0-9]/g, "");
+    const names = { en: "الإنجليزية", "en-GB": "الإنجليزية (UK)", "en-US": "الإنجليزية (US)", de: "الألمانية", fr: "الفرنسية", it: "الإيطالية", ru: "الروسية", zh: "الصينية" };
+    const ph = accentLabel || names[langId] || "اللغة";
+    return `
+      <form class="madar-yg-bar" onsubmit="event.preventDefault();window.runYouglishQuick('${langId}','${id}')">
+        <span class="myg-icon">🎬</span>
+        <input id="${id}" type="search" class="myg-input" placeholder="ابحث عن أي كلمة أو جملة بـ${ph} وشاهدها في فيديوهات ناطقين أصليين (YouGlish)..." />
+        <button type="submit" class="navy mini">شاهد في الفيديوهات ▶</button>
+      </form>
+    `;
+  };
+  window.runYouglishQuick = function runYouglishQuick(langId, inputId) {
+    const el = document.getElementById(inputId);
+    const q = el ? el.value.trim() : "";
+    if (!q) {
+      if (typeof showToast === "function") showToast("✍️ اكتب أي كلمة أو جملة أولاً لمشاهدتها في فيديوهات حقيقية!", "info");
+      if (el) el.focus();
+      return;
+    }
+    window.openYouglishModal(langId, q);
   };
 
   window.closeYouglishModal = function closeYouglishModal() {

@@ -329,10 +329,14 @@
   }
 
   function playFromRamBuffer(entry, rate, token) {
-    return new Promise((resolve) => {
+    return new Promise(async (resolve) => {
       if (token !== queueToken) return resolve();
       const ctx = ensureRamAudioCtx();
       if (!ctx) return resolve();
+      if (ctx.state === "suspended") {
+        try { await ctx.resume(); } catch (_) {}
+      }
+      if (token !== queueToken) return resolve();
       emitSource({ source: entry.source, speaker: entry.speaker, isHuman: entry.isHuman });
       const src = ctx.createBufferSource();
       src.buffer = entry.buffer;
@@ -807,6 +811,8 @@
   }
 
   if (typeof document !== "undefined") {
+    const unlockOnce = () => { ensureRamAudioCtx(); };
+    document.addEventListener("pointerdown", unlockOnce, { passive: true });
     document.addEventListener("DOMContentLoaded", () => {
       const kEl = document.getElementById("elevenLabsKeyIn");
       const vEl = document.getElementById("elevenLabsVoiceSel");

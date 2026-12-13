@@ -925,6 +925,8 @@
     let mode = ""; // "drag" | "resize"
     let startX = 0, startY = 0, origLeft = 0, origTop = 0, origScale = 1, moved = false;
 
+    let activePointerId = null;
+
     host.addEventListener("pointerdown", (ev) => {
       const target = ev.target;
       if (!target) return;
@@ -942,16 +944,19 @@
       origTop = rect.top;
       origScale = capsuleLayout.scale || 1.0;
       moved = false;
+      activePointerId = ev.pointerId;
       mode = resizeHandle ? "resize" : "drag";
-      host.classList.add("is-dragging");
-      try { host.setPointerCapture(ev.pointerId); } catch (_) {}
     });
 
     host.addEventListener("pointermove", (ev) => {
       if (!mode) return;
       const dx = ev.clientX - startX;
       const dy = ev.clientY - startY;
-      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
+      if (!moved && (Math.abs(dx) > 5 || Math.abs(dy) > 5)) {
+        moved = true;
+        host.classList.add("is-dragging");
+        try { if (activePointerId != null) host.setPointerCapture(activePointerId); } catch (_) {}
+      }
       if (!moved) return;
       ev.preventDefault();
       if (mode === "drag") {
@@ -973,6 +978,7 @@
         setTimeout(() => { delete host.dataset.justDragged; }, 160);
       }
       mode = "";
+      activePointerId = null;
       host.classList.remove("is-dragging");
       try { host.releasePointerCapture(ev.pointerId); } catch (_) {}
     };
@@ -1056,22 +1062,23 @@
     host.innerHTML = `
       <div class="lounge-hero">
         <div>
-          <div class="lounge-kicker">${T("صالون الاستمتاع الثقافي • CULTURAL LOUNGE", "CULTURAL LOUNGE • FULL NOVELS & FULL SONGS")}</div>
-          <h2 class="lounge-h2">${T("مجلدات الروايات الكاملة + أغاني كاملة بكلمات ملونة متزامنة", "Full-Volume Novels + Full Songs with Word-by-Word Colored Lyrics")}</h2>
-          <p class="lounge-sub">${T("استمتع بروايات كاملة مرتّبة حسب مستواك، وأغانٍ كاملة بصوت وفيديو وكاريوكي ملوّن كلمةً بكلمة، مع بحث عالمي عن أي أغنية في العالم.", "Read full-volume books sorted by CEFR level, listen to full-length songs with word-by-word glowing karaoke lyrics, and search any song worldwide.")}</p>
+          <div class="lounge-kicker">${T("الصالون الثقافي • CULTURAL LOUNGE", "CULTURAL LOUNGE")}</div>
+          <h2 class="lounge-h2">${T("الروايات الكلاسيكية والأغاني والكاريوكي", "Novels, Classics & Karaoke")}</h2>
         </div>
         <div class="lounge-subtabs">
           <button type="button" class="lounge-stab ${lState.subtab === "novels" ? "active" : ""}" onclick="QL.setSubtab('novels')">📖 ${T("الروايات", "Novels")} (${totalNovels})</button>
           <button type="button" class="lounge-stab ${lState.subtab === "songs" ? "active" : ""}" onclick="QL.setSubtab('songs')">🎵 ${T("الأغاني", "Songs")} (${totalSongs}+)</button>
-          <button type="button" class="lounge-stab ${lState.subtab === "comics" ? "active" : ""}" onclick="QL.setSubtab('comics')">🖼️ ${T("القصص المصوّرة", "Mini Comics")}</button>
-          <button type="button" class="lounge-stab ${lState.subtab === "playlists" ? "active" : ""}" onclick="QL.setSubtab('playlists')">⭐ ${T("قوائمي", "My Playlists")}</button>
-          <button type="button" class="lounge-stab ${lState.subtab === "classics" ? "active" : ""}" style="${lState.subtab === "classics" ? "" : "background:linear-gradient(135deg,#0f4c3a,#1b5e49);color:#fef08a;border-color:#eab308;"}" onclick="QL.setSubtab('classics')">🏛️ ${T("الكلاسيكيات المصوّرة (5 لغات)", "Illustrated Classics (5 Langs)")}</button>
+          <button type="button" class="lounge-stab ${lState.subtab === "comics" ? "active" : ""}" onclick="QL.setSubtab('comics')">🖼️ ${T("قصص مصوّرة", "Comics")}</button>
+          <button type="button" class="lounge-stab ${lState.subtab === "playlists" ? "active" : ""}" onclick="QL.setSubtab('playlists')">⭐ ${T("قوائمي", "Playlists")}</button>
+          <button type="button" class="lounge-stab ${lState.subtab === "classics" ? "active" : ""}" style="${lState.subtab === "classics" ? "" : "background:linear-gradient(135deg,#0f4c3a,#1b5e49);color:#fef08a;border-color:#eab308;"}" onclick="QL.setSubtab('classics')">🏛️ ${T("الكلاسيكيات (5 لغات)", "Classics (5 Langs)")}</button>
         </div>
       </div>
 
+      ${typeof window.renderYouglishBarHtml === "function" ? window.renderYouglishBarHtml(lState.lang || "de") : ""}
+
       <div class="lounge-filter-bar">
         <div class="lounge-lang-pills">
-          ${Object.entries(LANG_META).map(([id, m]) => `
+          ${Object.entries(LANG_META).filter(([id]) => id !== "en").map(([id, m]) => `
             <button type="button" class="l-lang-pill ${lState.lang === id ? "active" : ""}" onclick="QL.setLang('${id}')">
               <span>${m.flag}</span> <span>${langName(m)}</span>
             </button>

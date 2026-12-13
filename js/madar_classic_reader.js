@@ -31,10 +31,46 @@
 
   const CHARACTERS = {
     war_and_peace: [
-      { id: "anna", name: "Anna Pávlovna Schérer", nameAr: "آنا بافلوفنا شيرير", roleAr: "وصيفة شرف الإمبراطورة ومضيفة أشهر صالون أرستقراطي (1805)", img: "assets/classics/portrait_anna.jpg", bioAr: "سيدة في الأربعين تفيض حماساً مصطنعاً، تفتتح الرواية بهجوم لاذع على نابليون («المسيح الدجال») وتدير محادثات النخبة بدقة مسرحية.", c1Words: ["virulent", "vocation", "indignation", "sovereign"] },
-      { id: "vasili", name: "Prince Vasíli Kurágin", nameAr: "الأمير فاسيلي كوراغين", roleAr: "رجل بلاط نافذ ودبلوماسي بارد يبحث عن مصالح أبنائه", img: "assets/classics/portrait_vasili.jpg", bioAr: "يتحدث بفتور كممثل يكرر دوراً محفوظاً؛ لا يهمه مصير أوروبا بقدر ما يهمه تأمين مناصب وميراث لأبنائه هيلين وهيبوليت وأناتول.", c1Words: ["disconcerted", "languidly", "patronizing", "complacently"] },
-      { id: "pierre", name: "Pierre Bezúkhov", nameAr: "بيير بيزوخوف", roleAr: "الشاب العفوي المثقف والوريث المرتقب لأضخم ثروة في روسيا", img: "assets/classics/portrait_pierre.jpg", bioAr: "عاد للتو من الخارج بنظارته المستديرة وبنيته الضخمة وقلبه الصادق؛ يقلق آنا بافلوفنا لأنه يتصرف بطبيعته خارج قواعد التصنّع.", c1Words: ["observant", "illegitimate", "grandee", "hierarchy"] },
-      { id: "andrew", name: "Prince Andrew Bolkónski", nameAr: "الأمير أندريه بولكونسكي", roleAr: "ضابط أرستقراطي وسيم وياور الجنرال كوتوزوف في الحرب", img: "assets/classics/portrait_andrew.jpg", bioAr: "يضجر بشدة من تفاهة الصالونات وزواجه الممل، ويتوق للمجد الحقيقي في ساحة المعركة — ولا يبتسم بصدق إلا لصديقه الحميم بيير.", c1Words: ["tedious", "grimace", "evident", "striking"] }
+      {
+        id: "anna", name: "Anna Pávlovna Schérer", nameAr: "آنا بافلوفنا شيرير",
+        roleAr: "مضيفة أشهر صالون أرستقراطي بسانت بطرسبرغ (1805)",
+        img: "assets/classics/portrait_anna.jpg",
+        bioAr: "سيدة بلاط في الأربعين تفيض حماساً مصطنعاً؛ تفتتح الرواية بهجوم لاذع على نابليون وتدير أحاديث النخبة بدقة مسرحية.",
+        quoteEn: "If you don’t tell me that this means war, you are no longer my friend!",
+        quoteAr: "«إن لم تقل لي إن هذا يعني الحرب، فلن تعود صديقي بعد اليوم!»",
+        essayAngleAr: "زاوية كتابة C1: نموذج ممتاز لتحليل «الأداء الاجتماعي المصطنع» (performative enthusiasm) وكيف تصنع النخب رأياً عاماً عبر اللغة.",
+        c1Words: ["virulent", "vocation", "indignation", "sovereign"]
+      },
+      {
+        id: "vasili", name: "Prince Vasíli Kurágin", nameAr: "الأمير فاسيلي كوراغين",
+        roleAr: "دبلوماسي بارد ورجل بلاط براغماتي",
+        img: "assets/classics/portrait_vasili.jpg",
+        bioAr: "يتحدث بفتور كممثل يكرر دوراً محفوظاً؛ لا يهمه مصير أوروبا بقدر تأمين مناصب وميراث لأبنائه.",
+        quoteEn: "Heavens! What a virulent attack! Set your friend’s mind at rest.",
+        quoteAr: "«يا إلهي! يا له من هجوم لاذع! طمئني بال صديقك.»",
+        essayAngleAr: "زاوية كتابة C1: يمثّل النفعية السياسية (political pragmatism) والبرود الدبلوماسي خلف لغة المجاملات الراقية.",
+        c1Words: ["disconcerted", "languidly", "patronizing", "complacently"]
+      },
+      {
+        id: "pierre", name: "Pierre Bezúkhov", nameAr: "بيير بيزوخوف",
+        roleAr: "الشاب العفوي المثقف والوريث المرتقب لأضخم ثروة في روسيا",
+        img: "assets/classics/portrait_pierre.jpg",
+        bioAr: "عاد من الخارج بنظارته المستديرة وعفويته الصادقة؛ يثير قلق آنا بافلوفنا لأنه يكسر قواعد التصنّع بصراحته.",
+        quoteEn: "His observant and natural expression distinguished him from everyone else in that drawing room.",
+        quoteAr: "«كانت نظرته المتأملة العفوية تميّزه عن كل من في الصالون.»",
+        essayAngleAr: "زاوية كتابة C1: يجسّد الصراع الكلاسيكي بين الأصالة الفردية (authenticity) وتوقعات المجتمع التقليدي (conformity).",
+        c1Words: ["observant", "illegitimate", "grandee", "hierarchy"]
+      },
+      {
+        id: "andrew", name: "Prince Andrew Bolkónski", nameAr: "الأمير أندريه بولكونسكي",
+        roleAr: "ضابط أرستقراطي وسيم وياور الجنرال كوتوزوف",
+        img: "assets/classics/portrait_andrew.jpg",
+        bioAr: "يضجر بشدة من سطحية الصالونات ويتوق لمجد حقيقي في الميدان؛ ولا تصفو ابتسامته إلا لصديقه الصادق بيير.",
+        quoteEn: "Suddenly Prince Andrew’s face changed completely as his eyes met Pierre’s.",
+        quoteAr: "«وفجأة تغيّر وجه الأمير أندريه تماماً حين التقت عيناه بعيني بيير.»",
+        essayAngleAr: "زاوية كتابة C1: مثال بارز على خيبة الأمل الوجودية (disillusionment) والبحث عن المعنى والرسالة الحقيقية.",
+        c1Words: ["tedious", "grimace", "evident", "striking"]
+      }
     ]
   };
 
@@ -502,6 +538,10 @@
         parsed.font = "caveat";
         parsed.fontV78Applied = true;
       }
+      if (!parsed.arFontV84Applied) {
+        parsed.arFont = "amiri";
+        parsed.arFontV84Applied = true;
+      }
       return Object.assign({
         bookId: "war_and_peace",
         chIdx: 0,
@@ -513,7 +553,8 @@
         theme: "forest",
         layout: "single",
         font: "caveat",
-        arFont: "ruqaa",
+        arFont: "amiri",
+        arFontV84Applied: true,
         fontV78Applied: true,
         fontSize: 1.14,
         lineHeight: 1.85,
@@ -615,11 +656,11 @@
     return (full && full.length >= book.chapters.length) ? full : book.chapters;
   }
   const AR_FONTS = {
-    ruqaa: { id: "ruqaa", label: "الرقعة اليدوي ✍️", css: "'Aref Ruqaa', 'Amiri', Georgia, serif", boost: 0.16 },
-    amiri: { id: "amiri", label: "أميري الأدبي 📖", css: "'Amiri', Georgia, serif", boost: 0.14 },
-    ibm:   { id: "ibm",   label: "IBM Plex الحديث", css: "'IBM Plex Sans Arabic', sans-serif", boost: 0.0 }
+    amiri: { id: "amiri", label: "أميري الأدبي الملكي 📖 (المعتمد)", css: "'Amiri', Georgia, serif", boost: 0.08 },
+    ibm:   { id: "ibm",   label: "IBM Plex العصري الصافي",           css: "'IBM Plex Sans Arabic', sans-serif", boost: -0.04 },
+    ruqaa: { id: "ruqaa", label: "الرقعة اليدوي ✍️",                  css: "'Aref Ruqaa', 'Amiri', serif", boost: 0.1 }
   };
-  function getArFont() { return AR_FONTS[st.arFont] || AR_FONTS.ruqaa; }
+  function getArFont() { return AR_FONTS[st.arFont] || AR_FONTS.amiri; }
   function getTheme() { return THEMES[st.theme] || THEMES.parchment; }
   function getFont() { return FONTS[st.font] || FONTS.caveat; }
   // Caveat handwritten font is ONLY for English! Newer languages (DE/FR/IT/RU/ZH) use ultra-legible print typography!
@@ -673,7 +714,10 @@
 
   function speak(text, onEnd, overrideRate) {
     const b = getBook();
-    const bcp = (b && b.bcp) || "en-GB";
+    const isEn = !b || (b.lang || "en") === "en";
+    const bcp = (isEn && window.QEN && typeof window.QEN.getAccent === "function")
+      ? window.QEN.getAccent()
+      : ((b && b.bcp) || "en-GB");
     const rate = typeof overrideRate === "number" ? overrideRate : (st.readRate || 0.96);
     if (window.QuinqueAudio && window.QuinqueAudio.speak) {
       window.QuinqueAudio.speak(text, bcp, rate, { onEnd });
@@ -867,10 +911,11 @@
       }
       .qr-book-p, .qr-book-p .qr-word { font-family: var(--qr-font, 'Caveat', 'Source Serif 4', cursive) !important; font-weight: 500; }
       .qr-ar-book-p {
-        font-family: var(--qr-ar-font, 'Aref Ruqaa', 'Amiri', serif) !important;
+        font-family: var(--qr-ar-font, 'Amiri', Georgia, serif) !important;
         font-weight: 400 !important;
-        line-height: 2.16 !important;
+        line-height: 2.02 !important;
         letter-spacing: 0 !important;
+        word-spacing: 0.03em;
         color: var(--qr-ink, #1f1a14);
       }
       .qr-ar-lead-mark {
@@ -993,7 +1038,8 @@
       ` : ""}
       <div style="display:flex;gap:5px;flex-wrap:wrap;">
         <button type="button" class="qr-btn-active" style="padding:5px 9px;font-size:0.74rem;" onclick="QREADER.speakWord('${esc(selectedWord.word).replace(/'/g, "\\'")}')">🔊 نطق</button>
-        <button type="button" class="qr-btn" style="padding:5px 9px;font-size:0.74rem;" onclick="QREADER.speakWordSlow('${esc(selectedWord.word).replace(/'/g, "\\'")}')" title="نطق بطيء 0.6× لتفكيك المخارج">🐢 بطيء 0.6×</button>
+        <button type="button" class="qr-btn" style="padding:5px 9px;font-size:0.74rem;" onclick="QREADER.speakWordSlow('${esc(selectedWord.word).replace(/'/g, "\\'")}')" title="نطق بطيء 0.6× لتفكيك المخارج">🐢 0.6×</button>
+        <button type="button" class="qr-btn" style="padding:5px 9px;font-size:0.74rem;" onclick="window.openYouglishModal && window.openYouglishModal('${esc((b && b.lang) || "en")}','${esc(selectedWord.word).replace(/'/g, "\\'")}')" title="شاهد الكلمة في فيديوهات حقيقية على YouGlish">🎬 فيديو</button>
         <button type="button" class="qr-btn" style="padding:5px 9px;font-size:0.74rem;" onclick="QREADER.saveWord('${esc(selectedWord.word).replace(/'/g, "\\'")}','${esc(selectedWord.ar).replace(/'/g, "\\'")}')">⭐ SRS</button>
         <button type="button" class="qr-btn" style="padding:5px 9px;font-size:0.74rem;" onclick="QREADER.markKnown('${esc(selectedWord.word).replace(/'/g, "\\'")}')">✅ أتقنتها</button>
       </div>
@@ -1710,7 +1756,7 @@
               <button type="button" class="${drawerMode === "shelf" ? "qr-btn-active" : "qr-btn"}" style="padding:6px 10px;" onclick="QREADER.setDrawer('shelf')">📊 المكتبة (${scopedBooks.length})</button>
               <button type="button" class="${drawerMode === "toc" ? "qr-btn-active" : "qr-btn"}" style="padding:6px 10px;" onclick="QREADER.setDrawer('toc')">📑 الفصول (${chapters.length})</button>
               ${(book.lang || "en") === "en" ? `<button type="button" class="${drawerMode === "c1list" ? "qr-btn-active" : "qr-btn"}" style="padding:6px 10px;" onclick="QREADER.setDrawer('c1list')">✨ C1 (${c1Words.length})</button>` : ""}
-              ${chars.length ? `<button type="button" class="${drawerMode === "chars" ? "qr-btn-active" : "qr-btn"}" style="padding:6px 9px;" onclick="QREADER.setDrawer('chars')" title="الشخصيات">👥 ${chars.length}</button>` : ""}
+              ${chars.length ? `<button type="button" class="${st.showCharsStrip ? "qr-btn-active" : "qr-btn"}" style="padding:6px 9px;" onclick="QREADER.toggleCharsStrip()" title="موسوعة الشخصيات التعليمية">👥 ${chars.length}</button>` : ""}
               <button type="button" class="${drawerMode === "design" ? "qr-btn-active" : "qr-btn"}" style="padding:6px 9px;" onclick="QREADER.setDrawer('design')" title="الثيم والخطوط">🎨</button>
               <button type="button" class="${drawerMode === "highlights" ? "qr-btn-active" : "qr-btn"}" style="padding:6px 9px;" onclick="QREADER.setDrawer('highlights')" title="التظليلات">🖍️ ${hlCount}</button>
               <button type="button" class="${pureBookMode ? "qr-btn-active" : "qr-btn"}" style="padding:6px 10px;" onclick="QREADER.togglePureBook()" title="وضع الكتاب النقي بدون تشتيت (F)">📖 ${pureBookMode ? "خروج" : "وضع الكتاب"}</button>
@@ -1809,13 +1855,52 @@
                   </div>
                 ` : ""}
                 ${chars.length && st.showCharsStrip ? `
-                  <div style="padding:10px 14px;border-radius:14px;background:${th.surface};border:1px solid ${th.border};display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;">
-                    ${chars.map((c) => `
-                      <button type="button" onclick="QREADER.openChar('${c.id}')" style="display:inline-flex;align-items:center;gap:7px;padding:4px 10px 4px 5px;border-radius:999px;background:${th.bg};color:${th.ink};border:1px solid ${th.border};cursor:pointer;font-size:0.76rem;font-weight:700;">
-                        <img src="${esc(c.img)}" alt="" style="width:26px;height:26px;border-radius:999px;object-fit:cover;border:1.5px solid ${th.accent};" />
-                        <span>${esc(c.nameAr)}</span>
-                      </button>
-                    `).join("")}
+                  <div style="padding:12px 14px;border-radius:14px;background:${th.surface};border:1.5px solid ${th.border};display:flex;flex-direction:column;gap:10px;">
+                    <div style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;">
+                      ${chars.map((c) => {
+                        const isSel = selectedChar === c.id;
+                        return `
+                          <button type="button" onclick="QREADER.openChar('${c.id}')" style="display:inline-flex;align-items:center;gap:7px;padding:4px 11px 4px 5px;border-radius:999px;background:${isSel ? th.accent : th.bg};color:${isSel ? "#09111f" : th.ink};border:1.5px solid ${isSel ? th.accent : th.border};cursor:pointer;font-size:0.77rem;font-weight:800;">
+                            <img src="${esc(c.img)}" alt="" style="width:28px;height:28px;border-radius:999px;object-fit:cover;border:1.5px solid ${isSel ? "#09111f" : th.accent};" />
+                            <span>${esc(c.nameAr)}</span>
+                          </button>
+                        `;
+                      }).join("")}
+                    </div>
+                    ${(() => {
+                      const activeC = chars.find((x) => x.id === selectedChar) || chars[0];
+                      if (!activeC) return "";
+                      return `
+                        <div style="padding:13px 15px;border-radius:13px;background:${th.bg};border:1.5px solid ${th.accent};direction:rtl;text-align:right;display:flex;flex-direction:column;gap:9px;">
+                          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                            <img src="${esc(activeC.img)}" alt="${esc(activeC.name)}" style="width:62px;height:62px;border-radius:50%;object-fit:cover;border:2px solid ${th.accent};flex:0 0 auto;" />
+                            <div style="flex:1;min-width:200px;">
+                              <div style="font-weight:900;font-size:0.95rem;">${esc(activeC.nameAr)} <span style="opacity:0.72;font-weight:600;direction:ltr;display:inline-block;">(${esc(activeC.name)})</span></div>
+                              <div style="font-size:0.76rem;color:${th.accent};font-weight:700;margin-top:2px;">${esc(activeC.roleAr)}</div>
+                              <div style="font-size:0.8rem;line-height:1.65;margin-top:4px;opacity:0.92;">${esc(activeC.bioAr)}</div>
+                            </div>
+                          </div>
+                          ${activeC.quoteEn ? `
+                            <div style="padding:9px 12px;border-radius:10px;background:${th.surface};border-inline-start:3px solid ${th.accent};">
+                              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                                <span style="font-family:${font.css};font-size:0.96rem;direction:ltr;text-align:left;font-weight:600;">“${esc(activeC.quoteEn)}”</span>
+                                <button type="button" class="qr-btn-active" style="padding:4px 9px;font-size:0.72rem;" onclick="QREADER.speakWord('${esc(activeC.quoteEn).replace(/'/g, "\\'")}')">🎙️ اسمع الاقتباس</button>
+                              </div>
+                              <div style="font-size:0.78rem;color:${th.muted};margin-top:4px;">${esc(activeC.quoteAr || "")}</div>
+                            </div>
+                          ` : ""}
+                          ${activeC.essayAngleAr ? `
+                            <div style="font-size:0.77rem;padding:7px 11px;border-radius:9px;background:rgba(16,185,129,0.12);border-inline-start:3px solid #10b981;line-height:1.6;">
+                              🎯 ${esc(activeC.essayAngleAr)}
+                            </div>
+                          ` : ""}
+                          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                            <span style="font-size:0.73rem;font-weight:800;color:${th.accent};">💎 مفردات C1 لوصف الشخصية:</span>
+                            ${(activeC.c1Words || []).map((w) => `<button type="button" class="qr-btn" style="font-size:0.73rem;direction:ltr;" onclick="QREADER.inspectWord('${esc(w)}', event)">✨ ${esc(w)}</button>`).join("")}
+                          </div>
+                        </div>
+                      `;
+                    })()}
                   </div>
                 ` : ""}
               </div>
@@ -2031,7 +2116,13 @@
         render();
       }
     },
-    openChar(id) { selectedChar = id; drawerMode = "chars"; render(); },
+    openChar(id) {
+      selectedChar = (selectedChar === id && st.showCharsStrip) ? "" : id;
+      st.showCharsStrip = true;
+      drawerMode = ""; // Unified inline view — never open a second far-away list!
+      save();
+      render();
+    },
     setTheme(id) { if (THEMES[id]) { st.theme = id; save(); render(); } },
     setLayout(l) { st.layout = l; save(); render(); },
     setFont(f) { if (FONTS[f]) { st.font = f; save(); render(); } },
