@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>العالم 1 · MADAR Spatial OS — سطح مكتب زجاجي حي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --glass-bg: rgba(18, 24, 38, 0.52);
+      --glass-border: rgba(255, 255, 255, 0.22);
+      --glass-highlight: rgba(255, 255, 255, 0.08);
+      --accent: #67e8f9;
+      --accent-2: #a78bfa;
+      --text: #f8fafc;
+      --muted: rgba(226, 232, 240, 0.72);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      font-family: "IBM Plex Sans Arabic", "Inter", -apple-system, sans-serif;
+      background: #08101c; color: var(--text);
+      user-select: none;
+    }
+
+    /* Full-bleed Wallpaper + Parallax */
+    .os-wallpaper {
+      position: fixed; inset: -24px;
+      background: url("assets/world1_spatial_bg.jpg") center/cover no-repeat;
+      transition: transform 0.25s ease-out, filter 0.8s ease;
+      z-index: 0;
+    }
+    .os-wallpaper::after {
+      content: ""; position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 25%, rgba(103,232,249,0.08), rgba(4,9,18,0.42) 75%);
+    }
+    #climateCanvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 1;
+    }
+
+    /* Boot Splash (VisionOS Optical Iris) */
+    .boot-splash {
+      position: fixed; inset: 0; z-index: 9999;
+      background: radial-gradient(circle at 50% 50%, #0f1b2e 0%, #04070e 75%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+      transition: opacity 0.85s cubic-bezier(.2,.8,.2,1), transform 0.85s ease;
+    }
+    .boot-splash.gone { opacity: 0; transform: scale(1.06); pointer-events: none; }
+    .iris-ring {
+      width: 96px; height: 96px; border-radius: 50%;
+      border: 1.5px solid rgba(103,232,249,0.55);
+      box-shadow: 0 0 40px rgba(103,232,249,0.35), inset 0 0 30px rgba(167,139,250,0.3);
+      display: grid; place-items: center;
+      animation: irisPulse 2.2s ease-in-out infinite;
+    }
+    .iris-core {
+      font-family: "Amiri", serif; font-size: 32px; color: #fff;
+      text-shadow: 0 0 24px rgba(103,232,249,0.75);
+    }
+    @keyframes irisPulse {
+      0%, 100% { transform: scale(0.96); box-shadow: 0 0 28px rgba(103,232,249,0.3); }
+      50% { transform: scale(1.05); box-shadow: 0 0 60px rgba(103,232,249,0.65); }
+    }
+    .boot-title { font-size: 15px; letter-spacing: 2.5px; color: rgba(255,255,255,0.8); font-weight: 500; }
+    .boot-bar { width: 180px; height: 3px; border-radius: 99px; background: rgba(255,255,255,0.12); overflow: hidden; }
+    .boot-bar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #67e8f9, #a78bfa); animation: bootLoad 1.3s ease forwards; }
+    @keyframes bootLoad { to { width: 100%; } }
+
+    /* Top Spatial Menu Bar */
+    .os-menubar {
+      position: fixed; top: 10px; left: 16px; right: 16px; height: 40px; z-index: 500;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 0 16px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(28px) saturate(180%); -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.28);
+      font-size: 12.5px;
+    }
+    .mb-group { display: flex; align-items: center; gap: 10px; }
+    .mb-brand {
+      display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13.5px; color: #fff;
+    }
+    .mb-brand .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+    .mb-pill {
+      padding: 5px 11px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.06); color: #e2e8f0; cursor: pointer;
+      font-family: inherit; font-size: 12px; transition: all 0.2s;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .mb-pill:hover, .mb-pill.active {
+      background: rgba(103, 232, 249, 0.2); border-color: rgba(103, 232, 249, 0.55); color: #fff;
+    }
+    .mb-clock { font-variant-numeric: tabular-nums; font-weight: 600; color: #fff; padding: 0 6px; }
+
+    /* Desktop Ambient Widgets (Right & Left Corners — zero clutter!) */
+    .desktop-widgets {
+      position: fixed; top: 68px; left: 22px; width: 230px; z-index: 10;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .glass-widget {
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(26px) saturate(175%); -webkit-backdrop-filter: blur(26px) saturate(175%);
+      border: 1px solid rgba(255, 255, 255, 0.17);
+      border-radius: 22px; padding: 14px 16px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+    }
+    .gw-label { font-size: 11px; color: var(--accent); font-weight: 600; letter-spacing: 0.4px; margin-bottom: 8px; display: flex; justify-content: space-between; }
+    .ring-wrap { display: flex; align-items: center; gap: 12px; }
+    .ring-svg { width: 56px; height: 56px; transform: rotate(-90deg); }
+    .gw-stat { font-size: 20px; font-weight: 700; line-height: 1.1; }
+    .gw-sub { font-size: 11.5px; color: var(--muted); }
+    .lang-mini-list { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+    .lang-mini-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 9px; border-radius: 12px; background: rgba(255,255,255,0.05);
+      cursor: pointer; transition: 0.2s; font-size: 12px;
+    }
+    .lang-mini-row:hover { background: rgba(103,232,249,0.16); }
+    .lang-mini-row.focus { background: rgba(103,232,249,0.22); border: 1px solid rgba(103,232,249,0.45); }
+    .lang-badge { font-size: 10px; padding: 2px 7px; border-radius: 99px; background: rgba(255,255,255,0.12); }
+
+    /* Draggable VisionOS Spatial Windows */
+    .os-window {
+      position: fixed; z-index: 20;
+      background: var(--glass-bg);
+      backdrop-filter: blur(36px) saturate(190%); -webkit-backdrop-filter: blur(36px) saturate(190%);
+      border: 1px solid var(--glass-border);
+      border-radius: 26px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      display: flex; flex-direction: column; overflow: hidden;
+      transition: opacity 0.28s ease, transform 0.28s cubic-bezier(.2,.8,.2,1);
+      min-width: 300px; min-height: 220px;
+    }
+    .os-window.hidden { opacity: 0; transform: scale(0.92) translateY(24px); pointer-events: none; }
+    .os-window.focused { border-color: rgba(103, 232, 249, 0.5); box-shadow: 0 34px 85px rgba(0,0,0,0.6), 0 0 0 1px rgba(103,232,249,0.22); }
+    .os-window.maximized { top: 62px !important; left: 20px !important; width: calc(100vw - 40px) !important; height: calc(100vh - 156px) !important; }
+
+    .win-bar {
+      height: 44px; padding: 0 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.04);
+      cursor: grab; flex-shrink: 0;
+    }
+    .win-bar:active { cursor: grabbing; }
+    .win-lights { display: flex; gap: 7px; direction: ltr; }
+    .win-lights button {
+      width: 12px; height: 12px; border-radius: 50%; border: none; cursor: pointer; opacity: 0.88; transition: 0.15s;
+    }
+    .win-lights button:hover { opacity: 1; transform: scale(1.15); }
+    .l-close { background: #ff5f57; }
+    .l-min { background: #febc2e; }
+    .l-max { background: #28c840; }
+    .win-title { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; color: #f8fafc; }
+    .win-body {
+      flex: 1; overflow-y: auto; padding: 18px 20px; user-select: text;
+      scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.25) transparent;
+    }
+
+    /* Novel Window Content */
+    .novel-spread { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; direction: ltr; }
+    .novel-en {
+      font-family: "Inter", sans-serif; font-size: 15.5px; line-height: 1.85; color: #f1f5f9;
+      padding: 16px; border-radius: 18px; background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.09);
+    }
+    .novel-ar {
+      direction: rtl; font-family: "Amiri", serif; font-size: 19px; line-height: 1.9; color: #e2e8f0;
+      padding: 16px; border-radius: 18px; background: rgba(103,232,249,0.06);
+      border: 1px solid rgba(103,232,249,0.16);
+    }
+    .word-tok {
+      cursor: pointer; border-radius: 6px; padding: 1px 3px; transition: 0.15s;
+    }
+    .word-tok:hover { background: rgba(103,232,249,0.28); color: #fff; }
+    .word-tok.c1 { background: rgba(167,139,250,0.26); border-bottom: 1.5px solid #a78bfa; color: #fff; }
+    .win-controls-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 14px; flex-wrap: wrap;
+    }
+    .glass-btn {
+      padding: 7px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.08); color: #fff; cursor: pointer;
+      font-family: inherit; font-size: 12.5px; font-weight: 500; transition: 0.2s;
+    }
+    .glass-btn:hover { background: rgba(103,232,249,0.22); border-color: rgba(103,232,249,0.55); }
+    .glass-btn.primary { background: linear-gradient(135deg, rgba(103,232,249,0.35), rgba(167,139,250,0.35)); border-color: rgba(103,232,249,0.65); }
+
+    /* Translator Window */
+    .tr-input {
+      width: 100%; padding: 11px 14px; border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.28);
+      color: #fff; font-family: inherit; font-size: 14px; outline: none;
+    }
+    .tr-input:focus { border-color: var(--accent); }
+    .tr-result {
+      margin-top: 14px; padding: 16px; border-radius: 18px;
+      background: rgba(103,232,249,0.09); border: 1px solid rgba(103,232,249,0.24);
+    }
+    .tr-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .tr-chip {
+      padding: 4px 10px; border-radius: 99px; font-size: 11.5px; cursor: pointer;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); color: #e2e8f0;
+    }
+    .tr-chip:hover { background: rgba(103,232,249,0.24); }
+
+    /* Socratic AI Tutor Window */
+    .chat-feed { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+    .msg {
+      padding: 12px 14px; border-radius: 16px; font-size: 13.5px; line-height: 1.7; max-width: 92%;
+      white-space: pre-line;
+    }
+    .msg.ai { background: rgba(167,139,250,0.16); border: 1px solid rgba(167,139,250,0.32); align-self: flex-start; }
+    .msg.user { background: rgba(103,232,249,0.18); border: 1px solid rgba(103,232,249,0.38); align-self: flex-end; }
+    .chat-bar { display: flex; gap: 8px; }
+
+    /* Lecture Window */
+    .slide-card {
+      padding: 20px; border-radius: 20px;
+      background: linear-gradient(145deg, rgba(15,23,42,0.72), rgba(30,41,59,0.48));
+      border: 1px solid rgba(255,255,255,0.16);
+    }
+    .slide-bullet {
+      padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.05);
+      margin-top: 8px; border-right: 3px solid var(--accent);
+    }
+
+    /* Spatial Audio Player Window */
+    #eqCanvas { width: 100%; height: 64px; border-radius: 14px; background: rgba(0,0,0,0.28); display: block; margin: 10px 0; }
+
+    /* VisionOS Floating Bottom Dock */
+    .os-dock {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 600;
+      display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 28px;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(32px) saturate(190%); -webkit-backdrop-filter: blur(32px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.5);
+    }
+    .dock-item {
+      position: relative; width: 54px; height: 54px; border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.09); color: #fff;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      cursor: pointer; transition: transform 0.22s cubic-bezier(.2,1.3,.4,1), background 0.2s;
+      font-family: inherit;
+    }
+    .dock-item:hover { transform: translateY(-9px) scale(1.14); background: rgba(103,232,249,0.24); }
+    .dock-item .ic { font-size: 21px; line-height: 1; }
+    .dock-item .lb { font-size: 9.5px; color: rgba(255,255,255,0.86); }
+    .dock-item.open::after {
+      content: ""; position: absolute; bottom: -6px; width: 5px; height: 5px;
+      border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent);
+    }
+    .dock-sep { width: 1px; height: 34px; background: rgba(255,255,255,0.18); margin: 0 4px; }
+
+    @media (max-width: 900px) {
+      .desktop-widgets { display: none; }
+      .novel-spread { grid-template-columns: 1fr; }
+      .os-window { width: calc(100vw - 24px) !important; left: 12px !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="os-wallpaper" id="wallpaper"></div>
+  <canvas id="climateCanvas"></canvas>
+
+  <!-- Boot Splash -->
+  <div class="boot-splash" id="bootSplash" onclick="this.classList.add('gone')">
+    <div class="iris-ring"><div class="iris-core">مَدار</div></div>
+    <div class="boot-title">MADAR SPATIAL OS · WORLD 01</div>
+    <div class="boot-bar"><span></span></div>
+  </div>
+
+  <!-- Top Spatial Menu Bar -->
+  <header class="os-menubar">
+    <div class="mb-group">
+      <div class="mb-brand"><span class="dot"></span> مَدار Spatial OS</div>
+      <button class="mb-pill active" onclick="arrangePreset('reading')">📖 وضع القراءة + المترجم</button>
+      <button class="mb-pill" onclick="arrangePreset('study')">🎓 وضع المحاضرة + المعلم AI</button>
+      <button class="mb-pill" onclick="arrangePreset('all')">🪟 عرض الكل</button>
+    </div>
+    <div class="mb-group">
+      <button class="mb-pill" id="climBtn" onclick="cycleClimate()">❄️ مناخ: ثلج ألبيني</button>
+      <span class="mb-clock" id="osClock">--:--</span>
+      <a class="mb-pill" href="index.html">↩ العوالم الـ 5</a>
+    </div>
+  </header>
+
+  <!-- Floating Desktop Widgets -->
+  <aside class="desktop-widgets">
+    <div class="glass-widget">
+      <div class="gw-label"><span>تقدّم C1 الإنجليزية</span><span>الهدف: 7.5+</span></div>
+      <div class="ring-wrap">
+        <svg class="ring-svg" viewBox="0 0 60 60">
+          <circle cx="30" cy="30" r="24" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="5" />
+          <circle cx="30" cy="30" r="24" fill="none" stroke="#67e8f9" stroke-width="5" stroke-dasharray="150.8" stroke-dashoffset="48" stroke-linecap="round" />
+        </svg>
+        <div>
+          <div class="gw-stat">68%</div>
+          <div class="gw-sub">قفل الفجر 05:00–05:30 مفعّل</div>
+        </div>
+      </div>
+    </div>
+    <div class="glass-widget">
+      <div class="gw-label"><span>مدار اللغات الست</span><span>اضغط للتركيز</span></div>
+      <div class="lang-mini-list" id="langWidgets"></div>
+    </div>
+  </aside>
+
+  <!-- WINDOW 1: Classic Novel Reader -->
+  <section class="os-window" id="win-novel" style="top: 66px; right: 24px; width: 680px; height: 470px;">
+    <div class="win-bar" data-drag="win-novel">
+      <div class="win-title">📖 قارئ الروايات الكلاسيكية · War and Peace (C1)</div>
+      <div class="win-lights">
+        <button class="l-close" onclick="toggleWin('win-novel', false)"></button>
+        <button class="l-min" onclick="toggleWin('win-novel', false)"></button>
+        <button class="l-max" onclick="maxWin('win-novel')"></button>
+      </div>
+    </div>
+    <div class="win-body">
+      <div class="win-controls-row">
+        <div>
+          <strong id="nvTitle" style="font-size:15px;"></strong>
+          <div id="nvSub" style="font-size:12px;color:var(--muted);"></div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="glass-btn" onclick="changePage(-1)">السابق</button>
+          <span class="glass-btn" id="nvPageBadge">1 / 4</span>
+          <button class="glass-btn" onclick="changePage(1)">التالي</button>
+          <button class="glass-btn primary" onclick="speakCurrentPage()">🔊 استمع للصفحة</button>
+        </div>
+      </div>
+      <div style="font-size:11.5px;color:var(--accent);margin-bottom:10px;">✨ اضغط على أي كلمة إنجليزية (خصوصاً المظلّلة بـ C1) لترجمتها فوراً في نافذة المترجم!</div>
+      <div class="novel-spread">
+        <div class="novel-en" id="nvEn"></div>
+        <div class="novel-ar" id="nvAr"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WINDOW 2: Instant Translator -->
+  <section class="os-window" id="win-translator" style="top: 66px; left: 270px; width: 390px; height: 390px;">
+    <div class="win-bar" data-drag="win-translator">
+      <div class="win-title">🌐 المترجم الفوري والقاموس السياقي</div>
+      <div class="win-lights">
+        <button class="l-close" onclick="toggleWin('win-translator', false)"></button>
+        <button class="l-min" onclick="toggleWin('win-translator', false)"></button>
+        <button class="l-max" onclick="maxWin('win-translator')"></button>
+      </div>
+    </div>
+    <div class="win-body">
+      <input class="tr-input" id="trInput" placeholder="اكتب كلمة إنجليزية مثل: resilience, perpetrated..." oninput="runTranslate(this.value)" />
+      <div class="tr-chips">
+        <span class="tr-chip" onclick="runTranslate('perpetrated')">perpetrated</span>
+        <span class="tr-chip" onclick="runTranslate('languidly')">languidly</span>
+        <span class="tr-chip" onclick="runTranslate('resilience')">resilience</span>
+        <span class="tr-chip" onclick="runTranslate('mitigation')">mitigation</span>
+        <span class="tr-chip" onclick="runTranslate('vocation')">vocation</span>
+      </div>
+      <div class="tr-result" id="trResult"></div>
+    </div>
+  </section>
+
+  <!-- WINDOW 3: Socratic AI Tutor -->
+  <section class="os-window hidden" id="win-tutor" style="top: 86px; left: 275px; width: 430px; height: 470px;">
+    <div class="win-bar" data-drag="win-tutor">
+      <div class="win-title">🧠 المعلّم السقراطي AI (منهج 0 → 5)</div>
+      <div class="win-lights">
+        <button class="l-close" onclick="toggleWin('win-tutor', false)"></button>
+        <button class="l-min" onclick="toggleWin('win-tutor', false)"></button>
+        <button class="l-max" onclick="maxWin('win-tutor')"></button>
+      </div>
+    </div>
+    <div class="win-body" style="display:flex;flex-direction:column;justify-content:space-between;">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <span class="mb-pill active" id="tutorSkill">مستوى 1 / 5</span>
+          <button class="glass-btn" onclick="showTutorHint()">💡 تلميح سقراطي</button>
+        </div>
+        <div class="chat-feed" id="chatFeed"></div>
+      </div>
+      <div class="chat-bar">
+        <input class="tr-input" id="tutorInput" placeholder="اكتب استنتاجك هنا..." onkeydown="if(event.key==='Enter')sendTutor()" />
+        <button class="glass-btn primary" onclick="sendTutor()">إرسال</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- WINDOW 4: Lecture Slides Hall -->
+  <section class="os-window hidden" id="win-lecture" style="top: 72px; right: 24px; width: 650px; height: 480px;">
+    <div class="win-bar" data-drag="win-lecture">
+      <div class="win-title">🎓 قاعة المحاضرات والسلايدات التفاعلية</div>
+      <div class="win-lights">
+        <button class="l-close" onclick="toggleWin('win-lecture', false)"></button>
+        <button class="l-min" onclick="toggleWin('win-lecture', false)"></button>
+        <button class="l-max" onclick="maxWin('win-lecture')"></button>
+      </div>
+    </div>
+    <div class="win-body">
+      <div class="win-controls-row">
+        <div style="display:flex;gap:6px;">
+          <button class="glass-btn primary" id="lecTrack0" onclick="selectLecture(0)">🇬🇧 English C1</button>
+          <button class="glass-btn" id="lecTrack1" onclick="selectLecture(1)">⚡ مدار الجامعة (OT Cyber)</button>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="glass-btn" onclick="stepSlide(-1)">السلايد السابق</button>
+          <button class="glass-btn" onclick="stepSlide(1)">السلايد التالي</button>
+        </div>
+      </div>
+      <div class="slide-card" id="slideHost"></div>
+    </div>
+  </section>
+
+  <!-- WINDOW 5: Spatial Audio Capsule -->
+  <section class="os-window" id="win-audio" style="bottom: 102px; left: 270px; width: 390px; height: 225px;">
+    <div class="win-bar" data-drag="win-audio">
+      <div class="win-title">🎧 مشغّل الصوت الزجاجي + الأجواء</div>
+      <div class="win-lights">
+        <button class="l-close" onclick="toggleWin('win-audio', false)"></button>
+        <button class="l-min" onclick="toggleWin('win-audio', false)"></button>
+        <button class="l-max" onclick="maxWin('win-audio')"></button>
+      </div>
+    </div>
+    <div class="win-body" style="padding:12px 16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <button class="glass-btn primary" id="playBtn" onclick="toggleAudioPlay()">▶ تشغيل القراءة</button>
+        <select class="glass-btn" id="rateSel" onchange="D.audio.rate=parseFloat(this.value)">
+          <option value="0.65">🐢 0.65×</option>
+          <option value="0.85" selected>✨ 0.85× C1</option>
+          <option value="1.0">1.0× طبيعي</option>
+          <option value="1.25">⚡ 1.25×</option>
+        </select>
+        <select class="glass-btn" onchange="D.audio.playAmbient(this.value)">
+          <option value="off">🔇 جو: صامت</option>
+          <option value="wind">🌬️ رياح جبلية</option>
+          <option value="rain">🌧️ مطر ناعم</option>
+          <option value="cosmos">🌌 همس فضائي</option>
+        </select>
+      </div>
+      <canvas id="eqCanvas" width="350" height="64"></canvas>
+      <div id="audioCaption" style="font-size:11.5px;color:var(--muted);text-align:center;">جاهز للنطق المباشر والتحكم في الأجواء الصوتية</div>
+    </div>
+  </section>
+
+  <!-- VisionOS Floating Bottom Dock -->
+  <nav class="os-dock" aria-label="Dock">
+    <button class="dock-item open" data-win="win-novel" onclick="toggleWin('win-novel')"><span class="ic">📖</span><span class="lb">الرواية</span></button>
+    <button class="dock-item open" data-win="win-translator" onclick="toggleWin('win-translator')"><span class="ic">🌐</span><span class="lb">المترجم</span></button>
+    <button class="dock-item" data-win="win-lecture" onclick="toggleWin('win-lecture')"><span class="ic">🎓</span><span class="lb">المحاضر</span></button>
+    <button class="dock-item" data-win="win-tutor" onclick="toggleWin('win-tutor')"><span class="ic">🧠</span><span class="lb">المعلم AI</span></button>
+    <button class="dock-item open" data-win="win-audio" onclick="toggleWin('win-audio')"><span class="ic">🎧</span><span class="lb">المشغّل</span></button>
+    <div class="dock-sep"></div>
+    <button class="dock-item" onclick="location.href='world_2_observatory.html'"><span class="ic">🔭</span><span class="lb">التالي</span></button>
+  </nav>
+
+  <script src="worlds_data.js"></script>
+  <script>
+    const D = window.MADAR_WORLDS_DATA;
+    let zTop = 40, pageIdx = 0, lecIdx = 0, slideIdx = 0, tutorStep = 0;
+
+    // Boot Splash dismiss
+    setTimeout(() => document.getElementById("bootSplash").classList.add("gone"), 1500);
+
+    // Clock
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("osClock").textContent = now.toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" });
+    }
+    updateClock(); setInterval(updateClock, 15000);
+
+    // Parallax
+    window.addEventListener("mousemove", (e) => {
+      const x = (e.clientX / window.innerWidth - 0.5) * -14;
+      const y = (e.clientY / window.innerHeight - 0.5) * -14;
+      document.getElementById("wallpaper").style.transform = `translate3d(${x}px, ${y}px, 0) scale(1.03)`;
+    });
+
+    // Window Management (Drag + Focus + Dock sync)
+    function focusWin(el) {
+      document.querySelectorAll(".os-window").forEach((w) => w.classList.remove("focused"));
+      el.style.zIndex = ++zTop;
+      el.classList.add("focused");
+    }
+    function toggleWin(id, force) {
+      const el = document.getElementById(id);
+      const show = typeof force === "boolean" ? force : el.classList.contains("hidden");
+      el.classList.toggle("hidden", !show);
+      if (show) focusWin(el);
+      const dockBtn = document.querySelector(`.dock-item[data-win="${id}"]`);
+      if (dockBtn) dockBtn.classList.toggle("open", show);
+    }
+    function maxWin(id) {
+      const el = document.getElementById(id);
+      el.classList.toggle("maximized");
+      focusWin(el);
+    }
+    function arrangePreset(mode) {
+      document.querySelectorAll(".mb-pill").forEach((b) => b.classList.remove("active"));
+      if (mode === "reading") {
+        toggleWin("win-novel", true); toggleWin("win-translator", true); toggleWin("win-audio", true);
+        toggleWin("win-lecture", false); toggleWin("win-tutor", false);
+      } else if (mode === "study") {
+        toggleWin("win-lecture", true); toggleWin("win-tutor", true); toggleWin("win-audio", true);
+        toggleWin("win-novel", false); toggleWin("win-translator", false);
+      } else {
+        ["win-novel","win-translator","win-lecture","win-tutor","win-audio"].forEach((id) => toggleWin(id, true));
+      }
+    }
+
+    document.querySelectorAll(".os-window").forEach((w) => {
+      w.addEventListener("mousedown", () => focusWin(w));
+    });
+    document.querySelectorAll("[data-drag]").forEach((bar) => {
+      let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+      const win = document.getElementById(bar.dataset.drag);
+      bar.addEventListener("pointerdown", (e) => {
+        if (e.target.tagName === "BUTTON") return;
+        dragging = true; focusWin(win);
+        const r = win.getBoundingClientRect();
+        win.style.left = r.left + "px"; win.style.top = r.top + "px";
+        win.style.right = "auto"; win.style.bottom = "auto";
+        sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top;
+        bar.setPointerCapture(e.pointerId);
+      });
+      bar.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        win.style.left = Math.max(8, Math.min(window.innerWidth - 120, ox + e.clientX - sx)) + "px";
+        win.style.top = Math.max(58, Math.min(window.innerHeight - 110, oy + e.clientY - sy)) + "px";
+      });
+      bar.addEventListener("pointerup", () => { dragging = false; });
+    });
+
+    // Language Widgets
+    const lw = document.getElementById("langWidgets");
+    D.LANGUAGES.forEach((l, i) => {
+      const row = document.createElement("div");
+      row.className = "lang-mini-row" + (i === 0 ? " focus" : "");
+      row.innerHTML = `<span>${l.flag} ${l.nameAr}</span><span class="lang-badge">${l.progress}%</span>`;
+      row.onclick = () => {
+        document.querySelectorAll(".lang-mini-row").forEach((r) => r.classList.remove("focus"));
+        row.classList.add("focus");
+        document.getElementById("audioCaption").textContent = `${l.flag} ${l.native} — "${l.phrase}"`;
+        D.audio.speak(l.phrase, l.code === "EN" ? "en-GB" : l.code.toLowerCase());
+      };
+      lw.appendChild(row);
+    });
+
+    // Novel Renderer
+    function renderNovel() {
+      const p = D.NOVEL.pages[pageIdx];
+      document.getElementById("nvTitle").textContent = D.NOVEL.titleAr;
+      document.getElementById("nvSub").textContent = D.NOVEL.chapterEn + " · " + D.NOVEL.level;
+      document.getElementById("nvPageBadge").textContent = `${pageIdx + 1} / ${D.NOVEL.pages.length}`;
+      const tokens = p.en.split(/(\s+)/).map((tok) => {
+        const clean = tok.toLowerCase().replace(/[^a-z]/g, "");
+        if (!clean) return tok;
+        const isC1 = p.c1Words.includes(clean);
+        return `<span class="word-tok ${isC1 ? "c1" : ""}" onclick="pickWord('${clean}')">${tok}</span>`;
+      }).join("");
+      document.getElementById("nvEn").innerHTML = tokens;
+      document.getElementById("nvAr").textContent = p.ar;
+    }
+    function changePage(d) {
+      pageIdx = (pageIdx + d + D.NOVEL.pages.length) % D.NOVEL.pages.length;
+      renderNovel();
+    }
+    function pickWord(w) {
+      toggleWin("win-translator", true);
+      document.getElementById("trInput").value = w;
+      runTranslate(w);
+      D.audio.speak(w, "en-GB");
+    }
+    function speakCurrentPage() {
+      const p = D.NOVEL.pages[pageIdx];
+      document.getElementById("audioCaption").textContent = "🎙 جاري قراءة الصفحة " + p.num + " بصوت واضح...";
+      D.audio.speak(p.en, "en-GB", (playing) => {
+        document.getElementById("playBtn").textContent = playing ? "⏹ إيقاف القراءة" : "▶ تشغيل القراءة";
+      });
+    }
+    function toggleAudioPlay() {
+      if (D.audio.speaking) {
+        D.audio.stopSpeech();
+        document.getElementById("playBtn").textContent = "▶ تشغيل القراءة";
+      } else {
+        speakCurrentPage();
+      }
+    }
+
+    // Translator
+    function runTranslate(val) {
+      const res = D.lookupWord(val || "perpetrated");
+      const box = document.getElementById("trResult");
+      if (!res) { box.innerHTML = ""; return; }
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="font-size:18px;font-family:Inter,sans-serif;">${res.word}</strong>
+          <span class="mb-pill active">${res.cefr} · ${res.ipa}</span>
+        </div>
+        <div style="font-size:16px;font-weight:600;color:#67e8f9;margin-bottom:8px;">${res.ar}</div>
+        <div style="font-size:12.5px;color:var(--muted);direction:ltr;margin-bottom:10px;">"${res.ex}"</div>
+        <button class="glass-btn" onclick="D.audio.speak('${res.word.replace(/'/g,"")}', 'en-GB')">🔊 نطق الكلمة</button>
+      `;
+    }
+
+    // Socratic AI Tutor
+    function initTutor() {
+      const s = D.SOCRATIC_SCRIPT[tutorStep];
+      document.getElementById("tutorSkill").textContent = `مستوى ${s.level} / 5 · ${s.skill}`;
+      document.getElementById("chatFeed").innerHTML = `<div class="msg ai">${s.aiQuestion}</div>`;
+    }
+    function showTutorHint() {
+      const s = D.SOCRATIC_SCRIPT[tutorStep % D.SOCRATIC_SCRIPT.length];
+      document.getElementById("chatFeed").innerHTML += `<div class="msg ai" style="border-color:#67e8f9;">💡 ${s.hint}</div>`;
+    }
+    function sendTutor() {
+      const inp = document.getElementById("tutorInput");
+      const v = inp.value.trim(); if (!v) return;
+      const feed = document.getElementById("chatFeed");
+      feed.innerHTML += `<div class="msg user">${v}</div>`;
+      const reply = D.evaluateSocraticReply(v, tutorStep);
+      tutorStep = (tutorStep + 1) % D.SOCRATIC_SCRIPT.length;
+      const next = D.SOCRATIC_SCRIPT[tutorStep];
+      feed.innerHTML += `<div class="msg ai">${reply}</div>`;
+      setTimeout(() => {
+        document.getElementById("tutorSkill").textContent = `مستوى ${next.level} / 5 · ${next.skill}`;
+        feed.innerHTML += `<div class="msg ai">${next.aiQuestion}</div>`;
+        feed.parentElement.parentElement.scrollTop = 99999;
+      }, 650);
+      inp.value = "";
+    }
+
+    // Lectures
+    function selectLecture(i) {
+      lecIdx = i; slideIdx = 0;
+      document.getElementById("lecTrack0").classList.toggle("primary", i === 0);
+      document.getElementById("lecTrack1").classList.toggle("primary", i === 1);
+      renderSlide();
+    }
+    function stepSlide(d) {
+      const slides = D.LECTURES[lecIdx].slides;
+      slideIdx = (slideIdx + d + slides.length) % slides.length;
+      renderSlide();
+    }
+    function renderSlide() {
+      const lec = D.LECTURES[lecIdx];
+      const sl = lec.slides[slideIdx];
+      document.getElementById("slideHost").innerHTML = `
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--accent);margin-bottom:8px;">
+          <span>${sl.tag}</span><span>${lec.speaker}</span>
+        </div>
+        <h3 style="font-size:19px;margin-bottom:4px;">${sl.headingAr}</h3>
+        <div style="font-family:Inter,sans-serif;font-size:13px;color:var(--muted);margin-bottom:14px;direction:ltr;text-align:right;">${sl.headingEn}</div>
+        ${sl.bullets.map((b) => `<div class="slide-bullet"><div style="font-size:13.5px;font-weight:600;">${b.ar}</div><div style="font-family:Inter,sans-serif;font-size:12px;color:var(--muted);margin-top:3px;direction:ltr;text-align:left;">${b.en}</div></div>`).join("")}
+        <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <span style="font-size:12px;color:#a78bfa;">💬 ${sl.subtitleAr}</span>
+          <button class="glass-btn primary" onclick="D.audio.speak('${sl.subtitleEn.replace(/'/g,"")}', 'en-GB')">🔊 شرح المحاضر</button>
+        </div>
+      `;
+    }
+
+    // Live Reactive Audio Equalizer Canvas
+    const eqC = document.getElementById("eqCanvas");
+    const eqCtx = eqC.getContext("2d");
+    let eqT = 0;
+    function drawEq() {
+      eqCtx.clearRect(0, 0, eqC.width, eqC.height);
+      const bars = 38, bw = eqC.width / bars;
+      const active = D.audio.speaking || D.audio.ambientType !== "off";
+      eqT += active ? 0.12 : 0.03;
+      for (let i = 0; i < bars; i++) {
+        const amp = active ? (Math.sin(eqT + i * 0.45) * 0.5 + 0.5) * 44 + 8 : 6 + Math.sin(eqT + i * 0.3) * 3;
+        const grad = eqCtx.createLinearGradient(0, eqC.height - amp, 0, eqC.height);
+        grad.addColorStop(0, "#67e8f9"); grad.addColorStop(1, "#a78bfa");
+        eqCtx.fillStyle = grad;
+        eqCtx.fillRect(i * bw + 2, eqC.height - amp - 4, bw - 4, amp);
+      }
+      requestAnimationFrame(drawEq);
+    }
+    drawEq();
+
+    // Living Alpine Climate Canvas (Snow / Aurora Mist / Clear)
+    const cCanvas = document.getElementById("climateCanvas");
+    const cCtx = cCanvas.getContext("2d");
+    let climMode = 0;
+    const climLabels = ["❄️ مناخ: ثلج ألبيني", "🌌 مناخ: شفق قطبي", "🌫️ مناخ: ضباب هادئ"];
+    let flakes = [];
+    function resizeClimate() {
+      cCanvas.width = window.innerWidth; cCanvas.height = window.innerHeight;
+      flakes = Array.from({ length: 90 }, () => ({
+        x: Math.random() * cCanvas.width, y: Math.random() * cCanvas.height,
+        r: Math.random() * 2.4 + 0.8, vy: Math.random() * 0.9 + 0.35, vx: Math.random() * 0.5 - 0.25
+      }));
+    }
+    window.addEventListener("resize", resizeClimate); resizeClimate();
+    function cycleClimate() {
+      climMode = (climMode + 1) % 3;
+      document.getElementById("climBtn").textContent = climLabels[climMode];
+    }
+    let at = 0;
+    function animClimate() {
+      cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+      at += 0.008;
+      if (climMode === 0) {
+        cCtx.fillStyle = "rgba(230, 248, 255, 0.72)";
+        flakes.forEach((f) => {
+          f.y += f.vy; f.x += f.vx + Math.sin(at + f.y * 0.01) * 0.3;
+          if (f.y > cCanvas.height) { f.y = -4; f.x = Math.random() * cCanvas.width; }
+          cCtx.beginPath(); cCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2); cCtx.fill();
+        });
+      } else if (climMode === 1) {
+        const g = cCtx.createLinearGradient(0, 0, cCanvas.width, cCanvas.height * 0.55);
+        g.addColorStop(0, "rgba(103,232,249,0.0)");
+        g.addColorStop(0.35 + Math.sin(at) * 0.1, "rgba(103,232,249,0.16)");
+        g.addColorStop(0.65 + Math.cos(at) * 0.1, "rgba(167,139,250,0.18)");
+        g.addColorStop(1, "rgba(56,189,248,0.0)");
+        cCtx.fillStyle = g; cCtx.fillRect(0, 0, cCanvas.width, cCanvas.height * 0.55);
+      } else {
+        const g = cCtx.createRadialGradient(cCanvas.width * (0.5 + Math.sin(at) * 0.15), cCanvas.height * 0.75, 40, cCanvas.width * 0.5, cCanvas.height * 0.75, cCanvas.width * 0.65);
+        g.addColorStop(0, "rgba(226,232,240,0.16)"); g.addColorStop(1, "rgba(226,232,240,0)");
+        cCtx.fillStyle = g; cCtx.fillRect(0, 0, cCanvas.width, cCanvas.height);
+      }
+      requestAnimationFrame(animClimate);
+    }
+    animClimate();
+
+    // Init
+    renderNovel(); runTranslate("perpetrated"); initTutor(); renderSlide();
+  </script>
+</body>
+</html>

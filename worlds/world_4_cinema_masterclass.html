@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>العالم 4 · مسرح مَدار السينمائي — MasterClass IMAX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050507;
+      --crimson: #e11d48;
+      --champagne: #f5d08a;
+      --ink: #fafafa;
+      --muted: rgba(244, 244, 245, 0.68);
+      --line: rgba(255, 255, 255, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--ink);
+      font-family: "IBM Plex Sans Arabic", sans-serif;
+    }
+
+    /* Cinema Stage Backdrop + Spotlight Dust Canvas */
+    .cinema-bg {
+      position: fixed; inset: 0; z-index: 0;
+      background: url("assets/world4_cinema_bg.jpg") center/cover no-repeat;
+      filter: brightness(0.74) contrast(1.08);
+    }
+    .cinema-bg::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(5,5,7,0.82) 0%, rgba(5,5,7,0.22) 26%, rgba(5,5,7,0.34) 72%, rgba(5,5,7,0.96) 100%);
+    }
+    #dustCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+
+    /* Theatrical Velvet Curtain Opening */
+    .curtain-wrap {
+      position: fixed; inset: 0; z-index: 9999; pointer-events: none;
+      display: flex; overflow: hidden;
+    }
+    .curtain {
+      flex: 1; background: linear-gradient(90deg, #1b040a, #420715 50%, #160307);
+      transition: transform 1.25s cubic-bezier(.77,0,.18,1);
+      box-shadow: inset 0 0 80px rgba(0,0,0,0.9);
+    }
+    .curtain-wrap.open .curtain.left { transform: translateX(-100%); }
+    .curtain-wrap.open .curtain.right { transform: translateX(100%); }
+    .curtain-badge {
+      position: fixed; inset: 0; z-index: 10000;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity 0.6s ease; pointer-events: none;
+    }
+    .curtain-badge.gone { opacity: 0; }
+
+    /* Ultra-Minimal Theater Header */
+    .theater-top {
+      position: fixed; top: 0; left: 0; right: 0; height: 64px; z-index: 40;
+      padding: 0 32px; display: flex; align-items: center; justify-content: space-between;
+      background: linear-gradient(180deg, rgba(0,0,0,0.85), transparent);
+    }
+    .t-brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 16px; letter-spacing: 0.5px; }
+    .t-rec { width: 9px; height: 9px; border-radius: 50%; background: var(--crimson); box-shadow: 0 0 14px var(--crimson); animation: blink 1.8s infinite; }
+    @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.35;} }
+    .t-nav { display: flex; gap: 6px; }
+    .t-btn {
+      padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line);
+      background: rgba(15, 15, 20, 0.72); color: #e4e4e7;
+      font-family: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer;
+      backdrop-filter: blur(12px); text-decoration: none; transition: 0.2s;
+    }
+    .t-btn:hover, .t-btn.active { background: var(--crimson); border-color: var(--crimson); color: #fff; }
+    .t-btn.gold { border-color: rgba(245,208,138,0.45); color: var(--champagne); }
+    .t-btn.gold:hover, .t-btn.gold.active { background: var(--champagne); color: #09090b; }
+
+    /* Widescreen IMAX Main Stage */
+    .imax-stage {
+      position: relative; z-index: 10; width: 100%; height: 100%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 76px 40px 146px;
+    }
+    .screen-frame {
+      width: min(1140px, 94vw); height: min(510px, 64vh);
+      border-radius: 18px; border: 1px solid rgba(245, 208, 138, 0.25);
+      background: rgba(10, 10, 14, 0.72);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 40px 120px rgba(0, 0, 0, 0.85), 0 0 80px rgba(245, 208, 138, 0.08);
+      padding: 36px 46px; display: flex; flex-direction: column; justify-content: space-between;
+      overflow-y: auto; position: relative;
+    }
+    .screen-kicker {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; letter-spacing: 2px; color: var(--champagne); text-transform: uppercase;
+    }
+    .screen-h-ar { font-size: clamp(24px, 3vw, 38px); font-weight: 800; line-height: 1.25; margin: 10px 0 6px; }
+    .screen-h-en { font-family: "Space Grotesk", sans-serif; font-size: 17px; color: var(--muted); direction: ltr; text-align: right; margin-bottom: 22px; }
+
+    .cinema-points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .c-point {
+      padding: 18px 20px; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255,255,255,0.1);
+      border-top: 2px solid var(--champagne);
+    }
+    .c-point .ar { font-size: 14.5px; font-weight: 600; line-height: 1.65; margin-bottom: 8px; }
+    .c-point .en { font-family: "Space Grotesk", sans-serif; font-size: 12.5px; color: var(--muted); direction: ltr; text-align: left; line-height: 1.55; }
+
+    /* Live Movie Dual Subtitle Bar (Clickable English Words!) */
+    .subtitle-deck {
+      margin-top: 16px; max-width: 920px; text-align: center;
+      padding: 12px 24px; border-radius: 14px;
+      background: rgba(0, 0, 0, 0.78); border: 1px solid rgba(255,255,255,0.12);
+    }
+    .sub-en { font-family: "Space Grotesk", sans-serif; font-size: 16.5px; color: #fff; direction: ltr; line-height: 1.6; }
+    .sub-ar { font-size: 14.5px; color: var(--champagne); margin-top: 4px; }
+    .sub-word { cursor: pointer; padding: 1px 4px; border-radius: 5px; transition: 0.15s; }
+    .sub-word:hover { background: var(--crimson); color: #fff; }
+
+    /* Floating Instant Cinema Glossary Pop */
+    .cinema-gloss-pop {
+      position: fixed; top: 84px; left: 32px; width: 320px; z-index: 80;
+      padding: 16px 18px; border-radius: 16px;
+      background: rgba(14, 14, 20, 0.94); border: 1px solid var(--champagne);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.8);
+      display: none;
+    }
+    .cinema-gloss-pop.show { display: block; }
+
+    /* Bottom Cinema Film-Reel Scrubber Console */
+    .film-console {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      padding: 14px 36px 20px;
+      background: linear-gradient(0deg, rgba(5,5,7,0.98) 65%, transparent);
+    }
+    .timeline-track {
+      display: flex; gap: 8px; margin-bottom: 12px;
+    }
+    .chapter-seg {
+      flex: 1; height: 6px; border-radius: 99px; background: rgba(255,255,255,0.18);
+      cursor: pointer; overflow: hidden; position: relative; transition: 0.2s;
+    }
+    .chapter-seg:hover { height: 9px; }
+    .chapter-seg.done { background: var(--champagne); }
+    .chapter-seg.active { background: var(--crimson); box-shadow: 0 0 14px var(--crimson); }
+    .console-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+    /* AI Director Side Drawer (Hidden by default — zero clutter!) */
+    .director-drawer {
+      position: fixed; top: 64px; bottom: 98px; right: -420px; width: 390px; z-index: 70;
+      background: rgba(10, 10, 14, 0.94); backdrop-filter: blur(24px);
+      border-left: 1px solid rgba(245,208,138,0.28); border-radius: 18px 0 0 18px;
+      padding: 20px; display: flex; flex-direction: column; justify-content: space-between;
+      transition: right 0.4s cubic-bezier(.2,.8,.2,1);
+    }
+    .director-drawer.open { right: 0; }
+    .cin-input {
+      width: 100%; padding: 11px 14px; border-radius: 10px;
+      border: 1px solid var(--line); background: rgba(255,255,255,0.06);
+      color: #fff; font-family: inherit; font-size: 13.5px; outline: none;
+    }
+    .cin-input:focus { border-color: var(--champagne); }
+
+    @media (max-width: 900px) {
+      .cinema-points { grid-template-columns: 1fr; }
+      .screen-frame { padding: 20px; }
+      .director-drawer { width: 100vw; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cinema-bg"></div>
+  <canvas id="dustCanvas"></canvas>
+
+  <!-- Velvet Curtain Opening -->
+  <div class="curtain-wrap" id="curtains">
+    <div class="curtain left"></div>
+    <div class="curtain right"></div>
+  </div>
+  <div class="curtain-badge" id="curtainBadge">
+    <div style="font-size:12px;letter-spacing:4px;color:var(--champagne);">MADAR MASTERCLASS · WORLD 04</div>
+    <div style="font-family:Amiri,serif;font-size:46px;color:#fff;margin-top:6px;">قاعة مَدار السينمائية</div>
+  </div>
+
+  <!-- Minimal Theater Header -->
+  <header class="theater-top">
+    <div class="t-brand"><span class="t-rec"></span> MADAR IMAX THEATER</div>
+    <nav class="t-nav">
+      <button class="t-btn active" id="modeLec0" onclick="setTheaterMode('lec0')">🎬 محاضرة English C1</button>
+      <button class="t-btn" id="modeLec1" onclick="setTheaterMode('lec1')">⚡ محاضرة مدار الجامعة OT</button>
+      <button class="t-btn" id="modeNovel" onclick="setTheaterMode('novel')">🎞️ سيناريو الرواية</button>
+      <button class="t-btn" id="modeLangs" onclick="setTheaterMode('langs')">🌍 صالات اللغات</button>
+      <button class="t-btn gold" onclick="toggleDirector()">🧠 المعلّم السقراطي AI</button>
+      <a class="t-btn" href="index.html">↩ العوالم الـ 5</a>
+      <a class="t-btn" href="world_5_kyoto_sanctuary.html">التالي: كيوتو ←</a>
+    </nav>
+  </header>
+
+  <!-- Floating Instant Glossary Popup (Triggered when clicking ANY subtitle word) -->
+  <div class="cinema-gloss-pop" id="glossPop"></div>
+
+  <!-- Main Widescreen IMAX Stage -->
+  <main class="imax-stage">
+    <section class="screen-frame" id="screenFrame"></section>
+    <div class="subtitle-deck" id="subtitleDeck"></div>
+  </main>
+
+  <!-- Slide-out AI Socratic Director Drawer -->
+  <aside class="director-drawer" id="directorDrawer">
+    <div style="overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <strong style="color:var(--champagne);font-size:15px;">🧠 المعلّم السقراطي المباشر</strong>
+        <button class="t-btn" onclick="toggleDirector()">✕</button>
+      </div>
+      <div id="cinChat" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
+      <div style="display:flex;gap:6px;">
+        <input class="cin-input" id="cinIn" placeholder="أجب أو ناقش المحاضر..." onkeydown="if(event.key==='Enter')sendCinTutor()" />
+        <button class="t-btn gold active" onclick="sendCinTutor()">إرسال</button>
+      </div>
+      <button class="t-btn" onclick="cinHint()">💡 اطلب تلميح المخرج السقراطي</button>
+    </div>
+  </aside>
+
+  <!-- Bottom Film-Reel Scrubber Console -->
+  <footer class="film-console">
+    <div class="timeline-track" id="timelineTrack"></div>
+    <div class="console-row">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="t-btn active" id="cinPlayBtn" onclick="toggleTheaterPlay()">▶ تشغيل صوت المحاضر</button>
+        <button class="t-btn" onclick="stepScene(-1)">⏮ المشهد السابق</button>
+        <button class="t-btn" onclick="stepScene(1)">المشهد التالي ⏭</button>
+        <span id="sceneCounter" style="font-size:12.5px;color:var(--champagne);font-weight:600;"></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button class="t-btn" id="subToggleBtn" onclick="showArSub=!showArSub;renderTheater()">💬 ترجمة مزدوجة: مفعّلة</button>
+        <select class="t-btn" onchange="D.audio.rate=parseFloat(this.value)">
+          <option value="0.75">0.75× بطيء</option>
+          <option value="0.9" selected>0.9× سينمائي</option>
+          <option value="1.05">1.05× طبيعي</option>
+          <option value="1.25">1.25× سريع</option>
+        </select>
+        <input class="cin-input" style="width:190px;padding:6px 12px;" placeholder="🔍 ترجم كلمة فوراً..." onkeydown="if(event.key==='Enter')openCinemaGloss(this.value)" />
+      </div>
+    </div>
+  </footer>
+
+  <script src="worlds_data.js"></script>
+  <script>
+    const D = window.MADAR_WORLDS_DATA;
+
+    // Dramatic Curtain Opening
+    setTimeout(() => {
+      document.getElementById("curtains").classList.add("open");
+      document.getElementById("curtainBadge").classList.add("gone");
+    }, 900);
+
+    let mode = "lec0", idx = 0, showArSub = true, tutorStep = 0;
+
+    function setTheaterMode(m) {
+      mode = m; idx = 0;
+      ["modeLec0","modeLec1","modeNovel","modeLangs"].forEach((id) => {
+        document.getElementById(id).classList.toggle("active", id === "mode" + m.charAt(0).toUpperCase() + m.slice(1));
+      });
+      renderTheater();
+    }
+
+    function getSceneCount() {
+      if (mode === "lec0") return D.LECTURES[0].slides.length;
+      if (mode === "lec1") return D.LECTURES[1].slides.length;
+      if (mode === "novel") return D.NOVEL.pages.length;
+      return D.LANGUAGES.length;
+    }
+
+    function stepScene(d) {
+      const n = getSceneCount();
+      idx = (idx + d + n) % n;
+      renderTheater();
+    }
+
+    function clickableEn(text) {
+      return text.split(/(\s+)/).map((tok) => {
+        const c = tok.toLowerCase().replace(/[^a-z]/g, "");
+        return c ? `<span class="sub-word" onclick="openCinemaGloss('${c}')">${tok}</span>` : tok;
+      }).join("");
+    }
+
+    function renderTheater() {
+      const frame = document.getElementById("screenFrame");
+      const deck = document.getElementById("subtitleDeck");
+      const n = getSceneCount();
+      document.getElementById("sceneCounter").textContent = `المشهد ${idx + 1} / ${n}`;
+      document.getElementById("subToggleBtn").textContent = showArSub ? "💬 ترجمة مزدوجة: مفعّلة" : "💬 إنجليزي فقط (تحدي C1)";
+
+      // Timeline Segments
+      const tl = document.getElementById("timelineTrack");
+      tl.innerHTML = Array.from({ length: n }, (_, i) =>
+        `<div class="chapter-seg ${i < idx ? "done" : ""} ${i === idx ? "active" : ""}" onclick="idx=${i};renderTheater()"></div>`
+      ).join("");
+
+      if (mode === "lec0" || mode === "lec1") {
+        const lec = D.LECTURES[mode === "lec0" ? 0 : 1];
+        const sl = lec.slides[idx];
+        frame.innerHTML = `
+          <div>
+            <div class="screen-kicker"><span>${sl.tag}</span><span>${lec.speaker} · ${lec.duration}</span></div>
+            <h1 class="screen-h-ar">${sl.headingAr}</h1>
+            <div class="screen-h-en">${sl.headingEn}</div>
+            <div class="cinema-points">
+              ${sl.bullets.map((b) => `<div class="c-point"><div class="ar">${b.ar}</div><div class="en">${b.en}</div></div>`).join("")}
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);padding-top:14px;border-top:1px solid var(--line);">
+            <span>✨ اضغط على أي كلمة إنجليزية في الترجمة السينمائية بالأسفل لترجمتها فوراً</span>
+            <span style="color:var(--champagne);">قفل صلاة الفجر 05:00–05:30 مفعّل</span>
+          </div>
+        `;
+        deck.innerHTML = `
+          <div class="sub-en">${clickableEn(sl.subtitleEn)}</div>
+          ${showArSub ? `<div class="sub-ar">${sl.subtitleAr}</div>` : ""}
+        `;
+      } else if (mode === "novel") {
+        const p = D.NOVEL.pages[idx];
+        frame.innerHTML = `
+          <div>
+            <div class="screen-kicker"><span>CINEMA SCRIPT READER · ${D.NOVEL.level}</span><span>SCENE 0${p.num}</span></div>
+            <h1 class="screen-h-ar">${D.NOVEL.titleAr}</h1>
+            <div class="screen-h-en">${D.NOVEL.chapterEn}</div>
+            <p style="font-family:'Space Grotesk',sans-serif;font-size:21px;line-height:1.75;direction:ltr;text-align:left;color:#fff;margin-top:10px;">${clickableEn(p.en)}</p>
+          </div>
+          <div style="font-size:12px;color:var(--champagne);">اضغط أي كلمة من المشهد لسماع نطقها وترجمتها كحاشية مخرج</div>
+        `;
+        deck.innerHTML = showArSub ? `<div class="sub-ar" style="font-size:17px;">${p.ar}</div>` : `<div class="sub-en">Arabic subtitles hidden — Pure C1 Immersion</div>`;
+      } else {
+        const l = D.LANGUAGES[idx];
+        frame.innerHTML = `
+          <div style="text-align:center;margin:auto;">
+            <div style="font-size:64px;margin-bottom:10px;">${l.flag}</div>
+            <div style="color:var(--champagne);letter-spacing:3px;font-size:12px;">THEATER HALL · ${l.code}</div>
+            <h1 class="screen-h-ar" style="margin:8px 0;">${l.nameAr} — ${l.native}</h1>
+            <p style="font-size:22px;color:#fff;margin:14px 0;">"${l.phrase}"</p>
+            <span class="t-btn gold active">${l.status} · التقدم ${l.progress}%</span>
+          </div>
+        `;
+        deck.innerHTML = `<div class="sub-ar">اضغط «تشغيل صوت المحاضر» لسماع العبارة المفتاحية بهذه اللغة</div>`;
+      }
+    }
+
+    function openCinemaGloss(word) {
+      const r = D.lookupWord(word);
+      if (!r) return;
+      D.audio.speak(r.word, "en-GB");
+      const pop = document.getElementById("glossPop");
+      pop.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="font-family:'Space Grotesk',sans-serif;font-size:20px;color:var(--champagne);">${r.word}</strong>
+          <button class="t-btn" style="padding:3px 9px;" onclick="document.getElementById('glossPop').classList.remove('show')">✕</button>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">${r.cefr} · ${r.ipa}</div>
+        <div style="font-size:17px;font-weight:700;color:#fff;margin-bottom:8px;">${r.ar}</div>
+        <div style="font-size:12.5px;color:var(--muted);direction:ltr;text-align:left;">"${r.ex}"</div>
+      `;
+      pop.classList.add("show");
+    }
+
+    function toggleTheaterPlay() {
+      const btn = document.getElementById("cinPlayBtn");
+      if (D.audio.speaking) { D.audio.stopSpeech(); btn.textContent = "▶ تشغيل صوت المحاضر"; return; }
+      let txt = "", lang = "en-GB";
+      if (mode === "lec0" || mode === "lec1") txt = D.LECTURES[mode === "lec0" ? 0 : 1].slides[idx].subtitleEn;
+      else if (mode === "novel") txt = D.NOVEL.pages[idx].en;
+      else { const l = D.LANGUAGES[idx]; txt = l.phrase; lang = l.code === "EN" ? "en-GB" : l.code.toLowerCase(); }
+      D.audio.speak(txt, lang, (on) => { btn.textContent = on ? "⏹ إيقاف الصوت" : "▶ تشغيل صوت المحاضر"; });
+    }
+
+    // Socratic AI Director Drawer
+    function toggleDirector() { document.getElementById("directorDrawer").classList.toggle("open"); }
+    function initCinChat() {
+      const s = D.SOCRATIC_SCRIPT[tutorStep];
+      document.getElementById("cinChat").innerHTML = `<div style="padding:14px;border-radius:12px;background:rgba(245,208,138,0.1);border:1px solid rgba(245,208,138,0.3);font-size:13.5px;line-height:1.75;white-space:pre-line;">${s.aiQuestion}</div>`;
+    }
+    function cinHint() {
+      const s = D.SOCRATIC_SCRIPT[tutorStep % D.SOCRATIC_SCRIPT.length];
+      document.getElementById("cinChat").innerHTML += `<div style="padding:10px 14px;border-radius:10px;border:1px dashed var(--champagne);color:var(--champagne);font-size:12.5px;">💡 ${s.hint}</div>`;
+    }
+    function sendCinTutor() {
+      const inp = document.getElementById("cinIn");
+      const v = inp.value.trim(); if (!v) return;
+      const box = document.getElementById("cinChat");
+      box.innerHTML += `<div style="padding:10px 14px;border-radius:12px;background:rgba(225,29,72,0.25);align-self:flex-end;font-size:13.5px;">${v}</div>`;
+      const ans = D.evaluateSocraticReply(v, tutorStep);
+      tutorStep = (tutorStep + 1) % D.SOCRATIC_SCRIPT.length;
+      const next = D.SOCRATIC_SCRIPT[tutorStep];
+      box.innerHTML += `<div style="padding:12px 14px;border-radius:12px;background:rgba(255,255,255,0.06);font-size:13.5px;line-height:1.7;white-space:pre-line;">${ans}\n\n🎬 ${next.aiQuestion}</div>`;
+      inp.value = "";
+    }
+
+    // Subtle Golden Volumetric Spotlight Dust Motes
+    const dc = document.getElementById("dustCanvas"), dctx = dc.getContext("2d");
+    let motes = [];
+    function resizeDust() {
+      dc.width = window.innerWidth; dc.height = window.innerHeight;
+      motes = Array.from({ length: 55 }, () => ({
+        x: Math.random() * dc.width, y: Math.random() * dc.height,
+        r: Math.random() * 1.8 + 0.5, vy: -Math.random() * 0.25 - 0.08, vx: Math.random() * 0.3 - 0.15, a: Math.random() * 0.5 + 0.2
+      }));
+    }
+    window.addEventListener("resize", resizeDust); resizeDust();
+    function animDust() {
+      dctx.clearRect(0, 0, dc.width, dc.height);
+      motes.forEach((m) => {
+        m.x += m.vx; m.y += m.vy;
+        if (m.y < -10) { m.y = dc.height + 10; m.x = Math.random() * dc.width; }
+        dctx.fillStyle = `rgba(245, 208, 138, ${m.a})`;
+        dctx.beginPath(); dctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); dctx.fill();
+      });
+      requestAnimationFrame(animDust);
+    }
+    animDust();
+    renderTheater(); initCinChat();
+  </script>
+</body>
+</html>

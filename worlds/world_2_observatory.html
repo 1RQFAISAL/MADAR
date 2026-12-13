@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>العالم 2 · مرصد مَدار الفلكي — العُلا والنجوم</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --gold: #e5c07b;
+      --gold-dim: rgba(229, 192, 123, 0.34);
+      --gold-soft: rgba(229, 192, 123, 0.12);
+      --ink: #f7f2e6;
+      --muted: rgba(235, 224, 200, 0.72);
+      --void: #050814;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--void); color: var(--ink);
+      font-family: "IBM Plex Sans Arabic", sans-serif;
+    }
+
+    /* AlUla Observatory Backdrop + Sky Mood Filters */
+    .obs-bg {
+      position: fixed; inset: 0; z-index: 0;
+      background: url("assets/world2_observatory_bg.jpg") center/cover no-repeat;
+      transition: filter 1.2s ease, transform 0.6s ease;
+    }
+    .obs-bg.dawn { filter: sepia(0.32) hue-rotate(-14deg) brightness(1.18) saturate(1.25); }
+    .obs-bg.nebula { filter: hue-rotate(38deg) saturate(1.4) brightness(0.95); }
+    .obs-bg::after {
+      content: ""; position: absolute; inset: 0;
+      background: radial-gradient(circle at 38% 50%, rgba(5,8,20,0.42), rgba(4,6,16,0.78) 80%);
+    }
+    #starCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+
+    /* Dome Curtain Opening Intro */
+    .dome-intro {
+      position: fixed; inset: 0; z-index: 9999;
+      background: radial-gradient(circle at center, #0e142b 0%, #04060f 75%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+      transition: opacity 1s ease, transform 1s ease;
+    }
+    .dome-intro.gone { opacity: 0; transform: scale(1.12); pointer-events: none; }
+    .intro-svg { width: 140px; height: 140px; animation: slowSpin 16s linear infinite; }
+    @keyframes slowSpin { to { transform: rotate(360deg); } }
+    .intro-name { font-family: "Amiri", serif; font-size: 38px; color: var(--gold); letter-spacing: 2px; }
+    .intro-sub { font-size: 13px; color: var(--muted); letter-spacing: 3px; }
+
+    /* Minimal Corner Celestial Telemetry (No top bar!) */
+    .corner-top-right {
+      position: fixed; top: 22px; right: 28px; z-index: 50;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .brand-sig {
+      font-family: "Amiri", serif; font-size: 28px; color: var(--gold);
+      line-height: 1; text-shadow: 0 0 24px rgba(229,192,123,0.45);
+    }
+    .brand-coord { font-size: 11px; color: var(--muted); letter-spacing: 1px; }
+
+    .corner-top-left {
+      position: fixed; top: 22px; left: 28px; z-index: 50;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .gold-chip {
+      padding: 7px 14px; border-radius: 999px;
+      border: 1px solid var(--gold-dim); background: rgba(7, 11, 24, 0.65);
+      color: var(--gold); font-family: inherit; font-size: 12px; cursor: pointer;
+      backdrop-filter: blur(12px); text-decoration: none; transition: 0.25s;
+    }
+    .gold-chip:hover, .gold-chip.active {
+      background: rgba(229, 192, 123, 0.22); border-color: var(--gold); color: #fff;
+      box-shadow: 0 0 20px rgba(229,192,123,0.25);
+    }
+
+    /* Main Observatory Layout: Astrolabe Wheel (Right) + Illuminated Stage (Left/Center) */
+    .obs-shell {
+      position: relative; z-index: 10; width: 100%; height: 100%;
+      display: grid; grid-template-columns: 380px 1fr; align-items: center;
+      padding: 78px 34px 36px; gap: 34px;
+    }
+
+    /* THE ASTROLABE NAVIGATION WHEEL (100% Unique Navigation!) */
+    .astrolabe-zone {
+      position: relative; width: 350px; height: 350px; margin: 0 auto;
+      display: grid; place-items: center;
+    }
+    .astro-ring-outer {
+      position: absolute; inset: 0; border-radius: 50%;
+      border: 1px solid var(--gold-dim);
+      box-shadow: 0 0 60px rgba(229,192,123,0.12), inset 0 0 40px rgba(229,192,123,0.08);
+      transition: transform 0.9s cubic-bezier(.22,1,.36,1);
+    }
+    .astro-ring-mid {
+      position: absolute; inset: 34px; border-radius: 50%;
+      border: 1px dashed rgba(229,192,123,0.38);
+      animation: slowSpin 90s linear infinite;
+    }
+    .astro-ring-inner {
+      position: absolute; inset: 82px; border-radius: 50%;
+      border: 1.5px solid var(--gold);
+      background: radial-gradient(circle, rgba(229,192,123,0.16), rgba(6,9,22,0.86));
+      backdrop-filter: blur(16px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+      padding: 18px;
+    }
+    .astro-pointer {
+      position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
+      width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent;
+      border-top: 12px solid var(--gold); filter: drop-shadow(0 0 8px var(--gold));
+    }
+    .astro-node {
+      position: absolute; width: 78px; height: 78px; border-radius: 50%;
+      border: 1px solid var(--gold-dim);
+      background: rgba(8, 12, 28, 0.84);
+      backdrop-filter: blur(14px); color: var(--ink);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      cursor: pointer; font-family: inherit; transition: all 0.3s ease;
+      transform: translate(-50%, -50%);
+    }
+    .astro-node:hover { border-color: var(--gold); transform: translate(-50%, -50%) scale(1.1); box-shadow: 0 0 26px rgba(229,192,123,0.35); }
+    .astro-node.active {
+      background: radial-gradient(circle, rgba(229,192,123,0.32), rgba(14,18,38,0.92));
+      border: 1.5px solid var(--gold); color: #fff;
+      box-shadow: 0 0 32px rgba(229,192,123,0.5);
+    }
+    .astro-node .ic { font-size: 20px; }
+    .astro-node .tx { font-size: 11px; font-weight: 600; color: var(--gold); }
+
+    /* Illuminated Celestial Stage (Right-to-Left Reading Arch) */
+    .celestial-stage {
+      height: calc(100vh - 140px); max-height: 690px;
+      border-radius: 32px 32px 16px 16px;
+      border: 1px solid var(--gold-dim);
+      background: linear-gradient(165deg, rgba(10, 14, 30, 0.78), rgba(6, 9, 20, 0.88));
+      backdrop-filter: blur(22px);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(229, 192, 123, 0.35);
+      display: flex; flex-direction: column; overflow: hidden;
+      position: relative;
+    }
+    .stage-ornament {
+      padding: 18px 28px 14px; border-bottom: 1px solid rgba(229,192,123,0.2);
+      display: flex; align-items: center; justify-content: space-between;
+      background: linear-gradient(90deg, transparent, rgba(229,192,123,0.08), transparent);
+    }
+    .stage-h { font-family: "Amiri", serif; font-size: 26px; color: var(--gold); }
+    .stage-body { flex: 1; overflow-y: auto; padding: 24px 30px; }
+
+    /* Manuscript Novel Style */
+    .manuscript-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; direction: ltr; }
+    .ms-en {
+      font-family: "Cormorant Garamond", Georgia, serif; font-size: 21px; line-height: 1.75; color: #f6efe0;
+      padding: 20px 22px; border: 1px solid rgba(229,192,123,0.22); border-radius: 18px;
+      background: rgba(229,192,123,0.04);
+    }
+    .ms-ar {
+      direction: rtl; font-family: "Amiri", serif; font-size: 21px; line-height: 1.95; color: #f1e3c4;
+      padding: 20px 22px; border: 1px solid rgba(229,192,123,0.28); border-radius: 18px;
+      background: rgba(229,192,123,0.07);
+    }
+    .star-word { cursor: pointer; padding: 0 3px; border-radius: 4px; transition: 0.2s; }
+    .star-word:hover { background: rgba(229,192,123,0.3); color: #fff; }
+    .star-word.c1 { color: var(--gold); border-bottom: 1px dotted var(--gold); font-weight: 700; }
+
+    /* Inline Gold Margin Gloss */
+    .gloss-banner {
+      margin-top: 16px; padding: 14px 18px; border-radius: 14px;
+      border: 1px solid var(--gold-dim); background: rgba(229,192,123,0.09);
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+
+    /* Orbital Languages Map */
+    .planet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .planet-card {
+      padding: 20px 16px; border-radius: 22px; text-align: center;
+      border: 1px solid rgba(229,192,123,0.24); background: rgba(255,255,255,0.03);
+      cursor: pointer; transition: 0.3s;
+    }
+    .planet-card:hover, .planet-card.focus {
+      border-color: var(--gold); background: rgba(229,192,123,0.12); transform: translateY(-4px);
+    }
+
+    /* Circular Harmonic Audio Dial (Bottom-Right under Astrolabe) */
+    .orbital-audio {
+      position: fixed; bottom: 24px; right: 34px; z-index: 60;
+      display: flex; align-items: center; gap: 14px;
+      padding: 10px 16px 10px 20px; border-radius: 999px;
+      border: 1px solid var(--gold-dim); background: rgba(6, 9, 22, 0.82);
+      backdrop-filter: blur(18px); box-shadow: 0 14px 40px rgba(0,0,0,0.55);
+    }
+    .dial-btn {
+      width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--gold);
+      background: radial-gradient(circle, rgba(229,192,123,0.28), rgba(10,14,30,0.9));
+      color: var(--gold); font-size: 16px; cursor: pointer; display: grid; place-items: center;
+      transition: 0.25s;
+    }
+    .dial-btn:hover { transform: scale(1.08); box-shadow: 0 0 22px rgba(229,192,123,0.5); }
+    .dial-btn.spinning { animation: slowSpin 4s linear infinite; }
+
+    .obs-input {
+      width: 100%; padding: 12px 16px; border-radius: 14px;
+      border: 1px solid var(--gold-dim); background: rgba(0,0,0,0.38);
+      color: var(--ink); font-family: inherit; font-size: 14.5px; outline: none;
+    }
+    .obs-input:focus { border-color: var(--gold); }
+
+    @media (max-width: 980px) {
+      .obs-shell { grid-template-columns: 1fr; padding-top: 74px; overflow-y: auto; }
+      .astrolabe-zone { width: 250px; height: 250px; }
+      .manuscript-grid, .planet-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="obs-bg" id="obsBg"></div>
+  <canvas id="starCanvas"></canvas>
+
+  <!-- Celestial Dome Intro -->
+  <div class="dome-intro" id="domeIntro" onclick="this.classList.add('gone')">
+    <svg class="intro-svg" viewBox="0 0 120 120" fill="none">
+      <circle cx="60" cy="60" r="54" stroke="#e5c07b" stroke-width="1" stroke-dasharray="4 4"/>
+      <circle cx="60" cy="60" r="38" stroke="#e5c07b" stroke-width="1.4"/>
+      <path d="M60 6 L64 56 L114 60 L64 64 L60 114 L56 64 L6 60 L56 56 Z" fill="rgba(229,192,123,0.35)" stroke="#e5c07b"/>
+    </svg>
+    <div class="intro-name">مرصد مَدار الفلكي</div>
+    <div class="intro-sub">ALULA CELESTIAL OBSERVATORY · WORLD 02</div>
+  </div>
+
+  <!-- Minimal Corner Signatures -->
+  <div class="corner-top-right">
+    <div>
+      <div class="brand-sig">مَدار · المرصد</div>
+      <div class="brand-coord">26.6084° N · 37.9232° E — العُلا</div>
+    </div>
+  </div>
+  <div class="corner-top-left">
+    <button class="gold-chip active" id="sky0" onclick="setSky('night')">🌌 ليل والشهب</button>
+    <button class="gold-chip" id="sky1" onclick="setSky('dawn')">🌅 فجر العُلا</button>
+    <button class="gold-chip" id="sky2" onclick="setSky('nebula')">✨ سديم هادئ</button>
+    <a class="gold-chip" href="index.html">↩ العوالم الـ 5</a>
+    <a class="gold-chip" href="world_3_oxford_library.html">التالي: أوكسفورد ←</a>
+  </div>
+
+  <main class="obs-shell">
+    <!-- Rotating Brass Astrolabe Navigation -->
+    <section class="astrolabe-zone" aria-label="إسطرلاب التنقل">
+      <div class="astro-ring-outer" id="astroWheel">
+        <div class="astro-pointer"></div>
+      </div>
+      <div class="astro-ring-mid"></div>
+      <div class="astro-ring-inner">
+        <div style="font-size:11px;color:var(--gold);letter-spacing:1.5px;">البوصلة الفلكية</div>
+        <div id="astroCenterName" style="font-family:Amiri,serif;font-size:24px;color:#fff;margin:4px 0;">الرواية</div>
+        <div style="font-size:11px;color:var(--muted);">اضغط أي نجم لتدوير المرصد</div>
+      </div>
+      <div id="astroNodesHost"></div>
+    </section>
+
+    <!-- Illuminated Celestial Stage -->
+    <section class="celestial-stage">
+      <div class="stage-ornament">
+        <h1 class="stage-h" id="stageTitle">مخطوطة الحرب والسلام · C1</h1>
+        <div style="display:flex;gap:8px;align-items:center;" id="stageActions"></div>
+      </div>
+      <div class="stage-body" id="stageBody"></div>
+    </section>
+  </main>
+
+  <!-- Circular Harmonic Orbit Audio Dial -->
+  <div class="orbital-audio">
+    <button class="dial-btn" id="obsPlayBtn" onclick="toggleObsAudio()">▶</button>
+    <div>
+      <div style="font-size:12.5px;font-weight:600;color:var(--gold);" id="obsAudioTitle">موجة المرصد الصوتية</div>
+      <div style="display:flex;gap:6px;margin-top:4px;">
+        <button class="gold-chip" style="padding:3px 9px;font-size:11px;" onclick="D.audio.playAmbient('cosmos')">🌌 همس النجوم</button>
+        <button class="gold-chip" style="padding:3px 9px;font-size:11px;" onclick="D.audio.playAmbient('wind')">🏜️ نسيم العُلا</button>
+        <button class="gold-chip" style="padding:3px 9px;font-size:11px;" onclick="D.audio.stopAmbient()">🔇 صمت</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="worlds_data.js"></script>
+  <script>
+    const D = window.MADAR_WORLDS_DATA;
+    setTimeout(() => document.getElementById("domeIntro").classList.add("gone"), 1600);
+
+    const NODES = [
+      { id: "novel", label: "الرواية", icon: "📜", deg: 0 },
+      { id: "translator", label: "المترجم", icon: "🪞", deg: 60 },
+      { id: "lectures", label: "المحاضر", icon: "🪐", deg: 120 },
+      { id: "tutor", label: "المعلّم AI", icon: "✨", deg: 180 },
+      { id: "languages", label: "اللغات", icon: "🧭", deg: 240 },
+      { id: "widgets", label: "المدار", icon: "🌙", deg: 300 }
+    ];
+
+    let activeTab = "novel", pageIdx = 0, lecIdx = 0, slideIdx = 0, tutorStep = 0;
+
+    // Build Astrolabe Orbital Nodes around circle
+    const host = document.getElementById("astroNodesHost");
+    NODES.forEach((n, idx) => {
+      const rad = (n.deg - 90) * Math.PI / 180;
+      const r = 158;
+      const btn = document.createElement("button");
+      btn.className = "astro-node" + (idx === 0 ? " active" : "");
+      btn.dataset.id = n.id;
+      btn.style.left = (175 + Math.cos(rad) * r) + "px";
+      btn.style.top = (175 + Math.sin(rad) * r) + "px";
+      btn.innerHTML = `<span class="ic">${n.icon}</span><span class="tx">${n.label}</span>`;
+      btn.onclick = () => selectNode(n);
+      host.appendChild(btn);
+    });
+
+    function selectNode(n) {
+      activeTab = n.id;
+      document.getElementById("astroWheel").style.transform = `rotate(${n.deg}deg)`;
+      document.getElementById("astroCenterName").textContent = n.label;
+      document.querySelectorAll(".astro-node").forEach((b) => b.classList.toggle("active", b.dataset.id === n.id));
+      renderStage();
+    }
+
+    function renderStage() {
+      const title = document.getElementById("stageTitle");
+      const actions = document.getElementById("stageActions");
+      const body = document.getElementById("stageBody");
+
+      if (activeTab === "novel") {
+        const p = D.NOVEL.pages[pageIdx];
+        title.textContent = `${D.NOVEL.titleAr} — صفحة ${p.num}`;
+        actions.innerHTML = `
+          <button class="gold-chip" onclick="pageIdx=(pageIdx+3)%4;renderStage()">السابق</button>
+          <button class="gold-chip" onclick="pageIdx=(pageIdx+1)%4;renderStage()">التالي</button>
+          <button class="gold-chip active" onclick="speakObs(D.NOVEL.pages[pageIdx].en)">🔊 تلاوة الفصل</button>
+        `;
+        const enHtml = p.en.split(/(\s+)/).map((tok) => {
+          const clean = tok.toLowerCase().replace(/[^a-z]/g, "");
+          if (!clean) return tok;
+          return `<span class="star-word ${p.c1Words.includes(clean) ? "c1" : ""}" onclick="showGloss('${clean}')">${tok}</span>`;
+        }).join("");
+        body.innerHTML = `
+          <div class="manuscript-grid">
+            <div class="ms-en">${enHtml}</div>
+            <div class="ms-ar">${p.ar}</div>
+          </div>
+          <div class="gloss-banner" id="obsGloss">
+            <span>✨ اضغط على أي كلمة ذهبية في المخطوطة لتظهر ترجمتها السماوية ونطقها هنا فوراً.</span>
+          </div>
+        `;
+      } else if (activeTab === "translator") {
+        title.textContent = "مرآة المعاني والمترجم الفوري";
+        actions.innerHTML = `<span style="font-size:12px;color:var(--muted);">تحليل CEFR + IPA + مثال أكاديمي</span>`;
+        body.innerHTML = `
+          <input class="obs-input" id="obsTrIn" placeholder="اكتب أي كلمة إنجليزية أو مصطلح... (مثال: infamies, resilience, diplomacy)" oninput="renderObsTr(this.value)" />
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;">
+            ${["infamies","perpetrated","vocation","resilience","diplomacy","segmentation"].map((w) => `<button class="gold-chip" onclick="document.getElementById('obsTrIn').value='${w}';renderObsTr('${w}')">${w}</button>`).join("")}
+          </div>
+          <div id="obsTrOut"></div>
+        `;
+        renderObsTr("vocation");
+      } else if (activeTab === "lectures") {
+        const lec = D.LECTURES[lecIdx], sl = lec.slides[slideIdx];
+        title.textContent = lec.titleAr;
+        actions.innerHTML = `
+          <button class="gold-chip ${lecIdx===0?"active":""}" onclick="lecIdx=0;slideIdx=0;renderStage()">English C1</button>
+          <button class="gold-chip ${lecIdx===1?"active":""}" onclick="lecIdx=1;slideIdx=0;renderStage()">مدار الجامعة OT</button>
+          <button class="gold-chip" onclick="slideIdx=(slideIdx+1)%D.LECTURES[lecIdx].slides.length;renderStage()">السلايد التالي ←</button>
+        `;
+        body.innerHTML = `
+          <div style="font-size:12px;color:var(--gold);margin-bottom:6px;">${sl.tag} · ${lec.speaker}</div>
+          <h2 style="font-family:Amiri,serif;font-size:30px;margin-bottom:4px;">${sl.headingAr}</h2>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:19px;color:var(--muted);margin-bottom:18px;direction:ltr;text-align:right;">${sl.headingEn}</div>
+          ${sl.bullets.map((b) => `<div style="padding:14px 18px;border:1px solid var(--gold-dim);border-radius:16px;margin-bottom:10px;background:rgba(229,192,123,0.05);"><div style="font-size:15px;font-weight:600;">${b.ar}</div><div style="font-size:13px;color:var(--muted);margin-top:4px;direction:ltr;text-align:left;">${b.en}</div></div>`).join("")}
+          <div class="gloss-banner">
+            <span>🎙 ${sl.subtitleAr}</span>
+            <button class="gold-chip active" onclick="speakObs('${sl.subtitleEn.replace(/'/g,"")}')">🔊 استمع للشرح</button>
+          </div>
+        `;
+      } else if (activeTab === "tutor") {
+        const s = D.SOCRATIC_SCRIPT[tutorStep];
+        title.textContent = "حكيم الفلك · المعلّم السقراطي AI";
+        actions.innerHTML = `<span class="gold-chip active">مستوى الإتقان ${s.level} / 5</span>`;
+        body.innerHTML = `
+          <div id="obsChat" style="display:flex;flex-direction:column;gap:12px;margin-bottom:16px;">
+            <div style="padding:16px 20px;border-radius:18px;border:1px solid var(--gold-dim);background:rgba(229,192,123,0.08);line-height:1.85;white-space:pre-line;">${s.aiQuestion}</div>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <input class="obs-input" id="obsChatIn" placeholder="أجب باستنتاجك لتنتقل للمدار التالي..." onkeydown="if(event.key==='Enter')sendObsTutor()" />
+            <button class="gold-chip active" onclick="sendObsTutor()">إرسال</button>
+            <button class="gold-chip" onclick="obsHint()">💡 تلميح</button>
+          </div>
+        `;
+      } else if (activeTab === "languages") {
+        title.textContent = "مدار الكواكب الست — اللغات الخمس + الإنجليزية";
+        actions.innerHTML = `<span style="font-size:12px;color:var(--gold);">اضغط أي كوكب لسماع العبارة المفتاحية</span>`;
+        body.innerHTML = `
+          <div class="planet-grid">
+            ${D.LANGUAGES.map((l, i) => `
+              <div class="planet-card ${i===0?"focus":""}" onclick="speakObs('${l.phrase.replace(/'/g,"")}', '${l.code==="EN"?"en-GB":l.code.toLowerCase()}')">
+                <div style="font-size:34px;margin-bottom:6px;">${l.flag}</div>
+                <div style="font-family:Amiri,serif;font-size:22px;color:var(--gold);">${l.nameAr}</div>
+                <div style="font-size:12px;color:var(--muted);margin:4px 0;">${l.native}</div>
+                <div style="font-size:11.5px;color:#fff;margin:8px 0;">"${l.phrase}"</div>
+                <div style="height:5px;border-radius:99px;background:rgba(255,255,255,0.1);overflow:hidden;margin-top:8px;">
+                  <div style="width:${l.progress}%;height:100%;background:var(--gold);"></div>
+                </div>
+                <div style="font-size:11px;color:var(--gold);margin-top:6px;">${l.status} · ${l.progress}%</div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      } else {
+        title.textContent = "بوصلة اليوم والويدجت الفلكية";
+        actions.innerHTML = `<span class="gold-chip active">جدول فيصل · C1 + جامعة</span>`;
+        body.innerHTML = `
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div style="padding:22px;border-radius:20px;border:1px solid var(--gold-dim);background:rgba(229,192,123,0.06);">
+              <div style="color:var(--gold);font-size:12px;">🕌 حارس وقت الصلاة</div>
+              <div style="font-family:Amiri,serif;font-size:28px;margin:6px 0;">05:00 — 05:30 ص</div>
+              <div style="font-size:13px;color:var(--muted);">الفترة محجوزة بالكامل لصلاة الفجر — صفر محاضرات تلقائياً.</div>
+            </div>
+            <div style="padding:22px;border-radius:20px;border:1px solid var(--gold-dim);background:rgba(229,192,123,0.06);">
+              <div style="color:var(--gold);font-size:12px;">🎯 هدف الإتقان</div>
+              <div style="font-family:Amiri,serif;font-size:28px;margin:6px 0;">C1 Advanced · 7.5+</div>
+              <div style="font-size:13px;color:var(--muted);">متبقي 16 يوماً على انتهاء اختبارات الجامعة ثم التفرغ الكامل.</div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function showGloss(w) {
+      const r = D.lookupWord(w);
+      D.audio.speak(w, "en-GB");
+      document.getElementById("obsGloss").innerHTML = `
+        <div>
+          <strong style="color:var(--gold);font-size:18px;font-family:'Cormorant Garamond',serif;">${r.word}</strong>
+          <span style="margin:0 8px;font-size:12px;color:var(--muted);">${r.ipa} · ${r.cefr}</span>
+          <span style="font-size:16px;font-weight:600;color:#fff;">— ${r.ar}</span>
+        </div>
+        <button class="gold-chip active" onclick="speakObs('${r.word.replace(/'/g,"")}')">🔊 نطق</button>
+      `;
+    }
+
+    function renderObsTr(w) {
+      const r = D.lookupWord(w || "vocation");
+      document.getElementById("obsTrOut").innerHTML = `
+        <div style="padding:22px;border-radius:20px;border:1px solid var(--gold-dim);background:rgba(229,192,123,0.08);">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-family:'Cormorant Garamond',serif;font-size:30px;color:var(--gold);font-weight:700;">${r.word}</span>
+            <span class="gold-chip active">${r.cefr} · ${r.ipa}</span>
+          </div>
+          <div style="font-family:Amiri,serif;font-size:26px;margin:10px 0;">${r.ar}</div>
+          <div style="font-style:italic;color:var(--muted);direction:ltr;text-align:left;margin-bottom:14px;">"${r.ex}"</div>
+          <button class="gold-chip active" onclick="speakObs('${r.word.replace(/'/g,"")}')">🔊 استمع للنطق الدقيق</button>
+        </div>
+      `;
+    }
+
+    function obsHint() {
+      const s = D.SOCRATIC_SCRIPT[tutorStep % D.SOCRATIC_SCRIPT.length];
+      document.getElementById("obsChat").innerHTML += `<div style="padding:12px 16px;border-radius:14px;border:1px dashed var(--gold);color:var(--gold);">💡 ${s.hint}</div>`;
+    }
+    function sendObsTutor() {
+      const inp = document.getElementById("obsChatIn");
+      const v = inp.value.trim(); if (!v) return;
+      const box = document.getElementById("obsChat");
+      box.innerHTML += `<div style="padding:12px 16px;border-radius:14px;background:rgba(229,192,123,0.2);align-self:flex-end;">${v}</div>`;
+      const ans = D.evaluateSocraticReply(v, tutorStep);
+      tutorStep = (tutorStep + 1) % D.SOCRATIC_SCRIPT.length;
+      const next = D.SOCRATIC_SCRIPT[tutorStep];
+      box.innerHTML += `<div style="padding:14px 18px;border-radius:16px;border:1px solid var(--gold-dim);background:rgba(229,192,123,0.08);white-space:pre-line;">${ans}\n\n✨ ${next.aiQuestion}</div>`;
+      inp.value = "";
+    }
+
+    function speakObs(text, lang) {
+      document.getElementById("obsAudioTitle").textContent = "🎙 جاري النطق الفلكي...";
+      D.audio.speak(text, lang || "en-GB", (on) => {
+        const b = document.getElementById("obsPlayBtn");
+        b.textContent = on ? "⏹" : "▶";
+        b.classList.toggle("spinning", on);
+        if (!on) document.getElementById("obsAudioTitle").textContent = "موجة المرصد الصوتية";
+      });
+    }
+    function toggleObsAudio() {
+      if (D.audio.speaking) { D.audio.stopSpeech(); document.getElementById("obsPlayBtn").textContent = "▶"; document.getElementById("obsPlayBtn").classList.remove("spinning"); }
+      else speakObs(D.NOVEL.pages[pageIdx].en);
+    }
+
+    function setSky(m) {
+      const bg = document.getElementById("obsBg");
+      bg.classList.remove("dawn", "nebula");
+      if (m !== "night") bg.classList.add(m);
+      ["sky0","sky1","sky2"].forEach((id, i) => document.getElementById(id).classList.toggle("active", (i===0&&m==="night")||(i===1&&m==="dawn")||(i===2&&m==="nebula")));
+    }
+
+    // Living Rotating Starfield + Shooting Meteors Canvas
+    const sc = document.getElementById("starCanvas");
+    const sctx = sc.getContext("2d");
+    let stars = [], meteor = null;
+    function resizeStars() {
+      sc.width = window.innerWidth; sc.height = window.innerHeight;
+      stars = Array.from({ length: 160 }, () => ({
+        angle: Math.random() * Math.PI * 2,
+        dist: Math.random() * Math.max(sc.width, sc.height) * 0.72,
+        r: Math.random() * 1.6 + 0.4,
+        tw: Math.random() * Math.PI * 2
+      }));
+    }
+    window.addEventListener("resize", resizeStars); resizeStars();
+    function animStars() {
+      sctx.clearRect(0, 0, sc.width, sc.height);
+      const cx = sc.width * 0.5, cy = sc.height * 0.35;
+      stars.forEach((st) => {
+        st.angle += 0.00025; st.tw += 0.03;
+        const x = cx + Math.cos(st.angle) * st.dist;
+        const y = cy + Math.sin(st.angle) * st.dist;
+        const alpha = 0.35 + Math.sin(st.tw) * 0.35;
+        sctx.fillStyle = `rgba(255, 240, 200, ${alpha})`;
+        sctx.beginPath(); sctx.arc(x, y, st.r, 0, Math.PI * 2); sctx.fill();
+      });
+      if (!meteor && Math.random() < 0.009) {
+        meteor = { x: Math.random() * sc.width * 0.8 + sc.width * 0.2, y: Math.random() * sc.height * 0.25, vx: -10, vy: 5, life: 36 };
+      }
+      if (meteor) {
+        sctx.strokeStyle = `rgba(229, 192, 123, ${meteor.life / 36})`;
+        sctx.lineWidth = 2;
+        sctx.beginPath(); sctx.moveTo(meteor.x, meteor.y); sctx.lineTo(meteor.x - meteor.vx * 5, meteor.y - meteor.vy * 5); sctx.stroke();
+        meteor.x += meteor.vx; meteor.y += meteor.vy; meteor.life--;
+        if (meteor.life <= 0) meteor = null;
+      }
+      requestAnimationFrame(animStars);
+    }
+    animStars();
+    renderStage();
+  </script>
+</body>
+</html>

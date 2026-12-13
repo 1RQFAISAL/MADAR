@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مَدار · الدفعة الأولى — 5 عوالم تفاعلية مختلفة 100%</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0d11;
+      --surface: #131720;
+      --border: rgba(255, 255, 255, 0.11);
+      --gold: #e5c07b;
+      --ink: #f8fafc;
+      --muted: rgba(226, 232, 240, 0.72);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 50% 0%, #171d2c 0%, var(--bg) 55%);
+      color: var(--ink);
+      font-family: "IBM Plex Sans Arabic", sans-serif;
+      min-height: 100vh;
+      padding: 36px clamp(16px, 4vw, 48px) 72px;
+    }
+    .portal-wrap { max-width: 1280px; margin: 0 auto; }
+    .portal-head {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 20px; flex-wrap: wrap; margin-bottom: 34px;
+      padding-bottom: 24px; border-bottom: 1px solid var(--border);
+    }
+    .kicker { font-size: 12px; letter-spacing: 2px; color: var(--gold); font-weight: 600; margin-bottom: 8px; }
+    h1 { font-family: "Amiri", serif; font-size: clamp(32px, 4.4vw, 48px); line-height: 1.15; }
+    .sub { color: var(--muted); font-size: 14.5px; max-width: 680px; margin-top: 10px; line-height: 1.75; }
+    .safe-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 16px; border-radius: 999px;
+      background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.38);
+      color: #6ee7b7; font-size: 12.5px; font-weight: 600; text-decoration: none;
+    }
+    .worlds-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 24px;
+    }
+    .world-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 24px; overflow: hidden;
+      display: flex; flex-direction: column;
+      transition: transform 0.3s cubic-bezier(.2,.8,.2,1), border-color 0.25s, box-shadow 0.3s;
+    }
+    .world-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(229, 192, 123, 0.52);
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.55);
+    }
+    .world-card.featured { grid-column: span 2; }
+    .thumb-box { position: relative; height: 230px; overflow: hidden; }
+    .world-card.featured .thumb-box { height: 290px; }
+    .thumb-box img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.7s ease;
+    }
+    .world-card:hover .thumb-box img { transform: scale(1.06); }
+    .thumb-badge {
+      position: absolute; top: 14px; right: 14px;
+      padding: 5px 12px; border-radius: 999px;
+      background: rgba(8, 10, 16, 0.76); backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.22);
+      font-size: 11.5px; font-weight: 700; color: var(--gold);
+    }
+    .fav-btn {
+      position: absolute; top: 14px; left: 14px;
+      padding: 6px 12px; border-radius: 999px; cursor: pointer;
+      background: rgba(8, 10, 16, 0.72); backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.22); color: #fff;
+      font-family: inherit; font-size: 12px; transition: 0.2s;
+    }
+    .fav-btn.loved { background: #e11d48; border-color: #fb7185; }
+    .card-body { padding: 22px 24px 24px; display: flex; flex-direction: column; flex: 1; }
+    .w-title { font-size: 21px; font-weight: 800; margin-bottom: 6px; }
+    .w-desc { font-size: 13.5px; color: var(--muted); line-height: 1.7; margin-bottom: 16px; }
+    .spec-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+    .spec-tag {
+      padding: 4px 10px; border-radius: 8px;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+      font-size: 11.5px; color: #e2e8f0;
+    }
+    .launch-btn {
+      margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 18px; border-radius: 14px; text-decoration: none;
+      background: linear-gradient(135deg, #e5c07b, #c59849);
+      color: #120d05; font-weight: 800; font-size: 14px; transition: 0.2s;
+    }
+    .launch-btn:hover { filter: brightness(1.08); transform: scale(1.01); }
+    @media (max-width: 840px) {
+      .world-card.featured { grid-column: span 1; }
+      .worlds-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="portal-wrap">
+    <header class="portal-head">
+      <div>
+        <div class="kicker">MADAR DESIGN WORLDS · BATCH 01 (ZERO TEMPLATES)</div>
+        <h1>5 عوالم تفاعلية حقيقية — كل عالم كوكب مستقل</h1>
+        <p class="sub">
+          كل تصميم هنا مبني من الصفر كملف ومعمارية مستقلة تماماً: افتتاحية مختلفة، لوحة فنية أصلية، مناخ وفيزياء حية، نظام قوائم مختلف، مشغّل صوت مختلف، مترجم، معلّم سقراطي AI، قارئ روايات، ومحاضرات تعمل جميعها فعلياً.
+        </p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <span class="safe-pill">🛡️ معزول 100% — موقعك الأصلي محفوظ لم يُلمس</span>
+        <a class="safe-pill" style="background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.18);color:#fff;" href="../index.html">↩ العودة لمَدار الأصلي</a>
+      </div>
+    </header>
+
+    <section class="worlds-grid" id="worldsGrid"></section>
+  </div>
+
+  <script>
+    const WORLDS = [
+      {
+        id: "w1", featured: true,
+        num: "العالم 01 · نظام تشغيل حي",
+        title: "MADAR Spatial OS — سطح المكتب الزجاجي الحر",
+        img: "assets/world1_spatial_bg.jpg",
+        href: "world_1_spatial_os.html",
+        desc: "نظام تشغيل متكامل مثل VisionOS / macOS: نوافذ زجاجية تسحبها وتفتحها معاً في وقت واحد (الرواية بجانب المترجم بجانب المعلم AI والمحاضر) فوق بحيرة ألبينية بمناخ ثلجي/شفقي حي وDock سفلي عائم.",
+        specs: ["نوافذ حرة قابلة للسحب", "مناخ ثلج/شفق/ضباب", "Dock عائم + شريط علوي", "مشغّل Equalizer حي", "ويدجت اللغات والتقدم"]
+      },
+      {
+        id: "w2",
+        num: "العالم 02 · هوية عربية فلكية",
+        title: "مرصد مَدار الفلكي — العُلا والنجوم",
+        img: "assets/world2_observatory_bg.jpg",
+        href: "world_2_observatory.html",
+        desc: "بلا شريط جانبي ولا قوائم تقليدية: القائمة نفسها إسطرلاب نحاسي دوّار يوجّه النجوم، مع قبة سماء تدور حقيقياً وشهب عابرة، ومخطوطة روايات مذهّبة، ومشغّل صوت مداري.",
+        specs: ["قائمة إسطرلاب دوّار", "نجوم وشهب حقيقية", "فجر العُلا / منتصف الليل", "مخطوطة مذهّبة", "مشغّل موجات فلكية"]
+      },
+      {
+        id: "w3",
+        num: "العالم 03 · مكتبة كلاسيكية دافئة",
+        title: "مكتبة أوكسفورد والمطر — Oxford Study",
+        img: "assets/world3_oxford_bg.jpg",
+        href: "world_3_oxford_library.html",
+        desc: "كتاب جلدي مفتوح على مكتب من خشب الماهوغني مع أشرطة فواصل حريرية، مطر حقيقي وبرق على النافذة، خط يدوي Caveat مع Amiri، وحاشية ترجمة فورية، ومشغّل أسطوانة فينيل يدور بإبرة نحاسية وساعة جيب.",
+        specs: ["كتاب جلدي بصفحتين", "مطر + عاصفة وبرق", "مشغّل فينيل دوّار", "أشرطة فواصل للتنقل", "ساعة جيب للدراسة"]
+      },
+      {
+        id: "w4",
+        num: "العالم 04 · مسرح سينمائي غامر",
+        title: "مسرح مَدار السينمائي — MasterClass IMAX",
+        img: "assets/world4_cinema_bg.jpg",
+        href: "world_4_cinema_masterclass.html",
+        desc: "افتتاحية ستائر مسرح تنفتح على شاشة عريضة للمحاضرات والروايات، مع ترجمة أفلام مزدوجة قابلة للنقر الفوري على أي كلمة، شريط فصول سينمائي سفلي، ودرج منزلق للمعلّم السقراطي AI.",
+        specs: ["افتتاحية ستائر مسرح", "ترجمة أفلام تفاعلية", "شريط مشاهد سفلي", "صفر قوائم مزعجة", "درج المعلّم المخرج AI"]
+      },
+      {
+        id: "w5",
+        num: "العالم 05 · نهار مشرق وصفاء ياباني",
+        title: "ملاذ كيوتو الزجاجي — Kyoto Botanical Sanctuary",
+        img: "assets/world5_kyoto_bg.jpg",
+        href: "world_5_kyoto_sanctuary.html",
+        desc: "التباين النهاري الفائق الهدوء: أبواب شوجي خشبية تنزلق عند الدخول، أشعة شمس تتبع مؤشر الماوس، أوراق ومطر ربيعي، ورق وشي ناصع بحبر أنيق، ومشغّل صوتي على شكل وعاء ماء ياباني بموجات متسعة.",
+        specs: ["نهاري مشرق وفائق الهدوء", "أبواب شوجي منزلقة", "ضوء شمس يتبع الماوس", "مشغّل وعاء الماء", "أختام هانكو قرمزية"]
+      }
+    ];
+
+    const favs = new Set(JSON.parse(localStorage.getItem("madar_world_favs") || "[]"));
+    function toggleFav(id, ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      favs.has(id) ? favs.delete(id) : favs.add(id);
+      localStorage.setItem("madar_world_favs", JSON.stringify([...favs]));
+      render();
+    }
+    function render() {
+      document.getElementById("worldsGrid").innerHTML = WORLDS.map((w) => `
+        <article class="world-card ${w.featured ? "featured" : ""}">
+          <div class="thumb-box">
+            <img src="${w.img}" alt="${w.title}" loading="lazy" />
+            <span class="thumb-badge">${w.num}</span>
+            <button class="fav-btn ${favs.has(w.id) ? "loved" : ""}" onclick="toggleFav('${w.id}', event)">
+              ${favs.has(w.id) ? "❤️ مفضّل" : "🤍 أعجبني"}
+            </button>
+          </div>
+          <div class="card-body">
+            <h2 class="w-title">${w.title}</h2>
+            <p class="w-desc">${w.desc}</p>
+            <div class="spec-tags">${w.specs.map((s) => `<span class="spec-tag">${s}</span>`).join("")}</div>
+            <a class="launch-btn" href="${w.href}">✨ افتح العالم التفاعلي بالكامل ←</a>
+          </div>
+        </article>
+      `).join("");
+    }
+    render();
+  </script>
+</body>
+</html>
