@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="en" data-realm="sun">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>مَدار 2.0 · الأكاديمية الهادئة — MADAR Calm Academic OS</title>
+  <link rel="icon" type="image/png" href="../assets/madar_logo_sun.png?v=64" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Caveat:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles_v2.css?v=1" />
+</head>
+<body>
+  <div class="theme-aura"></div>
+  <canvas id="ambientCanvas"></canvas>
+
+  <div class="app-shell">
+    <!-- SLIM 78px VERTICAL NAVIGATION RAIL (Only 5 Clear Portals — Zero Clutter!) -->
+    <aside class="slim-rail" aria-label="التنقل الرئيسي">
+      <div class="rail-logo" title="مَدار · الأكاديمية الهادئة" onclick="MV2.go('today')">
+        <img src="../assets/madar_logo_sun.png?v=64" alt="مَدار" />
+      </div>
+
+      <nav class="rail-nav">
+        <button class="rail-btn active" data-view="today" onclick="MV2.go('today')">
+          <span class="ic">☀️</span><span>اليوم</span>
+        </button>
+        <button class="rail-btn" data-view="languages" onclick="MV2.go('languages')">
+          <span class="ic">🌍</span><span>اللغات</span>
+        </button>
+        <button class="rail-btn" data-view="novels" onclick="MV2.go('novels')">
+          <span class="ic">📖</span><span>الروايات</span>
+        </button>
+        <button class="rail-btn" data-view="university" onclick="MV2.go('university')">
+          <span class="ic">⚡</span><span>الجامعة</span>
+        </button>
+        <button class="rail-btn" data-view="srs" onclick="MV2.go('srs')">
+          <span class="ic">📌</span><span>دفتري</span>
+          <span class="rail-badge" id="srsCountBadge">0</span>
+        </button>
+      </nav>
+
+      <div class="rail-foot">
+        <button class="rail-btn" title="المعلّم السقراطي والمترجم AI" onclick="MV2.toggleDrawer()">
+          <span class="ic">🧠</span><span>AI</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE STAGE -->
+    <main class="main-stage">
+      <header class="calm-header">
+        <div class="ch-brand">
+          <h1>مَدار</h1>
+          <span class="ch-tag" id="headerContext">الأكاديمية الهادئة · معاينة 2.0 الآمنة</span>
+        </div>
+        <div class="ch-actions">
+          <button class="pill-btn" onclick="MV2.openSpotlight()">🔍 بحث وأوامر <span class="kbd">⌘K</span></button>
+          <button class="pill-btn" id="realmBtn" onclick="MV2.toggleRealm()">🌙 كسوف</button>
+          <button class="pill-btn" id="motionBtn" onclick="MV2.toggleMotion()">🧘 سكون</button>
+          <button class="pill-btn primary" onclick="MV2.toggleDrawer()">🧠 المعلّم AI</button>
+          <a class="pill-btn" href="../index.html" title="موقعك الأصلي محفوظ لم يُلمس">↩ النسخة الأصلية</a>
+        </div>
+      </header>
+
+      <div id="viewHost" class="view-enter"></div>
+    </main>
+
+    <!-- SPLIT-SCREEN SLIDING AI DRAWER (Never covers your lesson!) -->
+    <aside class="ai-drawer" id="aiDrawer" aria-label="المعلّم السقراطي والمترجم">
+      <div class="drawer-head">
+        <strong style="font-size:14.5px;color:var(--accent);">🧠 المعلّم السقراطي · المترجم · المواقف</strong>
+        <button class="pill-btn" style="padding:4px 10px;" onclick="MV2.toggleDrawer(false)">✕</button>
+      </div>
+      <div class="drawer-tabs">
+        <button class="subtab active" data-dtab="socratic" onclick="MV2.setDrawerTab('socratic')">🏛️ سقراطي</button>
+        <button class="subtab" data-dtab="scenario" onclick="MV2.setDrawerTab('scenario')">🎭 مواقف</button>
+        <button class="subtab" data-dtab="etym" onclick="MV2.setDrawerTab('etym')">🌱 مترجم وأصول</button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+      <div class="drawer-foot" id="drawerFoot"></div>
+    </aside>
+  </div>
+
+  <!-- FLOATING SPRING WORD & ETYMOLOGY POPOVER -->
+  <div class="word-pop" id="wordPop"></div>
+
+  <!-- QUIET CORNER AUDIO CAPSULE (Compact → Expands on click) -->
+  <div class="audio-capsule" id="audioCapsule">
+    <button class="pill-btn primary" style="padding:5px 12px;" id="capPlayBtn" onclick="MV2.toggleCapsuleAudio()">▶</button>
+    <span id="capLabel" style="font-size:12px;font-weight:600;cursor:pointer;" onclick="MV2.toggleCapsuleExpand()">🎧 استوديو الصوت</span>
+    <canvas id="capWave" width="54" height="20" style="cursor:pointer;" onclick="MV2.toggleCapsuleExpand()"></canvas>
+    <button class="pill-btn" style="padding:4px 9px;" onclick="MV2.toggleCapsuleExpand()">⚙️</button>
+    <div class="cap-extra">
+      <span style="font-size:11.5px;color:var(--muted);">السرعة:</span>
+      <select class="pill-btn" style="padding:4px 8px;" onchange="MV2.setSpeed(this.value)">
+        <option value="0.6">🐢 0.6×</option>
+        <option value="0.75">0.75×</option>
+        <option value="0.9" selected>✨ 0.9× C1</option>
+        <option value="1.0">1.0× طبيعي</option>
+        <option value="1.25">⚡ 1.25×</option>
+      </select>
+      <span style="font-size:11.5px;color:var(--muted);">جو:</span>
+      <button class="pill-btn" style="padding:4px 9px;" onclick="MV2.setAmbient('rain')">🌧️ مطر</button>
+      <button class="pill-btn" style="padding:4px 9px;" onclick="MV2.setAmbient('fire')">🔥 موقد</button>
+      <button class="pill-btn" style="padding:4px 9px;" onclick="MV2.setAmbient('wind')">🍃 نسيم</button>
+      <button class="pill-btn" style="padding:4px 9px;" onclick="MV2.setAmbient('off')">🔇</button>
+    </div>
+  </div>
+
+  <!-- COMMAND SPOTLIGHT (⌘K) -->
+  <div class="spotlight-overlay" id="spotlightOverlay" onclick="if(event.target===this)MV2.closeSpotlight()">
+    <div class="spotlight-box">
+      <input class="spot-input" id="spotInput" placeholder="ابحث أو اكتب أمراً: إيطاليا، algorithm، سقراطي، مطر، رواية، جامعة..." oninput="MV2.renderSpotlight(this.value)" />
+      <div class="spot-list" id="spotList"></div>
+    </div>
+  </div>
+
+  <script src="data_v2.js?v=1"></script>
+  <script src="app_v2.js?v=1"></script>
+</body>
+</html>
