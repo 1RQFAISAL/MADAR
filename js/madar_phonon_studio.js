@@ -253,30 +253,29 @@
     stopWaveAnim();
     if (studioAudioEl) { try { studioAudioEl.pause(); } catch (_) {} }
 
-    // 0. If running on Faisal's M2 Mac server (Gradium Phonon 15-lang + Kokoro-82M ZH + Piper Neural RU!), synthesize 100% locally!
-    if (!window.MADAR_IS_STATIC) {
-      try {
-        const engLabel = meta.code === "zh" ? "Kokoro-82M v1.1" : (meta.code === "ru" ? "Piper Neural" : "Gradium Phonon");
-        updateStatusUi(`⚡ جاري التوليد 100% محلياً على M2 عبر ${engLabel} (${meta.ar})...`, 60);
-        const t0 = performance.now();
-        const resp = await fetch("/api/phonon/synth", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: studioText, lang: meta.code, hfToken: cfg.hfToken || "" })
-        });
-        if (resp.ok && (resp.headers.get("Content-Type") || "").includes("audio/")) {
-          const blob = await resp.blob();
-          const spk = resp.headers.get("X-Audio-Speaker") || engLabel;
-          const ms = Math.round(performance.now() - t0);
-          if (lastWavUrl) try { URL.revokeObjectURL(lastWavUrl); } catch (_) {}
-          lastWavUrl = URL.createObjectURL(blob);
-          updateStatusUi(`✅ تم التوليد 100% أوفلاين على Apple M2 بـ ${spk} خلال ${ms}ms (WAV جاهز للتحميل)!`, 100);
-          await playBlobWithAnalyser(lastWavUrl, words);
-          renderIntoHost();
-          return;
-        }
-      } catch (_) {}
-    }
+    // 0. Unified 17-Language Voice Router: automatically uses Apple M2 (when on Mac) OR Cloud HF Space HTTPS (iPhone/iPad/anywhere)!
+    try {
+      const engLabel = meta.code === "zh" ? "Kokoro-82M v1.1" : (meta.code === "ru" ? "Piper Neural" : "Gradium Phonon");
+      const modeHint = window.MADAR_VOICE_BRIDGE ? window.MADAR_VOICE_BRIDGE.getModeLabel() : "Apple M2 المحلي";
+      updateStatusUi(`⚡ جاري التوليد عبر ${engLabel} (${meta.ar} • ${modeHint})...`, 60);
+      const t0 = performance.now();
+      const resp = await fetch("/api/phonon/synth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: studioText, lang: meta.code, hfToken: cfg.hfToken || "" })
+      });
+      if (resp.ok && (resp.headers.get("Content-Type") || "").includes("audio/")) {
+        const blob = await resp.blob();
+        const spk = resp.headers.get("X-Audio-Speaker") || engLabel;
+        const ms = Math.round(performance.now() - t0);
+        if (lastWavUrl) try { URL.revokeObjectURL(lastWavUrl); } catch (_) {}
+        lastWavUrl = URL.createObjectURL(blob);
+        updateStatusUi(`✅ تم التوليد بـ ${spk} خلال ${ms}ms (WAV جاهز للتحميل)!`, 100);
+        await playBlobWithAnalyser(lastWavUrl, words);
+        renderIntoHost();
+        return;
+      }
+    } catch (_) {}
 
     // 1. Try Browser-Native Gradium Phonon WASM/WebGPU (instant ungated EN 31M, or custom-hosted 40M!)
     if (meta.engine === "phonon" && (!meta.gated || cfg.customModelBaseUrl)) {

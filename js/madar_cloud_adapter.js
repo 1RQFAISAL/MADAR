@@ -14,6 +14,92 @@
 
   const origFetch = window.fetch.bind(window);
   const KN_KEY = "madar_cloud_knowledge_v63";
+  const DEFAULT_CLOUD_VOICE = "https://1rqfaisal-madar-voice-studio.hf.space";
+  let localM2Base = "";
+  let cloudVoiceBase = "";
+  let probeDone = false;
+
+  function getConfiguredCloudUrl() {
+    try {
+      const saved = (localStorage.getItem("madar_voice_cloud_url") || "").trim().replace(/\/+$/, "");
+      return saved || DEFAULT_CLOUD_VOICE;
+    } catch (_) {
+      return DEFAULT_CLOUD_VOICE;
+    }
+  }
+
+  async function probeUrl(base, timeoutMs) {
+    if (!base) return false;
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+    try {
+      const r = await origFetch(base + "/api/tts/status", {
+        method: "GET",
+        mode: "cors",
+        cache: "no-store",
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      if (timer) clearTimeout(timer);
+      if (r && r.ok) {
+        const j = await r.json().catch(() => null);
+        return Boolean(j && j.ok);
+      }
+    } catch (_) {
+      if (timer) clearTimeout(timer);
+    }
+    return false;
+  }
+
+  const probePromise = (async () => {
+    const cloudCandidate = getConfiguredCloudUrl();
+    const [m2Ok, cloudOk] = await Promise.all([
+      probeUrl("http://127.0.0.1:8000", 900),
+      probeUrl(cloudCandidate, 4000)
+    ]);
+    if (m2Ok) localM2Base = "http://127.0.0.1:8000";
+    if (cloudOk) cloudVoiceBase = cloudCandidate;
+    probeDone = true;
+    return { localM2Base, cloudVoiceBase };
+  })();
+
+  window.MADAR_VOICE_BRIDGE = {
+    getLocalBase: () => localM2Base,
+    getCloudBase: () => cloudVoiceBase || getConfiguredCloudUrl(),
+    setCloudBase: (u) => {
+      const clean = String(u || "").trim().replace(/\/+$/, "");
+      try { localStorage.setItem("madar_voice_cloud_url", clean); } catch (_) {}
+      cloudVoiceBase = clean;
+    },
+    getModeLabel: () => localM2Base
+      ? "Apple M2 المحلي المباشر (17 لغة أوفلاين)"
+      : (cloudVoiceBase ? "سحابة MADAR HTTPS (17 لغة — آيفون/آيباد/ماك)" : "متصفح سحابي (Phonon WASM + Siri)")
+  };
+
+  async function forwardApi(apiRelUrl, init, allowCloudVoice) {
+    if (!probeDone) {
+      await Promise.race([probePromise, new Promise((r) => setTimeout(r, 950))]);
+    }
+    const cleanRel = apiRelUrl.startsWith("/") ? apiRelUrl : ("/" + apiRelUrl);
+    if (localM2Base) {
+      try {
+        const r = await origFetch(localM2Base + cleanRel, Object.assign({}, init || {}, { mode: "cors" }));
+        if (r && r.ok) return r;
+      } catch (_) {}
+    }
+    if (allowCloudVoice) {
+      const targetCloud = cloudVoiceBase || getConfiguredCloudUrl();
+      if (targetCloud) {
+        try {
+          const r = await origFetch(targetCloud + cleanRel, Object.assign({}, init || {}, { mode: "cors" }));
+          if (r && r.ok) {
+            cloudVoiceBase = targetCloud;
+            return r;
+          }
+        } catch (_) {}
+      }
+    }
+    return null;
+  }
 
   function jsonResp(obj, status) {
     return Promise.resolve(new Response(JSON.stringify(obj), {
@@ -179,23 +265,41 @@
   window.fetch = function (input, init) {
     const urlStr = typeof input === "string" ? input : (input && input.url) || "";
     if (!urlStr.includes("/api/")) return origFetch(input, init);
+    // Do not intercept absolute requests already targeting M2 or HF Space directly
+    if (/^https?:\/\//i.test(urlStr) && !urlStr.startsWith(location.origin)) {
+      return origFetch(input, init);
+    }
 
-    const path = urlStr.split("?")[0];
+    const apiIdx = urlStr.indexOf("/api/");
+    const apiRelUrl = urlStr.slice(apiIdx);
+    const path = apiRelUrl.split("?")[0];
     let bodyObj = {};
     try { if (init && typeof init.body === "string") bodyObj = JSON.parse(init.body); } catch (_) {}
 
-    if (path.endsWith("/api/system/status")) {
-      return jsonResp({
-        ok: true, cloudMode: true, vaultRev: 1, vaultKeys: Object.keys(localStorage).length,
-        launchAgentInstalled: false, offlineFontsCount: 25, offlineFontsReady: true,
-        icloudAvailable: false, googleDriveAvailable: false, ollamaRunning: false
+    // Unified 17-Language Voice Bridge (Tier 1: M2 Local -> Tier 2: HF Space HTTPS -> Tier 3: Graceful Fallback)
+    if (path === "/api/tts/status" || path === "/api/tts" || path === "/api/phonon/synth" || path === "/api/audio/config") {
+      return forwardApi(apiRelUrl, init, path !== "/api/audio/config").then((resp) => {
+        if (resp) return resp;
+        if (path === "/api/tts/status") {
+          return jsonResp({ ok: false, cloudMode: true, voiceBridge: window.MADAR_VOICE_BRIDGE.getModeLabel() }, 200);
+        }
+        return jsonResp({ ok: false, cloudMode: true, error: "Fallback to browser voice engine" }, 503);
       });
     }
+
+    if (path.endsWith("/api/system/status")) {
+      return forwardApi(apiRelUrl, init, false).then((resp) => resp || jsonResp({
+        ok: true, cloudMode: true, vaultRev: 1, vaultKeys: Object.keys(localStorage).length,
+        launchAgentInstalled: Boolean(localM2Base), offlineFontsCount: 25, offlineFontsReady: true,
+        icloudAvailable: false, googleDriveAvailable: false, ollamaRunning: false,
+        voiceBridge: window.MADAR_VOICE_BRIDGE.getModeLabel()
+      }));
+    }
     if (path.endsWith("/api/vault/push")) {
-      return jsonResp({ ok: true, savedKeys: Object.keys(bodyObj.items || {}).length, rev: 1, device: "Cloud-Browser" });
+      return forwardApi(apiRelUrl, init, false).then((resp) => resp || jsonResp({ ok: true, savedKeys: Object.keys(bodyObj.items || {}).length, rev: 1, device: "Cloud-Browser" }));
     }
     if (path.endsWith("/api/vault/pull")) {
-      return jsonResp({ ok: true, rev: 1, keyCount: 0, items: {}, lastDevice: "Cloud-Browser" });
+      return forwardApi(apiRelUrl, init, false).then((resp) => resp || jsonResp({ ok: true, rev: 1, keyCount: 0, items: {}, lastDevice: "Cloud-Browser" }));
     }
     if (path.endsWith("/api/knowledge/list")) {
       return jsonResp({ ok: true, notes: loadKn() });
@@ -216,7 +320,7 @@
       return jsonResp({ ok: true });
     }
     if (path.endsWith("/api/ai/chat")) {
-      return callBrowserCloudAi(bodyObj.prompt || "", bodyObj.persona || "en_c1", bodyObj.geminiKey || "", bodyObj.groqKey || "").then((r) => jsonResp(r));
+      return forwardApi(apiRelUrl, init, false).then((resp) => resp || callBrowserCloudAi(bodyObj.prompt || "", bodyObj.persona || "en_c1", bodyObj.geminiKey || "", bodyObj.groqKey || "").then((r) => jsonResp(r)));
     }
     if (path.endsWith("/api/en/grade_essay")) {
       return gradeEssayCloud(bodyObj).then((r) => jsonResp(r));

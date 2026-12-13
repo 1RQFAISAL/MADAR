@@ -1639,15 +1639,38 @@ class QuinqueHandler(http.server.SimpleHTTPRequestHandler):
             _RATE_BUCKETS[ip] = arr
         return True
 
+    def _is_trusted_origin(self, origin: str) -> bool:
+        if not origin:
+            return False
+        o_low = origin.strip().lower().rstrip("/")
+        if o_low == "https://1rqfaisal.github.io":
+            return True
+        parsed_o = urllib.parse.urlparse(o_low)
+        o_host = (parsed_o.netloc or "").lower()
+        return o_host.startswith("localhost:") or o_host.startswith("127.0.0.1:") or o_host in ("localhost", "127.0.0.1")
+
     def _check_same_origin_post(self) -> bool:
         origin = (self.headers.get("Origin") or "").strip()
         if not origin:
             return True
         host = (self.headers.get("Host") or "").strip().lower()
         o_host = (urllib.parse.urlparse(origin).netloc or "").lower()
-        return (o_host == host) or o_host.startswith("localhost:") or o_host.startswith("127.0.0.1:")
+        return (o_host == host) or self._is_trusted_origin(origin)
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     def end_headers(self):
+        origin = (self.headers.get("Origin") or "").strip()
+        if self._is_trusted_origin(origin):
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+            self.send_header("Access-Control-Expose-Headers", "X-Audio-Source, X-Audio-Speaker")
+            self.send_header("Access-Control-Allow-Private-Network", "true")
+            self.send_header("Vary", "Origin")
         if not self.path.startswith("/api/tts?"):
             self.send_header("Cache-Control", "no-cache")
         # OWASP Security Hardening Headers (v56)
