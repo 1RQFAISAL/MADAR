@@ -264,7 +264,9 @@
       }).then((r) => r.json());
       const reply = (res && res.reply) || "إجابة ممتازة يا فيصل — واصل ربط الحل بضوابط NCA OTCC و Security+.";
       cisoLog.push({ who: "ciso", text: reply, engine: res && res.engine });
-      if (window.speechSynthesis) {
+      if (window.QuinqueAudio && window.QuinqueAudio.speak) {
+        window.QuinqueAudio.speak(reply.slice(0, 320), "ar-SA", 0.96);
+      } else if (window.speechSynthesis) {
         try {
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(reply.slice(0, 260));

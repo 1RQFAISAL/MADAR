@@ -208,7 +208,14 @@
 
   function getSelectedVoiceInfo(langCode) {
     const prefix = (langCode || "de").split("-")[0].toLowerCase();
+    if (window.QPHONON && window.QPHONON.canSpeakBrowserPhonon && window.QPHONON.canSpeakBrowserPhonon(langCode)) {
+      const lbl = window.QPHONON.getEngineLabel ? window.QPHONON.getEngineLabel(langCode) : "Gradium Phonon 24kHz";
+      return { name: lbl, quality: "human" };
+    }
     if (neuralServer.available) {
+      if (window.QPHONON && window.QPHONON.getEngineLabel) {
+        return { name: window.QPHONON.getEngineLabel(langCode), quality: "human" };
+      }
       if (voiceConfig.humanOnly) {
         return { name: "Real Human Only (Local/Tatoeba/LinguaLibre)", quality: "human" };
       }
@@ -328,10 +335,31 @@
     });
   }
 
-  function playAudioEntry(entry, rate, token) {
+  async function playAudioEntry(entry, rate, token) {
+    if (token !== queueToken) return;
+    emitSource({ source: entry.source, speaker: entry.speaker, isHuman: entry.isHuman });
+    // Safari/iOS/Mac rock-solid path: decode via ALREADY-UNLOCKED ramAudioCtx (immune to Safari NotAllowedError after async WASM/fetch!)
+    try {
+      const ctx = ensureRamAudioCtx();
+      if (ctx) {
+        if (ctx.state === "suspended") await ctx.resume();
+        let arrBuf = null;
+        if (entry.blob && entry.blob.arrayBuffer) {
+          arrBuf = await entry.blob.arrayBuffer();
+        } else if (entry.url) {
+          const r = await fetch(entry.url);
+          if (r.ok) arrBuf = await r.arrayBuffer();
+        }
+        if (arrBuf && token === queueToken) {
+          const decoded = await ctx.decodeAudioData(arrBuf.slice(0));
+          await playFromRamBuffer({ buffer: decoded, source: entry.source, speaker: entry.speaker, isHuman: entry.isHuman }, rate, token);
+          return;
+        }
+      }
+    } catch (_) {}
+
     return new Promise((resolve, reject) => {
       if (token !== queueToken) return resolve();
-      emitSource({ source: entry.source, speaker: entry.speaker, isHuman: entry.isHuman });
       const audio = new Audio(entry.url);
       if (entry.isHuman && rate && Math.abs(rate - 1.0) > 0.02) {
         audio.playbackRate = Math.max(0.5, Math.min(1.5, rate));
@@ -380,7 +408,7 @@
     const isHuman = source.startsWith("human-");
 
     const blob = await res.blob();
-    const entry = { url: URL.createObjectURL(blob), source, speaker, isHuman };
+    const entry = { url: URL.createObjectURL(blob), blob, source, speaker, isHuman };
     audioBlobCache.set(key, entry);
     return entry;
   }

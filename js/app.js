@@ -2824,26 +2824,45 @@
     const isAr = state.uiLang === "ar";
     document.getElementById("voiceModalTitle").textContent = isAr ? "إعدادات الصوت والنطق البشري" : "Voice Studio (HD Neural)";
 
+    const hasHfTok = Boolean(window.QPHONON && window.QPHONON.getHfToken && window.QPHONON.getHfToken());
     if (neural.available) {
       tipBox.innerHTML = isAr
-        ? `<strong>✓ نظام أولوية الصوت البشري الحقيقي نشط!</strong><br/>1) تسجيلاتك البشرية في <code>audio/human/</code> ← 2) تسجيلات بشرية حقيقية من <strong>Tatoeba</strong> و<strong>Lingua Libre</strong> ← 3) صوت Neural احتياطي فقط عند عدم توفر تسجيل بشري.`
-        : `<strong>✓ Real-Human-First Audio Pipeline Active!</strong><br/>Priority: 1) Your custom human recordings (<code>audio/human/</code>) → 2) Real native speakers from <strong>Tatoeba</strong> &amp; <strong>Lingua Libre</strong> → 3) Neural backup only when no human recording exists.`;
+        ? `<strong>✓ محرك الأصوات الاستوديوية الموحّد (17 لغة أوفلاين على M2) نشط!</strong><br/>1) <strong>Gradium Phonon 40M (24 kHz)</strong> لـ 15 لغة ← 2) <strong>Kokoro-82M (الصينية)</strong> + <strong>Piper Neural (الروسية)</strong> ← 3) يعمل تلقائياً على كل أزرار الموقع ووضع السيارة!`
+        : `<strong>✓ Unified 17-Language Offline Studio Engine Active!</strong><br/>Gradium Phonon 40M (15 langs) + Kokoro-82M (ZH) + Piper Neural (RU) power every button across MADAR!`;
     } else {
       tipBox.innerHTML = isAr
-        ? `لجلب التسجيلات البشرية الحقيقية ورفع ملفاتك، شغّل الخادم المحلي بالأمر <code>.venv/bin/python server.py</code>.`
-        : `To enable automatic real human recordings &amp; custom uploads, run <code>.venv/bin/python server.py</code> locally.`;
+        ? `<strong>🎙️ محرك الأصوات الاستوديوية الحقيقية يعمل مباشرة داخل متصفحك (WASM/ONNX — بدون سيرفر)!</strong><br/>• 🇬🇧 الإنجليزية (<code>Phonon 31M</code>) + 🇨🇳 الصينية و🇷🇺 الروسية (<code>Piper Neural ONNX</code>): <strong>شغّالة فوراً!</strong><br/>• 🇸🇦 العربية، 🇩🇪 الألمانية، 🇫🇷 الفرنسية، 🇮🇹 الإيطالية (<code>Phonon 40M</code>): ${hasHfTok ? '<strong style="color:#059669;">✅ مفعّلة بالكامل بمفتاحك!</strong>' : '<strong style="color:#b45309;">⚠️ الصق مفتاح Hugging Face (hf_...) بالأسفل لتفعيلها فوراً!</strong>'}<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;"><input id="vmHfTokenIn" type="password" class="input-field" style="flex:1;min-width:190px;direction:ltr;" value="${escapeHtml((window.QPHONON && window.QPHONON.getHfToken && window.QPHONON.getHfToken()) || "")}" placeholder="🔑 الصق مفتاح Hugging Face (hf_...) هنا" /><button type="button" class="mini navy" onclick="saveModalHfToken()">💾 تفعيل كل اللغات</button></div>`
+        : `<strong>🎙️ Browser-Native Neural Studio (17 Languages • Zero Server)!</strong><br/>EN (Phonon 31M) + ZH/RU (Piper Neural ONNX) are active immediately; paste your HF Read token below to unlock all 14 Phonon 40M languages!<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;"><input id="vmHfTokenIn" type="password" class="input-field" style="flex:1;min-width:190px;direction:ltr;" value="${escapeHtml((window.QPHONON && window.QPHONON.getHfToken && window.QPHONON.getHfToken()) || "")}" placeholder="🔑 Paste Hugging Face Read Token (hf_...)" /><button type="button" class="mini navy" onclick="saveModalHfToken()">💾 Unlock All 15 Langs</button></div>`;
     }
     updateHumanModeButtons();
 
-    host.innerHTML = LANGUAGES.map((lang) => {
+    const modalLangs = [
+      { id: "en", langCode: "en-GB", arName: "🇬🇧 الإنجليزية (C1)", enName: "🇬🇧 English (C1)" },
+      { id: "ar", langCode: "ar-SA", arName: "🇸🇦 العربية", enName: "🇸🇦 Arabic" }
+    ].concat(LANGUAGES);
+
+    host.innerHTML = modalLangs.map((lang) => {
+      const displayLabel = lang.arName ? (isAr ? lang.arName : lang.enName) : langDisplayName(lang);
       const currentInfo = AUDIO.getSelectedVoiceInfo(lang.langCode);
+      const isStudioEngine = currentInfo && (currentInfo.quality === "human" || /Phonon|Kokoro|Piper/i.test(currentInfo.name || ""));
+      if (isStudioEngine) {
+        return `
+          <div class="vocab-item" style="flex-wrap:wrap;border-color:rgba(16,185,129,0.45);background:rgba(16,185,129,0.05);">
+            <div style="flex:1 1 220px;">
+              <div style="font-weight:700;">${escapeHtml(displayLabel)} <span class="mini-pill quiz-ok">✅ ${escapeHtml(currentInfo.name)}</span></div>
+              <div style="font-size:0.78rem;color:var(--muted);margin-top:4px;">${isAr ? "مفعّل تلقائياً على جميع أزرار المنصة ووضع السيارة والاختبارات (أوفلاين بعد أول تحميل)." : "Active automatically across all buttons, Car Mode, and tests (cached offline)."}</div>
+            </div>
+            <button type="button" class="mini navy" onclick="testVoiceForLang('${lang.id}')">▶ ${isAr ? "تجربة" : "Test"}</button>
+          </div>
+        `;
+      }
       if (neural.available && neural.voices && neural.voices[lang.id]) {
         const nv = neural.voices[lang.id];
         const savedG = (state.audio.neuralGender && state.audio.neuralGender[lang.id]) || "female";
         return `
           <div class="vocab-item" style="flex-wrap:wrap;">
             <div style="flex:1 1 220px;">
-              <div style="font-weight:700;">${escapeHtml(langDisplayName(lang))} <span class="mini-pill quiz-ok">${escapeHtml(currentInfo.name)}</span></div>
+              <div style="font-weight:700;">${escapeHtml(displayLabel)} <span class="mini-pill quiz-ok">${escapeHtml(currentInfo.name)}</span></div>
               <select id="voiceGender_${lang.id}" class="filter-select" style="width:100%; margin-top:6px;">
                 <option value="female" ${savedG === "female" ? "selected" : ""}>♀ ${escapeHtml(nv.label_f)} — Neural HD</option>
                 <option value="male" ${savedG === "male" ? "selected" : ""}>♂ ${escapeHtml(nv.label_m)} — Neural HD</option>
@@ -2867,7 +2886,7 @@
       return `
         <div class="vocab-item" style="flex-wrap:wrap;">
           <div style="flex:1 1 220px;">
-            <div style="font-weight:700;">${escapeHtml(langDisplayName(lang))} <span class="mini-pill">${escapeHtml(currentInfo.name)}</span></div>
+            <div style="font-weight:700;">${escapeHtml(displayLabel)} <span class="mini-pill">${escapeHtml(currentInfo.name)}</span></div>
             <select id="voiceSel_${lang.id}" class="filter-select" style="width:100%; margin-top:6px;">${optionsHtml}</select>
           </div>
           <button type="button" class="mini navy" onclick="testVoiceForLang('${lang.id}')">▶ ${isAr ? "تجربة" : "Test"}</button>
@@ -2987,8 +3006,22 @@
     document.getElementById("voiceModal").classList.remove("open");
   };
 
+  window.saveModalHfToken = async function saveModalHfToken() {
+    const val = ((document.getElementById("vmHfTokenIn") || {}).value || "").trim();
+    if (window.QPHONON && window.QPHONON.setHfToken) {
+      await window.QPHONON.setHfToken(val);
+    }
+    showToast(val ? "✅ تم تفعيل Gradium Phonon 40M لكل اللغات في كامل الموقع!" : "تم مسح مفتاح Hugging Face.", "ok");
+    window.openVoiceModal();
+  };
+
   window.testVoiceForLang = function testVoiceForLang(langId) {
-    const lang = LANGUAGES.find((l) => l.id === langId);
+    const extraLangs = {
+      en: { id: "en", langCode: "en-GB", sample: "In light of the audit findings, immediate network segmentation is warranted.", label: "English C1" },
+      ar: { id: "ar", langCode: "ar-SA", sample: "بل أصبح أداةً يوميةً نصنع بها أعمالنا بسرعةٍ ودقةٍ أكبر.", label: "العربية" }
+    };
+    const ex = extraLangs[langId];
+    const lang = ex || LANGUAGES.find((l) => l.id === langId);
     if (!lang) return;
     const sel = document.getElementById(`voiceSel_${langId}`);
     const gSel = document.getElementById(`voiceGender_${langId}`);
@@ -3002,8 +3035,8 @@
     const key = document.getElementById("openaiTtsKey").value.trim();
     const oVoice = document.getElementById("openaiTtsVoice").value;
     AUDIO.setConfig({ preferredVoices: tempPrefs, neuralGender: tempGender, openaiApiKey: key, openaiVoice: oVoice });
-    AUDIO.speak(VOICE_SAMPLES[langId] || "Hello", lang.langCode, 1.0, {
-      langLabel: langDisplayName(lang),
+    AUDIO.speak(ex ? ex.sample : (VOICE_SAMPLES[langId] || "Hello"), lang.langCode, 1.0, {
+      langLabel: ex ? ex.label : langDisplayName(lang),
       onWarning: audioWarningHandler
     });
   };

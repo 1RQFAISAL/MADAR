@@ -276,6 +276,20 @@
     return { blob, speaker: spec.label };
   }
 
+  const synthBlobCache = new Map();
+
+  function getEngineLabel(langCode) {
+    const meta = getLangMeta(langCode);
+    if (meta.code === "zh") {
+      return (!window.MADAR_IS_STATIC || (window.MADAR_VOICE_BRIDGE && window.MADAR_VOICE_BRIDGE.getLocalBase()))
+        ? "Kokoro-82M v1.1 (ZH 24kHz)"
+        : "Piper Neural Huayan (ZH 22kHz)";
+    }
+    if (meta.code === "ru") return "Piper Neural Irina (RU 22kHz)";
+    if (meta.code === "en") return "Gradium Phonon 31M (24kHz)";
+    return `Gradium Phonon 40M (${meta.code.toUpperCase()} 24kHz)`;
+  }
+
   // Public bridge for js/audio.js so ALL MADAR clicks on GitHub Pages use real 24kHz Gradium Phonon WASM + Neural Piper ZH/RU (never robotic browser speech!)
   function canSpeakBrowserPhonon(langCode) {
     if (!cfg.enabled) return false;
@@ -293,16 +307,30 @@
 
   async function synthToBlobUrl(text, langCode) {
     const meta = getLangMeta(langCode);
+    const cacheKey = `${meta.code}|${text}`;
+    if (synthBlobCache.has(cacheKey)) return synthBlobCache.get(cacheKey);
     if (meta.code === "zh" || meta.code === "ru") {
+      if (!loadedEngines[meta.code]) {
+        toast(`⬇️ جاري تجهيز صوت ${getEngineLabel(meta.code)} (يُحفظ أوفلاين بعد أول مرة)...`, "ok");
+      }
       const res = await synthPiperWeb(text, meta.code);
       if (!res) return null;
-      return { url: URL.createObjectURL(res.blob), source: "piper-wasm", speaker: res.speaker, isHuman: true };
+      const entry = { url: URL.createObjectURL(res.blob), blob: res.blob, source: "piper-wasm", speaker: res.speaker, isHuman: true };
+      if (synthBlobCache.size > 80) synthBlobCache.clear();
+      synthBlobCache.set(cacheKey, entry);
+      return entry;
+    }
+    if (!loadedEngines[meta.code]) {
+      toast(`⬇️ جاري تجهيز صوت ${getEngineLabel(meta.code)} (يُحفظ أوفلاين بعد أول مرة)...`, "ok");
     }
     const engine = await ensurePhononLang(meta.code);
     if (!engine) return null;
     const wavBlob = await engine.synthWav(text);
     const blob = wavBlob instanceof Blob ? wavBlob : new Blob([wavBlob], { type: "audio/wav" });
-    return { url: URL.createObjectURL(blob), source: "phonon-wasm", speaker: `Gradium Phonon (${meta.code.toUpperCase()} 24kHz)`, isHuman: true };
+    const entry = { url: URL.createObjectURL(blob), blob, source: "phonon-wasm", speaker: getEngineLabel(meta.code), isHuman: true };
+    if (synthBlobCache.size > 80) synthBlobCache.clear();
+    synthBlobCache.set(cacheKey, entry);
+    return entry;
   }
 
   // ==================== TURKI-STYLE GOLDEN SYMMETRICAL WAVEFORM & KARAOKE ====================
@@ -632,6 +660,22 @@
     renderStudio,
     canSpeakBrowserPhonon,
     synthToBlobUrl,
+    getEngineLabel,
+    getHfToken: () => cfg.hfToken || "",
+    async setHfToken(val) {
+      cfg.hfToken = String(val || "").trim();
+      saveCfg();
+      if (!window.MADAR_IS_STATIC) {
+        try {
+          await fetch("/api/audio/config", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ hfToken: cfg.hfToken })
+          });
+        } catch (_) {}
+      }
+      renderIntoHost();
+    },
     playStudioNow,
     stopAll() {
       stopWaveAnim();

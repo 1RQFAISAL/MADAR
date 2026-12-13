@@ -1162,9 +1162,14 @@ ip http server</textarea>
       if (box) box.innerHTML = GLOSSARY_AR.filter(([a, b]) => !s || (`${a} ${b}`).toLowerCase().includes(s)).map(([a, b]) => `<div class="prov-item" style="margin-bottom:6px;"><strong class="ltr-text">${a}</strong><div style="font-size:0.8rem;">${b}</div></div>`).join("");
     },
     playWeeklyZobdaAudio() {
+      const txt = "زبدة أسبوعك الجامعي في مَدار: أولاً، الضابط التعويضي يحمي محطات الكهرباء عند تأجيل ترقيع SCADA. ثانياً، خادم PI Historian يُوضع في الطبقة ثلاثة فاصلة خمسة DMZ. ثالثاً، في SAP يُمنع جمع صلاحية إنشاء المورد مع صلاحية الدفع الآلي تطبيقاً لفصل المهام.";
+      if (window.QuinqueAudio && window.QuinqueAudio.speak) {
+        window.QuinqueAudio.speak(txt, "ar-SA", 0.96);
+        return;
+      }
       if (!("speechSynthesis" in window)) return toast("الصوت غير متاح في هذا المتصفح.", "warn");
       window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance("زبدة أسبوعك الجامعي في مَدار: أولاً، الضابط التعويضي يحمي محطات الكهرباء عند تأجيل ترقيع SCADA. ثانياً، خادم PI Historian يُوضع في الطبقة ثلاثة فاصلة خمسة DMZ. ثالثاً، في SAP يُمنع جمع صلاحية إنشاء المورد مع صلاحية الدفع الآلي تطبيقاً لفصل المهام.");
+      const u = new SpeechSynthesisUtterance(txt);
       u.lang = "ar-SA"; u.rate = 0.96;
       window.speechSynthesis.speak(u);
       toast("🚗 تم تشغيل زبدة الأسبوع الصوتية!", "ok");

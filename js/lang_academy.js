@@ -162,7 +162,7 @@
 
   function speak(langCode, text) {
     try {
-      if (window.QuinqueAudio && window.QuinqueAudio.speak) { window.QuinqueAudio.speak(text, langCode, { rate: 0.95 }); return; }
+      if (window.QuinqueAudio && window.QuinqueAudio.speak) { window.QuinqueAudio.speak(text, langCode, 0.95); return; }
       if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text); u.lang = langCode; u.rate = 0.95;

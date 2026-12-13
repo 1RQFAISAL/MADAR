@@ -334,6 +334,11 @@
       const ch = (c.chapters || [])[activeChapIdx];
       if (!ch) return;
       const txt = `${ch.titleAr}. ${(ch.zobda || []).join(" ")}`;
+      if (window.QuinqueAudio && window.QuinqueAudio.speak) {
+        window.QuinqueAudio.speak(txt, "ar-SA", 0.96);
+        toast("🔊 بدأ الدكتور بشرح الفصل بصوت الاستوديو (Gradium Phonon 40M)!", "ok");
+        return;
+      }
       if (window.speechSynthesis) {
         try {
           window.speechSynthesis.cancel();
