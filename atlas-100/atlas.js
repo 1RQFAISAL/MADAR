@@ -1,4 +1,4 @@
-/* MADAR 100-World Interactive Language Atlas — Full Visual Mechanics, Weather & Local Audio Engine */
+/* MADAR 100-World Atlas — Museum-Grade Full-Bleed Painterly Editorial Stage & Reactive Scene Engine */
 (function (global) {
   "use strict";
 
@@ -7,28 +7,15 @@
   const STORE_DONE = "madar_atlas100_done";
 
   const LANG_META = {
-    en: { code: "EN", nameAr: "الإنجليزية", tag: "B1+ → C1 (الأساسي)", flag: "🇬🇧", bg: "assets/bg_uk.jpg", count: 20 },
-    de: { code: "DE", nameAr: "الألمانية", tag: "محفوظة · Goethe", flag: "🇩🇪", bg: "assets/bg_de.jpg", count: 16 },
-    fr: { code: "FR", nameAr: "الفرنسية", tag: "محفوظة · DELF", flag: "🇫🇷", bg: "assets/bg_fr.jpg", count: 16 },
-    it: { code: "IT", nameAr: "الإيطالية", tag: "محفوظة · CILS", flag: "🇮🇹", bg: "assets/bg_it.jpg", count: 16 },
-    ru: { code: "RU", nameAr: "الروسية", tag: "محفوظة · TORFL", flag: "🇷🇺", bg: "assets/bg_ru.jpg", count: 16 },
-    zh: { code: "ZH", nameAr: "الصينية", tag: "محفوظة · HSK", flag: "🇨🇳", bg: "assets/bg_zh.jpg", count: 16 }
+    en: { code: "EN", nameAr: "الإنجليزية", tag: "B1+ → C1 (الأساسي)", flag: "🇬🇧", bg: "assets/bg_uk.jpg", count: 20, coord: "NORTH ATLANTIC / 57° N", kicker: "BRITISH ISLES · C1 MASTERY" },
+    de: { code: "DE", nameAr: "الألمانية", tag: "محفوظة · Goethe", flag: "🇩🇪", bg: "assets/bg_de.jpg", count: 16, coord: "BAVARIAN ALPS / 47° N", kicker: "DEUTSCHLAND · PRÄZISION" },
+    fr: { code: "FR", nameAr: "الفرنسية", tag: "محفوظة · DELF", flag: "🇫🇷", bg: "assets/bg_fr.jpg", count: 16, coord: "SEINE · PARIS / 48° N", kicker: "FRANCE · SAVOIR-VIVRE" },
+    it: { code: "IT", nameAr: "الإيطالية", tag: "محفوظة · CILS", flag: "🇮🇹", bg: "assets/bg_it.jpg", count: 16, coord: "TYRRHENIAN BAY / 40° N", kicker: "ITALIA · ARMONIA" },
+    ru: { code: "RU", nameAr: "الروسية", tag: "محفوظة · TORFL", flag: "🇷🇺", bg: "assets/bg_ru.jpg", count: 16, coord: "NEVA · ST. PETERSBURG / 59° N", kicker: "РОССИЯ · ЛИТЕРАТУРА" },
+    zh: { code: "ZH", nameAr: "الصينية", tag: "محفوظة · HSK", flag: "🇨🇳", bg: "assets/bg_zh.jpg", count: 16, coord: "LI RIVER · GUILIN / 25° N", kicker: "中文 · 诗意与智慧" }
   };
 
   const INTERESTS = ["الكل", "أدب وفكر", "مقاهي وطعام", "سفر ومدن", "دبلوماسية وأعمال", "موسيقى وفن", "مناخ وطبيعة", "حياة يومية", "قواعد ذكية"];
-
-  const MECH_NAMES = {
-    beam: "🔦 شعاع ضوئي دوّار",
-    counter: "🥐 عدّاد كمية وتهذيب حيّ",
-    builder: "🧩 لوحة تركيب وتجربة حية",
-    clock: "🕰️ ساعة زمنية تفاعلية",
-    tone: "〰️ موجة نبرة ونغمات صوتية",
-    distance: "🧭 مقياس القرب والمسافة الاجتماعية",
-    compass: "✳️ بوصلة اتجاهات ومعانٍ",
-    meter: "🌡️ مقياس شدّة ومناخ حيّ",
-    loom: "🧵 نول نسج التراكيب",
-    radio: "📻 موالف ترددات لغوية"
-  };
 
   const state = {
     lang: "all",
@@ -43,9 +30,9 @@
     ambOn: false
   };
 
-  // ==================== LOCAL AUDIO + WEB SPEECH ENGINE ====================
+  // ==================== LOCAL ACOUSTIC AUDIO + WEB SPEECH ENGINE ====================
   const audio = {
-    ctx: null, timer: null, noiseNodes: [],
+    ctx: null, timer: null,
     ensure() {
       if (!this.ctx) {
         const AC = global.AudioContext || global.webkitAudioContext;
@@ -54,23 +41,21 @@
       if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
       return this.ctx;
     },
-    chime(stepIdx, total) {
+    chime(stepIdx) {
       const ctx = this.ensure(); if (!ctx) return;
-      const base = [261.63, 329.63, 392.0, 523.25];
-      const freq = base[stepIdx % base.length] * (1 + (stepIdx / Math.max(1, total)) * 0.12);
+      const notes = [261.63, 329.63, 392.0, 493.88];
+      const freq = notes[stepIdx % notes.length];
       const now = ctx.currentTime;
       const osc = ctx.createOscillator(), g = ctx.createGain();
-      osc.type = "triangle"; osc.frequency.setValueAtTime(freq, now);
+      osc.type = "sine"; osc.frequency.setValueAtTime(freq, now);
       g.gain.setValueAtTime(0.0001, now);
-      g.gain.exponentialRampToValueAtTime(0.045, now + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+      g.gain.exponentialRampToValueAtTime(0.036, now + 0.025);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
       osc.connect(g); g.connect(ctx.destination);
-      osc.start(now); osc.stop(now + 0.45);
+      osc.start(now); osc.stop(now + 0.48);
     },
     stopAmb() {
       if (this.timer) { clearInterval(this.timer); this.timer = null; }
-      this.noiseNodes.forEach((n) => { try { n.stop && n.stop(); n.disconnect && n.disconnect(); } catch (_) {} });
-      this.noiseNodes = [];
       state.ambOn = false;
     },
     startAmb(lang) {
@@ -90,25 +75,23 @@
       const tick = () => {
         if (!state.ambOn || !this.ctx) return;
         const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator(), g = this.ctx.createGain();
-        osc.type = "sine"; osc.frequency.setValueAtTime(notes[i++ % notes.length], now);
+        const osc = this.ctx.createOscillator(), g = ctx.createGain();
+        osc.type = "triangle"; osc.frequency.setValueAtTime(notes[i++ % notes.length], now);
         g.gain.setValueAtTime(0.0001, now);
-        g.gain.exponentialRampToValueAtTime(0.038, now + 0.05);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 1.3);
+        g.gain.exponentialRampToValueAtTime(0.03, now + 0.06);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
         osc.connect(g); g.connect(this.ctx.destination);
-        osc.start(now); osc.stop(now + 1.35);
+        osc.start(now); osc.stop(now + 1.45);
       };
       tick();
-      this.timer = setInterval(tick, 780);
+      this.timer = setInterval(tick, 860);
     },
     speak(text, bcp, rate) {
-      this.chime(state.curStep, 4);
+      this.chime(state.curStep);
       if (!global.speechSynthesis || !text) return;
       global.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = bcp || "en-GB";
-      u.rate = rate || 0.9;
-      // Pick matching local voice if installed; browser still handles fallback cleanly
+      u.lang = bcp || "en-GB"; u.rate = rate || 0.9;
       const voices = global.speechSynthesis.getVoices ? global.speechSynthesis.getVoices() : [];
       const prefix = String(bcp || "en").slice(0, 2).toLowerCase();
       const match = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(prefix));
@@ -123,159 +106,244 @@
     renderStats();
   }
 
-  // ==================== CUSTOM MINI LANDMARK SVG FOR CARDS ====================
-  function cardLandmarkSVG(kind, accent) {
-    const map = {
-      lighthouse: `<path d="M180 116 L192 38 L208 38 L220 116 Z" fill="rgba(255,255,255,0.22)"/><polygon points="200,44 300,12 300,76" fill="${accent}" opacity="0.28"/><circle cx="200" cy="44" r="6" fill="${accent}"/>`,
-      spires: `<path d="M40 116 L55 48 L70 116 M110 116 L130 28 L150 116 M185 116 L205 56 L225 116" stroke="rgba(255,255,255,0.35)" stroke-width="2" fill="rgba(255,255,255,0.12)"/><circle cx="130" cy="24" r="4" fill="${accent}"/>`,
-      bridge: `<path d="M0 95 Q75 45 150 95 Q225 45 300 95 L300 116 L0 116 Z" fill="rgba(255,255,255,0.16)"/><line x1="0" y1="68" x2="300" y2="68" stroke="${accent}" stroke-width="2" opacity="0.6"/>`,
-      castle: `<path d="M70 116 V60 H90 V42 H110 V60 H135 V32 L150 18 L165 32 V60 H195 V46 H215 V116 Z" fill="rgba(255,255,255,0.18)" stroke="${accent}" stroke-width="1.2"/>`,
-      bakery: `<circle cx="150" cy="70" r="36" fill="none" stroke="${accent}" stroke-width="2" stroke-dasharray="5 5"/><path d="M112 82 Q150 42 188 82 Q150 96 112 82 Z" fill="${accent}" opacity="0.45"/>`,
-      duomo: `<path d="M95 116 V76 Q150 18 205 76 V116 Z" fill="rgba(255,255,255,0.18)" stroke="${accent}" stroke-width="1.5"/><circle cx="150" cy="26" r="5" fill="${accent}"/>`,
-      palace: `<rect x="45" y="58" width="210" height="58" fill="rgba(255,255,255,0.15)"/><path d="M115 58 Q150 22 185 58" fill="${accent}" opacity="0.45"/>`,
-      pavilion: `<path d="M75 64 Q150 32 225 64 L210 72 H90 Z M95 72 V116 M205 72 V116" stroke="${accent}" stroke-width="2" fill="rgba(255,255,255,0.14)"/>`,
-      train: `<rect x="40" y="58" width="220" height="36" rx="12" fill="rgba(255,255,255,0.18)" stroke="${accent}" stroke-width="1.5"/><line x1="0" y1="102" x2="300" y2="102" stroke="${accent}" stroke-width="2"/>`,
-      cafe: `<path d="M115 56 H185 V88 Q185 104 150 104 Q115 104 115 88 Z" fill="rgba(255,255,255,0.2)" stroke="${accent}" stroke-width="1.5"/><path d="M135 42 Q140 30 135 20 M160 42 Q165 30 160 20" stroke="${accent}" stroke-width="2" fill="none"/>`,
-      opera: `<path d="M40 116 Q150 10 260 116" fill="none" stroke="${accent}" stroke-width="2.5"/><path d="M75 116 Q150 40 225 116" fill="rgba(255,255,255,0.14)"/>`,
-      mountain: `<polygon points="20,116 105,36 190,116" fill="rgba(255,255,255,0.14)"/><polygon points="115,116 205,24 295,116" fill="rgba(255,255,255,0.22)"/><circle cx="240" cy="34" r="10" fill="${accent}" opacity="0.65"/>`,
-      bookshop: `<rect x="70" y="42" width="160" height="68" rx="6" fill="rgba(255,255,255,0.15)" stroke="${accent}" stroke-width="1.5"/><line x1="150" y1="42" x2="150" y2="110" stroke="${accent}" stroke-width="2"/>`,
-      tea: `<ellipse cx="150" cy="84" rx="46" ry="20" fill="rgba(255,255,255,0.18)" stroke="${accent}" stroke-width="1.5"/><circle cx="150" cy="84" r="24" fill="none" stroke="${accent}" stroke-dasharray="4 4"/>`,
-      ship: `<path d="M70 86 H230 L212 108 H88 Z" fill="rgba(255,255,255,0.2)"/><polygon points="150,24 150,82 208,82" fill="${accent}" opacity="0.45"/>`,
-      metro: `<circle cx="150" cy="60" r="34" fill="none" stroke="${accent}" stroke-width="5"/><rect x="102" y="52" width="96" height="16" rx="4" fill="rgba(255,255,255,0.85)"/>`
-    };
-    return `<svg class="w-card-svg" viewBox="0 0 300 116" preserveAspectRatio="xMidYMid slice">${map[kind] || map.spires}</svg>`;
-  }
+  // ==================== FULL-BLEED PAINTERLY EDITORIAL SCENE GENERATOR (Image 1 Quality!) ====================
+  // Zero birds (respecting user preference). Rich faceted cliffs, sunset horizons, water shimmer, sweeping beams, moving trains, warm lanterns!
+  function buildFullSceneSVG(w, pct, uid) {
+    const p0 = w.palette[0], p1 = w.palette[1], acc = w.palette[2];
+    const warmMid = w.lang === "it" ? "#e58c5a" : w.lang === "fr" ? "#df856b" : w.lang === "ru" ? "#c96f73" : w.lang === "zh" ? "#8bb89c" : w.lang === "de" ? "#6d98a6" : "#d97d68";
+    const sunY = 470 - pct * 55;
+    const beamAngle = -14 + pct * 22;
+    const beamOp = (0.16 + pct * 0.34).toFixed(2);
+    const gid = "g" + uid;
 
-  // ==================== 10 DISTINCT PHYSICAL INTERACTIVE INSTRUMENTS ====================
-  function renderToyVisual(w, stepIdx) {
-    const n = w.states.length;
-    const pct = n > 1 ? stepIdx / (n - 1) : 0.5;
-    const acc = w.palette[2];
-    const lbl = w.states[stepIdx].label;
+    // Horizon water reflection shimmer lines
+    let waterLines = "";
+    for (let i = 0; i < 16; i++) {
+      const y = 505 + i * 20;
+      const wLen = 90 + ((i * 47 + w.id * 19) % 190);
+      const x = 410 + ((i * 63 + w.id * 29) % 240);
+      waterLines += `<line x1="${x}" y1="${y}" x2="${x + wLen}" y2="${y}" stroke="${acc}" stroke-width="${i < 5 ? 2.4 : 1.4}" opacity="${(0.32 - i * 0.015).toFixed(2)}" stroke-linecap="round"/>`;
+    }
 
-    if (w.mechanic === "beam") {
-      const ang = -36 + pct * 72;
-      return `
-        <svg viewBox="0 0 520 200" style="width:100%;height:100%;background:linear-gradient(180deg,${w.palette[0]},${w.palette[1]});">
-          <g transform="translate(115,92) rotate(${ang})">
-            <polygon points="0,0 380,-62 380,62" fill="${acc}" opacity="${0.18 + pct * 0.38}"/>
+    // Specific architectural painterly foreground on the LEFT 55% (so right 45% breathes cleanly!)
+    let sceneFg = "";
+    if (w.landmark === "lighthouse") {
+      sceneFg = `
+        <!-- Sweeping Luminous Lighthouse Beam -->
+        <g transform="translate(316,225) rotate(${beamAngle})">
+          <polygon points="0,0 1080,-155 1080,145" fill="url(#${gid}beam)" opacity="${beamOp}"/>
+        </g>
+        <!-- Faceted Angular Scottish Cliff (Exact Image 1 Editorial Style!) -->
+        <polygon points="0,255 120,335 280,352 405,450 475,585 570,820 0,820" fill="#172b3a"/>
+        <polygon points="0,255 120,335 280,352 335,435 190,415 0,340" fill="#3a5248"/>
+        <polygon points="120,335 280,352 405,450 325,525 190,415" fill="#233b42"/>
+        <polygon points="0,340 190,415 325,525 460,820 0,820" fill="#0d1b2a"/>
+        <polygon points="325,525 405,450 475,585 570,820 420,820" fill="#132638"/>
+        <polygon points="0,470 155,540 245,820 0,820" fill="#08121f"/>
+        <!-- Keeper's Cottage -->
+        <polygon points="185,375 235,338 288,375" fill="#703538"/>
+        <rect x="194" y="375" width="84" height="58" fill="#592e33"/>
+        <rect x="218" y="392" width="18" height="22" fill="${acc}" opacity="0.9"/>
+        <rect x="246" y="392" width="16" height="22" fill="${acc}" opacity="0.65"/>
+        <!-- Red & White Striped Lighthouse Tower -->
+        <polygon points="292,438 302,248 330,248 340,438" fill="#efe6d5"/>
+        <polygon points="298,325 300,285 332,285 334,325" fill="#b83b3b"/>
+        <polygon points="294,405 296,365 336,365 338,405" fill="#b83b3b"/>
+        <!-- Lantern Room -->
+        <rect x="296" y="238" width="40" height="10" fill="#182736"/>
+        <rect x="303" y="210" width="26" height="28" fill="${acc}"/>
+        <polygon points="297,210 316,188 335,210" fill="#2b3a4a"/>
+        <circle cx="316" cy="224" r="32" fill="${acc}" opacity="0.32"/>
+      `;
+    } else if (w.landmark === "train") {
+      const tx = 140 + pct * 220;
+      sceneFg = `
+        <!-- Bavarian Snowy Peaks -->
+        <polygon points="0,485 160,210 340,485" fill="#253b52"/>
+        <polygon points="160,210 218,308 175,295 140,320 112,292" fill="#eef4fa" opacity="0.9"/>
+        <polygon points="220,485 430,175 640,485" fill="#1c3147"/>
+        <polygon points="430,175 498,285 450,268 410,300 375,270" fill="#f5f8fc" opacity="0.92"/>
+        <!-- Arched Stone Viaduct Bridge -->
+        <path d="M0,475 H760 V515 H0 Z" fill="#c7bba8"/>
+        <path d="M40,515 V690 H90 V565 Q135,525 180,565 V690 H230 V565 Q275,525 320,565 V690 H370 V565 Q415,525 460,565 V690 H510 V565 Q555,525 600,565 V690 H650 V515 Z" fill="#a89a86"/>
+        <!-- Moving Crimson Alpine Train -->
+        <g transform="translate(${tx}, 438)">
+          <rect x="0" y="0" width="96" height="34" rx="7" fill="#c93b3b"/>
+          <rect x="104" y="0" width="92" height="34" rx="7" fill="#c93b3b"/>
+          <rect x="10" y="7" width="18" height="13" rx="2" fill="${acc}"/>
+          <rect x="36" y="7" width="18" height="13" rx="2" fill="${acc}"/>
+          <rect x="62" y="7" width="18" height="13" rx="2" fill="${acc}"/>
+          <rect x="114" y="7" width="18" height="13" rx="2" fill="${acc}"/>
+          <rect x="140" y="7" width="18" height="13" rx="2" fill="${acc}"/>
+          <rect x="166" y="7" width="18" height="13" rx="2" fill="${acc}"/>
+        </g>
+        <!-- Faceted Pine Foreground -->
+        <polygon points="0,560 220,645 360,820 0,820" fill="#0f231e"/>
+        <polygon points="60,640 105,480 150,640" fill="#17382e"/>
+        <polygon points="145,670 185,525 225,670" fill="#1d4538"/>
+      `;
+    } else if (w.landmark === "bakery" || w.landmark === "cafe") {
+      const items = Math.round(1 + pct * 2);
+      sceneFg = `
+        <!-- Distant Parisian Eiffel Silhouette & Haussmann Rooftops -->
+        <path d="M510,490 L534,300 L542,300 L566,490 M522,430 H554 M528,370 H548" stroke="${acc}" stroke-width="3" fill="none" opacity="0.55"/>
+        <rect x="0" y="395" width="440" height="105" fill="#2c2430" opacity="0.72"/>
+        <!-- Warm Balcony & Bistro Table -->
+        <rect x="0" y="540" width="660" height="280" fill="#181218" opacity="0.88"/>
+        <ellipse cx="290" cy="605" rx="195" ry="52" fill="#3a2c29" stroke="${acc}" stroke-width="2.5"/>
+        <!-- Fresh Golden Croissants Multiplying with Slider! -->
+        ${Array.from({ length: items }, (_, k) => `
+          <g transform="translate(${175 + k * 78}, 562)">
+            <path d="M0,26 Q32,-6 64,26 Q32,42 0,26 Z" fill="#e5a64b" stroke="#b87624" stroke-width="2"/>
+            <path d="M18,16 Q32,8 46,16" stroke="#f7d48b" stroke-width="2.5" fill="none"/>
           </g>
-          <path d="M98 198 L108 92 L122 92 L132 198 Z" fill="#e2e8f0" opacity="0.88"/>
-          <circle cx="115" cy="92" r="11" fill="${acc}"/>
-          <path d="M0 172 Q130 154 260 172 T520 172 V200 H0 Z" fill="rgba(0,0,0,0.45)"/>
-          <text x="490" y="34" text-anchor="end" fill="${acc}" font-size="14" font-weight="700">${lbl}</text>
-        </svg>`;
+        `).join("")}
+        <!-- Steaming Ceramic Espresso / Café Cup -->
+        <path d="M395,556 H452 V594 Q452,612 423,612 Q395,612 395,594 Z" fill="#f5ede0"/>
+        <path d="M412,542 Q418,524 412,506 M432,542 Q438,520 432,498" stroke="${acc}" stroke-width="2.5" fill="none" opacity="${(0.45 + pct * 0.45).toFixed(2)}"/>
+      `;
+    } else if (w.landmark === "duomo") {
+      sceneFg = `
+        <!-- Tuscan Cypress Hills -->
+        <polygon points="0,495 190,395 430,495" fill="#3d4d32"/>
+        <polygon points="240,495 470,415 690,495" fill="#2d3b27"/>
+        <!-- Florence Duomo Terracotta Dome & Campanile -->
+        <rect x="145" y="340" width="52" height="165" fill="#e8dcc8"/>
+        <rect x="155" y="355" width="32" height="14" fill="#3b4c3d"/>
+        <path d="M210,495 V365 Q325,215 440,365 V495 Z" fill="#c75c3a"/>
+        <path d="M210,365 Q325,215 440,365" fill="none" stroke="#f4e6d0" stroke-width="3"/>
+        <rect x="307" y="218" width="36" height="44" fill="#f5ebd9"/>
+        <circle cx="325" cy="208" r="10" fill="${acc}"/>
+        <!-- Ponte Vecchio Stone Arches -->
+        <path d="M0,505 H680 V548 H0 Z" fill="#d9c6a5"/>
+        <path d="M35,548 Q125,495 215,548 M245,548 Q335,495 425,548 M455,548 Q545,495 635,548" stroke="#8c583a" stroke-width="10" fill="none"/>
+        <!-- Cypress Trees Foreground -->
+        <ellipse cx="75" cy="540" rx="22" ry="125" fill="#1a3022"/>
+        <ellipse cx="122" cy="585" rx="18" ry="100" fill="#23402d"/>
+      `;
+    } else if (w.landmark === "palace" || w.landmark === "opera") {
+      sceneFg = `
+        <!-- St. Petersburg Golden Cathedral Dome & Winter Palace -->
+        <rect x="65" y="385" width="510" height="120" fill="#2a3b4f"/>
+        <rect x="180" y="315" width="210" height="75" fill="#344a63"/>
+        <path d="M215,315 Q285,185 355,315 Z" fill="${acc}"/>
+        <circle cx="285" cy="195" r="9" fill="#fff5d6"/>
+        ${Array.from({ length: 11 }, (_, k) => `<rect x="${92 + k * 42}" y="412" width="16" height="36" rx="8" fill="${acc}" opacity="${(0.35 + pct * 0.55).toFixed(2)}"/>`).join("")}
+        <!-- Neva River Embankment & Glowing Wrought-Iron Streetlamp -->
+        <rect x="0" y="595" width="620" height="225" fill="#0d1826" opacity="0.9"/>
+        <rect x="132" y="255" width="12" height="390" fill="#141e2b"/>
+        <circle cx="138" cy="242" r="24" fill="${acc}" opacity="${(0.45 + pct * 0.5).toFixed(2)}"/>
+        <circle cx="138" cy="242" r="68" fill="${acc}" opacity="${(0.12 + pct * 0.22).toFixed(2)}"/>
+      `;
+    } else if (w.landmark === "pavilion" || w.landmark === "tea") {
+      const boatX = 180 + pct * 220;
+      sceneFg = `
+        <!-- Layered Misty Guilin Karst Peaks -->
+        <path d="M-20,510 Q75,185 170,510 Z" fill="#2c5246" opacity="0.72"/>
+        <path d="M120,510 Q240,120 355,510 Z" fill="#1e3d34" opacity="0.88"/>
+        <path d="M290,510 Q425,195 545,510 Z" fill="#284d42" opacity="0.76"/>
+        <!-- Classical Chinese Wooden Pavilion -->
+        <path d="M115,435 Q210,382 305,435 L285,448 H135 Z" fill="#182b25" stroke="${acc}" stroke-width="2.5"/>
+        <rect x="152" y="448" width="12" height="62" fill="#3a2820"/>
+        <rect x="256" y="448" width="12" height="62" fill="#3a2820"/>
+        <circle cx="210" cy="468" r="14" fill="${acc}" opacity="${(0.55 + pct * 0.4).toFixed(2)}"/>
+        <!-- Gliding Wooden Raft on Mirror Lake -->
+        <g transform="translate(${boatX}, 610)">
+          <path d="M0,16 H128 L112,28 H14 Z" fill="#3b2b20"/>
+          <circle cx="72" cy="-2" r="10" fill="${acc}" opacity="0.85"/>
+        </g>
+        <!-- Bamboo Silhouette Left Edge -->
+        <line x1="48" y1="0" x2="62" y2="820" stroke="#0d1f19" stroke-width="11"/>
+        <line x1="88" y1="0" x2="78" y2="820" stroke="#153027" stroke-width="7"/>
+      `;
+    } else {
+      // Oxford Spires / Bridges / Bookshops / Castles / Metro (Faceted Editorial Architecture)
+      sceneFg = `
+        <g transform="translate(260,210) rotate(${beamAngle * 0.6})">
+          <polygon points="0,0 920,-130 920,130" fill="url(#${gid}beam)" opacity="${(0.1 + pct * 0.22).toFixed(2)}"/>
+        </g>
+        <polygon points="0,485 110,340 230,485" fill="#1a2c3b"/>
+        <polygon points="160,485 265,190 370,485" fill="#1d3242"/>
+        <polygon points="315,485 450,275 585,485" fill="#152635"/>
+        <circle cx="265" cy="186" r="10" fill="${acc}"/>
+        ${Array.from({ length: 6 }, (_, k) => `<rect x="${210 + k * 28}" y="355" width="14" height="32" rx="7" fill="${acc}" opacity="${(0.35 + pct * 0.55).toFixed(2)}"/>`).join("")}
+        <polygon points="0,485 680,485 520,820 0,820" fill="#0b1724" opacity="0.88"/>
+      `;
     }
-    if (w.mechanic === "counter") {
-      const count = stepIdx + 1;
-      const icons = w.lang === "fr" ? "🥐" : w.lang === "de" ? "🥨" : w.lang === "zh" ? "🍵" : w.lang === "ru" ? "🫖" : "☕";
-      return `
-        <div style="width:100%;height:100%;background:linear-gradient(135deg,${w.palette[0]},${w.palette[1]});display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;">
-          <div style="display:flex;gap:14px;font-size:44px;filter:drop-shadow(0 8px 16px rgba(0,0,0,0.45));">
-            ${Array.from({ length: count }, () => `<span>${icons}</span>`).join("")}
-          </div>
-          <div style="padding:5px 16px;border-radius:999px;background:rgba(0,0,0,0.4);border:1px solid ${acc};color:${acc};font-size:13px;font-weight:800;">${lbl}</div>
-        </div>`;
-    }
-    if (w.mechanic === "builder") {
-      const chips = w.states.map((s, i) => `
-        <div onclick="ATLAS.setStep(${i})" style="padding:10px 14px;border-radius:14px;cursor:pointer;border:1.5px solid ${i === stepIdx ? acc : "rgba(255,255,255,0.2)"};background:${i === stepIdx ? "rgba(255,255,255,0.18)" : "rgba(0,0,0,0.28)"};transform:${i === stepIdx ? "scale(1.07)" : "scale(0.96)"};transition:0.25s;font-size:13.5px;font-weight:700;color:#fff;">
-          ${s.label}
-        </div>`).join("");
-      return `<div style="width:100%;height:100%;background:radial-gradient(circle,${w.palette[1]},${w.palette[0]});display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;padding:18px;">${chips}</div>`;
-    }
-    if (w.mechanic === "clock") {
-      const handDeg = -60 + pct * 210;
-      return `
-        <svg viewBox="0 0 420 200" style="width:100%;height:100%;background:linear-gradient(135deg,${w.palette[0]},${w.palette[1]});">
-          <circle cx="210" cy="100" r="72" fill="rgba(0,0,0,0.35)" stroke="${acc}" stroke-width="3"/>
-          <circle cx="210" cy="100" r="58" fill="none" stroke="rgba(255,255,255,0.2)" stroke-dasharray="3 9"/>
-          <g transform="translate(210,100) rotate(${handDeg})">
-            <line x1="0" y1="8" x2="0" y2="-52" stroke="${acc}" stroke-width="4" stroke-linecap="round"/>
-          </g>
-          <circle cx="210" cy="100" r="6" fill="#fff"/>
-          <text x="210" y="190" text-anchor="middle" fill="${acc}" font-size="13" font-weight="700">${lbl}</text>
-        </svg>`;
-    }
-    if (w.mechanic === "tone") {
-      const paths = [
-        "M60 65 L460 65",
-        "M60 140 Q240 120 460 52",
-        "M60 85 Q240 165 460 68",
-        "M60 48 Q260 95 460 152"
-      ];
-      return `
-        <svg viewBox="0 0 520 200" style="width:100%;height:100%;background:linear-gradient(135deg,${w.palette[0]},${w.palette[1]});">
-          <line x1="50" y1="100" x2="470" y2="100" stroke="rgba(255,255,255,0.14)" stroke-dasharray="6 6"/>
-          <path d="${paths[stepIdx % paths.length]}" fill="none" stroke="${acc}" stroke-width="6" stroke-linecap="round"/>
-          <text x="260" y="34" text-anchor="middle" fill="${acc}" font-size="14" font-weight="700">〰️ ${lbl}</text>
-        </svg>`;
-    }
-    if (w.mechanic === "distance") {
-      const gap = 145 - pct * 95;
-      return `
-        <svg viewBox="0 0 520 200" style="width:100%;height:100%;background:linear-gradient(135deg,${w.palette[0]},${w.palette[1]});">
-          <line x1="${260 - gap}" y1="105" x2="${260 + gap}" y2="105" stroke="${acc}" stroke-width="3" stroke-dasharray="6 6"/>
-          <circle cx="${260 - gap}" cy="105" r="24" fill="${acc}" opacity="0.9"/>
-          <circle cx="${260 + gap}" cy="105" r="24" fill="rgba(255,255,255,0.85)"/>
-          <text x="260" y="42" text-anchor="middle" fill="${acc}" font-size="14" font-weight="700">${lbl}</text>
-        </svg>`;
-    }
-    if (w.mechanic === "compass") {
-      const deg = stepIdx * (360 / n);
-      return `
-        <svg viewBox="0 0 420 200" style="width:100%;height:100%;background:radial-gradient(circle,${w.palette[1]},${w.palette[0]});">
-          <circle cx="210" cy="100" r="70" fill="rgba(0,0,0,0.3)" stroke="${acc}" stroke-width="2.5"/>
-          <g transform="translate(210,100) rotate(${deg})">
-            <polygon points="0,-58 10,0 0,14 -10,0" fill="${acc}"/>
-            <polygon points="0,58 8,0 -8,0" fill="rgba(255,255,255,0.45)"/>
-          </g>
-          <text x="210" y="190" text-anchor="middle" fill="${acc}" font-size="13" font-weight="700">${lbl}</text>
-        </svg>`;
-    }
-    if (w.mechanic === "meter") {
-      const barW = 90 + pct * 310;
-      return `
-        <svg viewBox="0 0 520 200" style="width:100%;height:100%;background:linear-gradient(135deg,${w.palette[0]},${w.palette[1]});">
-          <rect x="60" y="88" width="400" height="28" rx="14" fill="rgba(0,0,0,0.4)" stroke="rgba(255,255,255,0.2)"/>
-          <rect x="60" y="88" width="${barW}" height="28" rx="14" fill="${acc}"/>
-          <text x="260" y="64" text-anchor="middle" fill="#fff" font-size="15" font-weight="800">${lbl}</text>
-        </svg>`;
-    }
-    if (w.mechanic === "radio") {
-      const needleX = 75 + pct * 370;
-      return `
-        <svg viewBox="0 0 520 200" style="width:100%;height:100%;background:linear-gradient(135deg,${w.palette[0]},${w.palette[1]});">
-          <rect x="55" y="62" width="410" height="76" rx="16" fill="rgba(0,0,0,0.42)" stroke="${acc}" stroke-width="2"/>
-          ${Array.from({ length: 19 }, (_, k) => `<line x1="${75 + k * 20.5}" y1="84" x2="${75 + k * 20.5}" y2="${k % 3 === 0 ? 114 : 102}" stroke="rgba(255,255,255,0.35)" stroke-width="2"/>`).join("")}
-          <line x1="${needleX}" y1="66" x2="${needleX}" y2="134" stroke="${acc}" stroke-width="4"/>
-          <circle cx="${needleX}" cy="100" r="7" fill="${acc}"/>
-          <text x="260" y="42" text-anchor="middle" fill="${acc}" font-size="14" font-weight="700">📻 ${lbl}</text>
-        </svg>`;
-    }
-    // loom
+
     return `
-      <svg viewBox="0 0 520 200" style="width:100%;height:100%;background:linear-gradient(135deg,${w.palette[0]},${w.palette[1]});">
-        ${[0,1,2].map((r) => `<path d="M30 ${55 + r * 42} Q260 ${30 + (r === stepIdx ? 55 : 0)} 490 ${55 + r * 42}" fill="none" stroke="${r === stepIdx ? acc : "rgba(255,255,255,0.22)"}" stroke-width="${r === stepIdx ? 5 : 2}"/>`).join("")}
-        <text x="260" y="182" text-anchor="middle" fill="${acc}" font-size="14" font-weight="700">🧵 ${lbl}</text>
+      <svg viewBox="0 0 1440 820" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="${gid}sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${p0}"/>
+            <stop offset="52%" stop-color="${p1}"/>
+            <stop offset="82%" stop-color="${warmMid}"/>
+            <stop offset="100%" stop-color="${p0}"/>
+          </linearGradient>
+          <linearGradient id="${gid}beam" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="${acc}" stop-opacity="0.95"/>
+            <stop offset="65%" stop-color="${acc}" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="${acc}" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="${gid}water" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${p1}"/>
+            <stop offset="100%" stop-color="${p0}"/>
+          </linearGradient>
+        </defs>
+        <!-- Layered Painterly Sky -->
+        <rect width="1440" height="820" fill="url(#${gid}sky)"/>
+        <!-- Soft Cloud Strata -->
+        <path d="M0,185 Q180,155 360,182 T740,165 L740,210 Q420,215 0,218 Z" fill="rgba(255,255,255,0.12)"/>
+        <!-- Glowing Horizon Sun / Moon Disc -->
+        <circle cx="520" cy="${sunY}" r="74" fill="${acc}" opacity="${(0.45 + pct * 0.35).toFixed(2)}"/>
+        <circle cx="520" cy="${sunY}" r="128" fill="${acc}" opacity="0.14"/>
+        <!-- Distant Layered Horizon Hills -->
+        <polygon points="220,492 405,405 565,455 720,390 920,492" fill="${p1}" opacity="0.82"/>
+        <!-- Shimmering Horizon Water -->
+        <rect x="0" y="490" width="1440" height="330" fill="url(#${gid}water)"/>
+        ${waterLines}
+        <!-- Bespoke Architectural Landmark Foreground -->
+        ${sceneFg}
       </svg>`;
   }
 
-  // ==================== RENDER ATLAS COVER STATS, PORTALS & GALLERY ====================
+  // ==================== AUTOMATIC GOLDEN ITALIC DIFF HIGHLIGHTER (The fog *might lift* by dawn.) ====================
+  function formatEditorialSentence(w, stepIdx) {
+    const cur = w.states[stepIdx].phrase;
+    if (w.lang === "zh") {
+      // Highlight the first 2-4 Chinese characters or parenthetical pinyin
+      return cur.replace(/([\u4e00-\u9fff]{2,4})/, "<em>$1</em>");
+    }
+    const others = w.states.filter((_, i) => i !== stepIdx).map((s) => s.phrase.toLowerCase());
+    const words = cur.split(" ");
+    // Highlight up to 2-3 distinctive words that change across states (or top vocab word!)
+    const vocabWords = w.vocab.map((v) => v[0].toLowerCase());
+    let highlighted = 0;
+    return words.map((tok, idx) => {
+      const clean = tok.toLowerCase().replace(/[^a-zа-яёäöüßéèêàùç'-]/gi, "");
+      const inVocab = vocabWords.some((vw) => clean && vw.includes(clean) && clean.length >= 3);
+      const uniqueHere = clean.length >= 3 && others.every((o) => !o.includes(clean));
+      if ((inVocab || (uniqueHere && idx > 0)) && highlighted < 3) {
+        highlighted++;
+        return `<em>${tok}</em>`;
+      }
+      return tok;
+    }).join(" ");
+  }
+
+  // ==================== GALLERY RENDERING ====================
   function renderStats() {
     document.getElementById("atlasStats").innerHTML = `
-      <span class="stat-chip">🌍 إجمالي العوالم: ${WORLDS.length} عالم فريد</span>
-      <span class="stat-chip">🇬🇧 EN (C1): 20 · 🇩🇪 DE: 16 · 🇫🇷 FR: 16 · 🇮🇹 IT: 16 · 🇷🇺 RU: 16 · 🇨🇳 ZH: 16</span>
-      <span class="stat-chip">❤️ المفضّلة: ${state.favs.size}</span>
-      <span class="stat-chip">✓ المنجزة: ${state.done.size} / ${WORLDS.length}</span>
+      <span>🌍 ${WORLDS.length} عالماً تفاعلياً (20 EN + 5×16)</span>
+      <span>♡ المفضّلة: ${state.favs.size}</span>
+      <span>✓ المنجزة: ${state.done.size} / ${WORLDS.length}</span>
     `;
   }
 
   function renderPortals() {
-    const host = document.getElementById("langPortals");
-    host.innerHTML = Object.entries(LANG_META).map(([k, m]) => `
+    document.getElementById("langPortals").innerHTML = Object.entries(LANG_META).map(([k, m]) => `
       <article class="lang-portal ${state.lang === k ? "active" : ""}" style="background-image:url('${m.bg}');" onclick="ATLAS.setLang('${k}')">
-        <div class="lp-count">${m.flag} ${m.count} عالماً تفاعلياً</div>
+        <div class="lp-count">${m.flag} ${m.count} عالماً</div>
         <div class="lp-name">${m.nameAr}</div>
         <div class="lp-tag">${m.tag}</div>
       </article>
@@ -284,7 +352,7 @@
 
   function renderInterests() {
     document.getElementById("interestPills").innerHTML =
-      `<button class="f-pill ${state.lang === "all" ? "active" : ""}" onclick="ATLAS.setLang('all')">🌍 كل اللغات (100)</button>` +
+      `<button class="f-pill ${state.lang === "all" ? "active" : ""}" onclick="ATLAS.setLang('all')">الكل (100)</button>` +
       INTERESTS.map((it) => `<button class="f-pill ${state.interest === it ? "active" : ""}" onclick="ATLAS.setInterest('${it}')">${it}</button>`).join("");
   }
 
@@ -306,29 +374,30 @@
     const list = getFiltered();
     const grid = document.getElementById("worldsGrid");
     if (!list.length) {
-      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:48px;color:var(--muted);">لا توجد عوالم مطابقة لهذا البحث — جرّب مسح الفلتر أو البحث بمدينة أخرى.</div>`;
+      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:56px;color:var(--ink-soft);">لا توجد عوالم مطابقة لهذا البحث — جرّب كلمة أو مدينة أخرى.</div>`;
       return;
     }
     grid.innerHTML = list.map((w) => {
       const lm = LANG_META[w.lang];
-      const isFav = state.favs.has(w.id);
-      const isDone = state.done.has(w.id);
+      const isFav = state.favs.has(w.id), isDone = state.done.has(w.id);
       return `
         <article class="w-card" onclick="ATLAS.openWorld(${w.id})">
-          <div class="w-card-art" style="background:linear-gradient(135deg,${w.palette[0]},${w.palette[1]});">
-            ${cardLandmarkSVG(w.landmark, w.palette[2])}
-            <span class="w-num">#${w.id} · ${lm.flag} ${lm.code}</span>
-            <div class="w-card-actions" onclick="event.stopPropagation()">
-              <button class="w-icon-btn ${isFav ? "on" : ""}" title="مفضلة" onclick="ATLAS.toggleFav(${w.id})">${isFav ? "❤️" : "🤍"}</button>
-              <button class="w-icon-btn ${isDone ? "done" : ""}" title="منجز" onclick="ATLAS.toggleDone(${w.id})">${isDone ? "✓" : "○"}</button>
+          <div class="w-card-art">
+            ${buildFullSceneSVG(w, 0.5, "c" + w.id)}
+            <div class="w-card-top">
+              <span class="w-num">#${w.id} · ${lm.flag} ${lm.code}</span>
+              <div class="w-mini-btns" onclick="event.stopPropagation()">
+                <button class="w-mini-btn ${isFav ? "fav" : ""}" onclick="ATLAS.toggleFav(${w.id})">${isFav ? "♥" : "♡"}</button>
+                <button class="w-mini-btn ${isDone ? "done" : ""}" onclick="ATLAS.toggleDone(${w.id})">${isDone ? "✓" : "○"}</button>
+              </div>
             </div>
           </div>
           <div class="w-card-body">
-            <div class="w-city" style="color:${w.palette[2]};">${w.city}</div>
+            <div class="w-city">${w.city}</div>
             <h3 class="w-title">${w.titleAr}</h3>
-            <div class="w-tags">
-              <span class="w-tag">${w.interest}</span>
-              <span class="w-tag">${MECH_NAMES[w.mechanic]}</span>
+            <div class="w-foot">
+              <span>${w.interest}</span>
+              <span style="color:#8c6326;font-weight:700;">ادخل المشهد ←</span>
             </div>
           </div>
         </article>
@@ -336,78 +405,115 @@
     }).join("");
   }
 
-  // ==================== FULLSCREEN INTERACTIVE WORLD STAGE ====================
+  // ==================== FULLSCREEN ZERO-BOX EDITORIAL STAGE ====================
   function openWorld(id) {
-    const w = WORLDS.find((x) => x.id === id);
-    if (!w) return;
+    const w = WORLDS.find((x) => x.id === id); if (!w) return;
     state.curWorld = w;
     state.curStep = 0;
+    closeDrawer();
+
     const ov = document.getElementById("stageOverlay");
-    ov.style.setProperty("--world-accent", w.palette[2]);
-    document.getElementById("stageBgPhoto").style.backgroundImage = `url('${LANG_META[w.lang].bg}')`;
-    document.getElementById("stageBgGrad").style.background = `linear-gradient(145deg, ${w.palette[0]}e8, ${w.palette[1]}d9)`;
-    document.getElementById("stBadge").textContent = `#${w.id} / 100 · ${LANG_META[w.lang].flag} ${LANG_META[w.lang].nameAr}`;
-    document.getElementById("stTitle").textContent = w.titleAr;
-    document.getElementById("stCity").textContent = "📍 " + w.city;
-    document.getElementById("stMechLabel").textContent = MECH_NAMES[w.mechanic];
+    ov.style.setProperty("--stage-bg", w.palette[0]);
+    ov.style.setProperty("--stage-accent", w.palette[2]);
+
+    const lm = LANG_META[w.lang];
+    document.getElementById("stCoord").textContent = `✦ ${lm.coord} · #${w.id}`;
+    document.getElementById("stKicker").textContent = `${lm.kicker} · ${w.city.split("·")[0].trim()}`;
+    document.getElementById("stHeadline").textContent = w.titleAr.split("—")[0].trim();
     document.getElementById("stPrompt").textContent = w.prompt;
-    document.getElementById("dkStory").textContent = w.story;
-    document.getElementById("dkTradition").textContent = w.tradition;
-    document.getElementById("dkVocab").innerHTML = w.vocab.map((v) => `
-      <button class="vocab-chip" onclick="ATLAS.speakText('${esc(v[0])}','${w.bcp}')">
-        <strong>${v[0]}</strong> <span style="opacity:0.7;font-size:11px;">(${v[2]})</span><br/>
-        <span style="color:var(--world-accent);font-size:12px;">${v[1]} 🔊</span>
-      </button>
-    `).join("");
-    document.getElementById("dkSocQ").textContent = w.socratic.q;
-    document.getElementById("dkSocA").textContent = "✨ " + w.socratic.a;
-    document.getElementById("dkSocA").style.display = "none";
-    document.getElementById("dkSocBtn").style.display = "inline-block";
+
+    const range = document.getElementById("stRange");
+    range.max = String(w.states.length - 1);
+    range.value = "0";
 
     ov.classList.add("open");
     document.body.style.overflow = "hidden";
-    syncStageMeta();
+    syncMeta();
     renderStageStep();
-  }
-
-  function syncStageMeta() {
-    const w = state.curWorld; if (!w) return;
-    const f = state.favs.has(w.id), d = state.done.has(w.id);
-    const fb = document.getElementById("stFavBtn");
-    fb.textContent = f ? "❤️ في المفضلة" : "🤍 حفظ في المفضلة";
-    fb.classList.toggle("active", f);
-    const db = document.getElementById("stDoneBtn");
-    db.textContent = d ? "✓ مُنجز" : "☐ تحديد كمنجز";
-    db.classList.toggle("active", d);
-    const ab = document.getElementById("stAmbBtn");
-    ab.textContent = state.ambOn ? "⏹ إيقاف موسيقى البلد" : "🎵 أجواء وموسيقى البلد";
-    ab.classList.toggle("active", state.ambOn);
   }
 
   function renderStageStep() {
     const w = state.curWorld; if (!w) return;
+    const n = w.states.length;
+    const pct = n > 1 ? state.curStep / (n - 1) : 0.5;
     const st = w.states[state.curStep];
-    document.getElementById("toyVisual").innerHTML = renderToyVisual(w, state.curStep);
-    document.getElementById("toySliderHost").innerHTML = `
-      <input class="range-slider" type="range" min="0" max="${w.states.length - 1}" step="1" value="${state.curStep}" oninput="ATLAS.setStep(parseInt(this.value,10))" />
-    `;
-    document.getElementById("toyControls").innerHTML = w.states.map((s, i) => `
-      <button class="toy-btn ${i === state.curStep ? "active" : ""}" onclick="ATLAS.setStep(${i})">${s.label}</button>
+
+    // Live Reactive Full-Bleed Painterly Scene!
+    document.getElementById("stageArtLayer").innerHTML = buildFullSceneSVG(w, pct, "st" + w.id + "_" + state.curStep);
+
+    // Editorial Serif Sentence with Golden Italic Morph!
+    document.getElementById("stSentence").innerHTML = formatEditorialSentence(w, state.curStep);
+    document.getElementById("stArTrans").textContent = st.ar;
+    document.getElementById("stNote").textContent = "✦ " + st.note;
+
+    // Hairline Slider + Interactive Ticks
+    document.getElementById("stRange").value = String(state.curStep);
+    document.getElementById("stTicks").innerHTML = w.states.map((s, i) => `
+      <button class="hairline-tick ${i === state.curStep ? "active" : ""}" onclick="ATLAS.setStep(${i})">${s.label}</button>
     `).join("");
-    document.getElementById("lpStateBadge").textContent = st.label;
-    document.getElementById("lpForeign").textContent = st.phrase;
-    document.getElementById("lpAr").textContent = st.ar;
-    document.getElementById("lpNote").textContent = "💡 " + st.note;
   }
 
   function setStep(i) {
     if (!state.curWorld) return;
     state.curStep = Math.max(0, Math.min(state.curWorld.states.length - 1, i));
-    audio.chime(state.curStep, state.curWorld.states.length);
+    audio.chime(state.curStep);
     renderStageStep();
   }
 
+  function syncMeta() {
+    const w = state.curWorld; if (!w) return;
+    const f = state.favs.has(w.id), d = state.done.has(w.id);
+    const fb = document.getElementById("stFavBtn");
+    fb.textContent = f ? "♥ مفضّل" : "♡"; fb.classList.toggle("active", f);
+    const db = document.getElementById("stDoneBtn");
+    db.textContent = d ? "✓ منجز" : "○"; db.classList.toggle("active", d);
+    const ab = document.getElementById("stAmbBtn");
+    ab.textContent = state.ambOn ? "⏹ إيقاف الأجواء" : "🎵 أجواء البلد"; ab.classList.toggle("active", state.ambOn);
+  }
+
+  function openDrawer(mode) {
+    const w = state.curWorld; if (!w) return;
+    const box = document.getElementById("drawerContent");
+    const title = document.getElementById("drawerTitle");
+    if (mode === "vocab") {
+      title.textContent = "文A المفردات المترجمة · " + w.city;
+      box.innerHTML = `
+        <p style="font-size:13px;color:rgba(240,244,248,0.72);margin-bottom:14px;">اضغط على أي مفردة للاستماع لنطقها المباشر:</p>
+        ${w.vocab.map((v) => `
+          <div class="ed-vocab-item" onclick="ATLAS.speakText('${esc(v[0])}','${w.bcp}')">
+            <div>
+              <strong style="font-size:17px;color:#fff;direction:ltr;display:inline-block;">${v[0]}</strong>
+              <div style="font-size:13.5px;color:var(--stage-accent,#f2c97d);margin-top:2px;">${v[1]}</div>
+            </div>
+            <span style="font-size:11.5px;color:rgba(255,255,255,0.65);">${v[2]} 🔊</span>
+          </div>
+        `).join("")}
+      `;
+    } else {
+      title.textContent = "📖 دفتر المكان · " + w.city;
+      box.innerHTML = `
+        <div class="ed-drawer-section">
+          <div class="ed-drawer-label">📖 حكاية المكان</div>
+          <p style="font-size:14px;line-height:1.8;color:rgba(245,248,252,0.9);">${w.story}</p>
+        </div>
+        <div class="ed-drawer-section" style="padding-top:16px;border-top:1px solid rgba(255,255,255,0.12);">
+          <div class="ed-drawer-label">⚖️ تقليد محلي أم ذوق شخصي؟</div>
+          <p style="font-size:14px;line-height:1.8;color:rgba(255,245,220,0.92);">${w.tradition}</p>
+        </div>
+        <div class="ed-drawer-section" style="padding-top:16px;border-top:1px solid rgba(255,255,255,0.12);">
+          <div class="ed-drawer-label">🧠 سؤال المعلّم السقراطي</div>
+          <p style="font-size:14px;line-height:1.75;margin-bottom:12px;">${w.socratic.q}</p>
+          <button class="gold-cta" style="padding:8px 18px;font-size:13px;" onclick="this.style.display='none';document.getElementById('drSocAns').style.display='block';">اكشف الإجابة</button>
+          <p id="drSocAns" style="display:none;font-size:13.5px;line-height:1.75;color:var(--stage-accent,#f2c97d);">✦ ${w.socratic.a}</p>
+        </div>
+      `;
+    }
+    document.getElementById("edDrawer").classList.add("open");
+  }
+  function closeDrawer() { document.getElementById("edDrawer").classList.remove("open"); }
+
   function closeWorld() {
+    closeDrawer();
     document.getElementById("stageOverlay").classList.remove("open");
     document.body.style.overflow = "";
     audio.stopAmb();
@@ -419,42 +525,40 @@
   function stepWorld(delta) {
     if (!state.curWorld) return;
     const idx = WORLDS.findIndex((w) => w.id === state.curWorld.id);
-    const next = WORLDS[(idx + delta + WORLDS.length) % WORLDS.length];
-    openWorld(next.id);
+    openWorld(WORLDS[(idx + delta + WORLDS.length) % WORLDS.length].id);
   }
 
-  // ==================== LIVING STAGE WEATHER CANVAS ====================
+  // ==================== SUBTLE LIVING ATMOSPHERE CANVAS ====================
   const wc = document.getElementById("stageWeather"), wctx = wc.getContext("2d");
   let wParts = [];
   function resizeW() {
     wc.width = window.innerWidth; wc.height = window.innerHeight;
-    wParts = Array.from({ length: 65 }, () => ({
+    wParts = Array.from({ length: 58 }, () => ({
       x: Math.random() * wc.width, y: Math.random() * wc.height,
-      r: Math.random() * 2.6 + 0.8, vx: Math.random() * 0.6 - 0.3, vy: Math.random() * 1.3 + 0.4
+      r: Math.random() * 2.2 + 0.7, vx: Math.random() * 0.45 - 0.22, vy: Math.random() * 1.1 + 0.35
     }));
   }
   window.addEventListener("resize", resizeW); resizeW();
   function animW() {
     wctx.clearRect(0, 0, wc.width, wc.height);
     if (state.curWorld) {
-      const k = state.curWorld.weather;
-      const acc = state.curWorld.palette[2];
+      const k = state.curWorld.weather, acc = state.curWorld.palette[2];
       wParts.forEach((p) => {
         if (k === "rain") {
-          p.y += p.vy * 6; p.x -= 0.7;
+          p.y += p.vy * 6.2; p.x -= 0.7;
           if (p.y > wc.height) { p.y = -12; p.x = Math.random() * wc.width; }
-          wctx.strokeStyle = "rgba(255,255,255,0.28)"; wctx.lineWidth = 1.2;
-          wctx.beginPath(); wctx.moveTo(p.x, p.y); wctx.lineTo(p.x - 2, p.y + 14); wctx.stroke();
+          wctx.strokeStyle = "rgba(255,255,255,0.22)"; wctx.lineWidth = 1.1;
+          wctx.beginPath(); wctx.moveTo(p.x, p.y); wctx.lineTo(p.x - 1.5, p.y + 13); wctx.stroke();
         } else if (k === "snow" || k === "stars" || k === "fog") {
-          p.y += k === "snow" ? p.vy * 0.9 : 0.15; p.x += p.vx;
+          p.y += k === "snow" ? p.vy * 0.85 : 0.14; p.x += p.vx;
           if (p.y > wc.height) { p.y = -5; p.x = Math.random() * wc.width; }
-          wctx.fillStyle = k === "fog" ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.58)";
-          wctx.beginPath(); wctx.arc(p.x, p.y, k === "fog" ? p.r * 6 : p.r, 0, Math.PI * 2); wctx.fill();
+          wctx.fillStyle = k === "fog" ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.52)";
+          wctx.beginPath(); wctx.arc(p.x, p.y, k === "fog" ? p.r * 9 : p.r, 0, Math.PI * 2); wctx.fill();
         } else {
-          p.y -= p.vy * 0.45; p.x += p.vx;
+          p.y -= p.vy * 0.35; p.x += p.vx;
           if (p.y < -10) { p.y = wc.height + 10; p.x = Math.random() * wc.width; }
-          wctx.fillStyle = acc; wctx.globalAlpha = 0.35;
-          wctx.beginPath(); wctx.arc(p.x, p.y, p.r * 1.4, 0, Math.PI * 2); wctx.fill();
+          wctx.fillStyle = acc; wctx.globalAlpha = 0.25;
+          wctx.beginPath(); wctx.arc(p.x, p.y, p.r * 1.2, 0, Math.PI * 2); wctx.fill();
           wctx.globalAlpha = 1;
         }
       });
@@ -465,8 +569,10 @@
 
   document.addEventListener("keydown", (e) => {
     if (!state.curWorld) return;
-    if (e.key === "Escape") closeWorld();
-    else if (e.key === "ArrowLeft") stepWorld(1);
+    if (e.key === "Escape") {
+      if (document.getElementById("edDrawer").classList.contains("open")) closeDrawer();
+      else closeWorld();
+    } else if (e.key === "ArrowLeft") stepWorld(1);
     else if (e.key === "ArrowRight") stepWorld(-1);
   });
 
@@ -481,13 +587,12 @@
     openRandom: () => { const list = getFiltered(); if (list.length) openWorld(list[Math.floor(Math.random() * list.length)].id); },
     toggleFav: (id) => { state.favs.has(id) ? state.favs.delete(id) : state.favs.add(id); saveSets(); renderGrid(); },
     toggleDone: (id) => { state.done.has(id) ? state.done.delete(id) : state.done.add(id); saveSets(); renderGrid(); },
-    toggleCurFav: () => { if (!state.curWorld) return; state.favs.has(state.curWorld.id) ? state.favs.delete(state.curWorld.id) : state.favs.add(state.curWorld.id); saveSets(); syncStageMeta(); },
-    toggleCurDone: () => { if (!state.curWorld) return; state.done.has(state.curWorld.id) ? state.done.delete(state.curWorld.id) : state.done.add(state.curWorld.id); saveSets(); syncStageMeta(); },
-    toggleStageAmb: () => { if (!state.curWorld) return; state.ambOn ? audio.stopAmb() : audio.startAmb(state.curWorld.lang); syncStageMeta(); },
-    openWorld, closeWorld, stepWorld, setStep,
+    toggleCurFav: () => { if (!state.curWorld) return; state.favs.has(state.curWorld.id) ? state.favs.delete(state.curWorld.id) : state.favs.add(state.curWorld.id); saveSets(); syncMeta(); },
+    toggleCurDone: () => { if (!state.curWorld) return; state.done.has(state.curWorld.id) ? state.done.delete(state.curWorld.id) : state.done.add(state.curWorld.id); saveSets(); syncMeta(); },
+    toggleStageAmb: () => { if (!state.curWorld) return; state.ambOn ? audio.stopAmb() : audio.startAmb(state.curWorld.lang); syncMeta(); },
+    openWorld, closeWorld, stepWorld, setStep, openDrawer, closeDrawer,
     speakCurrent: (rate) => { if (!state.curWorld) return; audio.speak(state.curWorld.states[state.curStep].phrase, state.curWorld.bcp, rate); },
-    speakText: (t, bcp) => audio.speak(t, bcp, 0.9),
-    revealSoc: () => { document.getElementById("dkSocA").style.display = "block"; document.getElementById("dkSocBtn").style.display = "none"; }
+    speakText: (t, bcp) => audio.speak(t, bcp, 0.9)
   };
 
   renderStats(); renderPortals(); renderInterests(); renderGrid();

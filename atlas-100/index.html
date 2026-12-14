@@ -3,145 +3,122 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>أطلس مَدار · 100 عالم لغوي تفاعلي (20 EN + 5×16)</title>
+  <title>أطلس مَدار · 100 عالم لغوي تفاعلي</title>
   <link rel="icon" type="image/png" href="../assets/madar_logo_sun.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="atlas.css?v=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700;800&family=Inter:wght@500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400;1,6..72,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="atlas.css?v=2" />
 </head>
 <body>
-  <!-- 6-SLICE PANORAMIC ATLAS COVER -->
+  <!-- LUMINOUS EDITORIAL STORYBOOK COVER -->
   <header class="atlas-cover">
-    <div class="cover-mosaic">
-      <div class="cover-slice" style="background-image:url('assets/bg_uk.jpg')"></div>
-      <div class="cover-slice" style="background-image:url('assets/bg_de.jpg')"></div>
-      <div class="cover-slice" style="background-image:url('assets/bg_fr.jpg')"></div>
-      <div class="cover-slice" style="background-image:url('assets/bg_it.jpg')"></div>
-      <div class="cover-slice" style="background-image:url('assets/bg_ru.jpg')"></div>
-      <div class="cover-slice" style="background-image:url('assets/bg_zh.jpg')"></div>
-    </div>
-    <div class="cover-inner">
-      <div class="cover-top-row">
-        <span class="atlas-badge">🧭 أطلس مَدار التفاعلي · 100 عالم مختلف 100%</span>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <a class="f-pill" href="../madar-v2/?v=2">✨ مَدار 2.0</a>
-          <a class="f-pill" href="../index.html">↩ موقعك الأصلي (محفوظ)</a>
+    <div class="cover-art-left"></div>
+    <div class="cover-content">
+      <div class="cover-text-col">
+        <div class="cover-kicker">✦ MADAR INTERACTIVE LANGUAGE ATLAS · 100 WORLDS</div>
+        <h1 class="cover-title">أطلس مَدار للـ 100 عالم</h1>
+        <p class="cover-sub">
+          مئة مشهد فني تفاعلي يتغيّر فيها معنى الكلام مع الحركة — <strong>20 عالماً للإنجليزية (C1)</strong> و<strong>16 عالماً لكل لغة من اللغات الخمس</strong>. بلا صناديق مزدحمة ولا قوالب مكررة: مشهد كامل، جملة حية، مؤشّر واحد، وصوت محلي يرافقك.
+        </p>
+        <div class="cover-actions">
+          <button class="ed-btn primary" onclick="ATLAS.openWorld(1)">✦ ابدأ من #1 منارة الاحتمال</button>
+          <button class="ed-btn" onclick="ATLAS.openRandom()">🎲 عالم عشوائي</button>
+          <a class="ed-btn" href="../index.html">↩ مَدار الأصلي</a>
         </div>
+        <div class="cover-meta" id="atlasStats"></div>
       </div>
-      <h1 class="cover-title">100 عالم لغوي تفاعلي — حيث يتغيّر معنى الكلام مع الحركة</h1>
-      <p class="cover-sub">
-        <strong>20 عالماً للإنجليزية (B1+ → C1)</strong> و<strong>16 عالماً لكل لغة من الخمس المحفوظة</strong> (الألمانية، الفرنسية، الإيطالية، الروسية، الصينية). كل عالم يجمع مدينة حقيقية، أداة تفاعلية ملموسة تغيّر الجملة مع حركتك، حكاية قصيرة، تمييز <strong>«تقليد محلي أم ذوق شخصي؟»</strong>، مفردات مترجمة، صوتاً محلياً مضموناً، ومعلّماً سقراطياً — بدون لمس موقعك الأصلي.
-      </p>
-      <div class="stats-strip" id="atlasStats"></div>
     </div>
   </header>
 
   <main class="atlas-main">
-    <!-- 6 ILLUSTRATED LANGUAGE ENTRY PORTALS -->
+    <!-- 6 ILLUSTRATED LANGUAGE PORTALS -->
     <section class="lang-portals" id="langPortals"></section>
 
-    <!-- SEARCH & FILTERS (By City, Word, Design #, Language, Interest, Favorites, Completed) -->
-    <section class="filter-bar">
+    <!-- QUIET EDITORIAL SEARCH & FILTER RAIL -->
+    <section class="filter-rail">
       <div class="filter-row">
-        <input class="search-input" id="searchInput" placeholder="🔍 ابحث بالمدينة (اسكتلندا، باريس، نابولي...) أو بالكلمة أو برقم التصميم (#1 إلى #100)..." oninput="ATLAS.setQuery(this.value)" />
-        <button class="f-pill" id="favFilterBtn" onclick="ATLAS.toggleFavFilter()">❤️ المفضّلة فقط</button>
-        <button class="f-pill" id="doneFilterBtn" onclick="ATLAS.toggleDoneFilter()">✓ المنجزة فقط</button>
-        <button class="f-pill" onclick="ATLAS.openRandom()">🎲 عالم عشوائي</button>
+        <input class="ed-search" id="searchInput" placeholder="ابحث بالمدينة (اسكتلندا، باريس، نابولي، بطرسبرغ...) أو بالكلمة أو برقم العالم (#1–#100)" oninput="ATLAS.setQuery(this.value)" />
+        <button class="f-pill" id="favFilterBtn" onclick="ATLAS.toggleFavFilter()">♡ المفضّلة</button>
+        <button class="f-pill" id="doneFilterBtn" onclick="ATLAS.toggleDoneFilter()">✓ المنجزة</button>
       </div>
       <div class="filter-row" id="interestPills"></div>
     </section>
 
-    <!-- 100 WORLDS GRID -->
+    <!-- 100 PAINTERLY EDITORIAL GALLERY CARDS -->
     <section class="worlds-grid" id="worldsGrid"></section>
   </main>
 
-  <!-- FULLSCREEN INTERACTIVE WORLD STAGE -->
+  <!-- FULLSCREEN ZERO-BOX PAINTERLY EDITORIAL STAGE (Image 1 Masterpiece Layout!) -->
   <div class="stage-overlay" id="stageOverlay">
-    <div class="stage-bg-photo" id="stageBgPhoto"></div>
-    <div class="stage-bg-grad" id="stageBgGrad"></div>
+    <!-- Full-Bleed Reactive Painterly SVG Artwork -->
+    <div class="stage-art-layer" id="stageArtLayer"></div>
+    <!-- Living Weather Particles -->
     <canvas id="stageWeather"></canvas>
+    <!-- Seamless Negative-Space Atmospheric Blend -->
+    <div class="stage-blend"></div>
 
-    <div class="stage-top">
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-        <button class="f-pill" onclick="ATLAS.closeWorld()">↩ العودة للأطلس (100)</button>
-        <span class="atlas-badge" id="stBadge"></span>
-        <strong id="stTitle" style="font-size:15.5px;"></strong>
-      </div>
-      <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
-        <button class="f-pill" id="stAmbBtn" onclick="ATLAS.toggleStageAmb()">🎵 أجواء وصوت البلد</button>
-        <button class="f-pill" id="stFavBtn" onclick="ATLAS.toggleCurFav()">🤍 حفظ في المفضلة</button>
-        <button class="f-pill" id="stDoneBtn" onclick="ATLAS.toggleCurDone()">☐ تحديد كمنجز</button>
-        <button class="f-pill" onclick="ATLAS.stepWorld(-1)">السابق</button>
-        <button class="f-pill active" onclick="ATLAS.stepWorld(1)">العالم التالي ←</button>
+    <!-- Top-Left Celestial Coordinates -->
+    <div class="stage-coord" id="stCoord">✦ NORTH ATLANTIC / 57° N</div>
+
+    <!-- Top-Right Quiet Minimal Navigation -->
+    <div class="stage-nav-min">
+      <button class="ghost-link" id="stAmbBtn" onclick="ATLAS.toggleStageAmb()">🎵 أجواء البلد</button>
+      <button class="ghost-link" id="stFavBtn" onclick="ATLAS.toggleCurFav()">♡</button>
+      <button class="ghost-link" id="stDoneBtn" onclick="ATLAS.toggleCurDone()">○</button>
+      <button class="ghost-link" onclick="ATLAS.stepWorld(-1)" title="السابق">→</button>
+      <button class="ghost-link" onclick="ATLAS.stepWorld(1)" title="التالي">←</button>
+      <button class="ghost-link" onclick="ATLAS.closeWorld()">✕ الأطلس</button>
+    </div>
+
+    <!-- RIGHT-SIDE OPEN EDITORIAL CONTENT (ZERO BOXES!) -->
+    <div class="editorial-stage">
+      <div class="editorial-col">
+        <div class="ed-kicker" id="stKicker">HEBRIDES · SHIPPING FORECAST</div>
+        <h2 class="ed-headline" id="stHeadline">منارة الاحتمال</h2>
+        <p class="ed-prompt" id="stPrompt"></p>
+
+        <div class="ed-sentence" id="stSentence"></div>
+        <div class="ed-ar-trans" id="stArTrans"></div>
+
+        <!-- ONE Razor-Thin Hairline Interactive Control -->
+        <div class="hairline-control">
+          <input class="hairline-range" id="stRange" type="range" min="0" max="2" step="1" value="0" oninput="ATLAS.setStep(parseInt(this.value,10))" />
+          <div class="hairline-ticks" id="stTicks"></div>
+          <div class="hairline-hint" id="stHint">حرّك المؤشّر لترى كيف يتبدّل المعنى والمشهد معاً</div>
+        </div>
+
+        <div class="ed-divider"></div>
+
+        <!-- Clean Action Row: ONE Gold Pill CTA + Quiet Inline Links -->
+        <div class="ed-actions">
+          <button class="gold-cta" onclick="ATLAS.speakCurrent(0.9)">▶ سماع العبارة</button>
+          <button class="ghost-link" onclick="ATLAS.speakCurrent(0.65)">🐢 بطيء</button>
+          <button class="ghost-link" onclick="ATLAS.openDrawer('vocab')">文A المفردات</button>
+          <button class="ghost-link" onclick="ATLAS.openDrawer('notebook')">📖 دفتر المكان</button>
+        </div>
+
+        <div class="ed-subtle-note" id="stNote"></div>
       </div>
     </div>
 
-    <div class="stage-grid">
-      <!-- LEFT: UNIQUE INTERACTIVE PHYSICAL INSTRUMENT + LIVE MORPHING PHRASE -->
-      <section class="toy-panel">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span class="dock-kicker" id="stCity"></span>
-          <span style="font-size:11.5px;color:var(--muted);" id="stMechLabel"></span>
-        </div>
-        <p id="stPrompt" style="font-size:14px;color:rgba(245,248,252,0.88);margin-top:4px;line-height:1.6;"></p>
-
-        <!-- Dynamic Custom SVG Interactive Instrument Stage -->
-        <div class="toy-visual" id="toyVisual"></div>
-
-        <!-- Tactile Slider + Direct Buttons -->
-        <div id="toySliderHost"></div>
-        <div class="toy-controls" id="toyControls"></div>
-
-        <!-- Live Meaning-Changing Phrase Box -->
-        <div class="live-phrase-box">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;">
-            <span class="atlas-badge" id="lpStateBadge"></span>
-            <div style="display:flex;gap:6px;">
-              <button class="f-pill active" onclick="ATLAS.speakCurrent(0.9)">🔊 استمع للعبارة</button>
-              <button class="f-pill" onclick="ATLAS.speakCurrent(0.65)">🐢 بطيء 0.65×</button>
-            </div>
-          </div>
-          <div class="lp-foreign" id="lpForeign"></div>
-          <div class="lp-ar" id="lpAr"></div>
-          <div class="lp-note" id="lpNote"></div>
-        </div>
-      </section>
-
-      <!-- RIGHT: CONSISTENT LEARNING DOCK (Always in the exact same calm place!) -->
-      <aside class="learn-dock">
-        <div class="dock-card">
-          <div class="dock-kicker">📖 حكاية المكان</div>
-          <p id="dkStory" style="font-size:13.5px;line-height:1.75;color:rgba(242,246,250,0.9);"></p>
-        </div>
-
-        <div class="dock-card" style="border-color:rgba(232,194,114,0.38);">
-          <div class="dock-kicker">⚖️ تقليد محلي أم ذوق شخصي؟</div>
-          <p id="dkTradition" style="font-size:13.5px;line-height:1.72;color:rgba(255,248,230,0.94);"></p>
-        </div>
-
-        <div class="dock-card">
-          <div class="dock-kicker">🌐 المفردات والمترجم الفوري (اضغط أي كلمة للاستماع)</div>
-          <div class="vocab-row" id="dkVocab"></div>
-        </div>
-
-        <div class="dock-card">
-          <div class="dock-kicker">🧠 سؤال المعلّم السقراطي لهذا العالم</div>
-          <p id="dkSocQ" style="font-size:13.5px;line-height:1.65;margin-bottom:10px;"></p>
-          <button class="f-pill" id="dkSocBtn" onclick="ATLAS.revealSoc()">👁️ اكشف التحليل السقراطي</button>
-          <p id="dkSocA" style="display:none;margin-top:10px;font-size:13px;line-height:1.68;color:var(--world-accent,var(--gold));padding-top:10px;border-top:1px solid rgba(255,255,255,0.12);"></p>
-        </div>
-      </aside>
-    </div>
+    <!-- ON-DEMAND SLIDE-OUT EDITORIAL DRAWER (Zero Clutter Until Clicked!) -->
+    <aside class="ed-drawer" id="edDrawer">
+      <div class="ed-drawer-head">
+        <strong id="drawerTitle" style="font-size:16px;color:var(--stage-accent,#f2c97d);">دفتر المكان</strong>
+        <button class="ghost-link" onclick="ATLAS.closeDrawer()">✕ إغلاق</button>
+      </div>
+      <div id="drawerContent"></div>
+    </aside>
   </div>
 
-  <!-- 100 HANDCRAFTED WORLDS (20 EN + 5×16 = 100) -->
-  <script src="data_en_20.js?v=1"></script>
-  <script src="data_de_16.js?v=1"></script>
-  <script src="data_fr_16.js?v=1"></script>
-  <script src="data_it_16.js?v=1"></script>
-  <script src="data_ru_16.js?v=1"></script>
-  <script src="data_zh_16.js?v=1"></script>
-  <script src="atlas.js?v=1"></script>
+  <!-- ALL 100 HANDCRAFTED WORLDS -->
+  <script src="data_en_20.js?v=2"></script>
+  <script src="data_de_16.js?v=2"></script>
+  <script src="data_fr_16.js?v=2"></script>
+  <script src="data_it_16.js?v=2"></script>
+  <script src="data_ru_16.js?v=2"></script>
+  <script src="data_zh_16.js?v=2"></script>
+  <script src="atlas.js?v=2"></script>
 </body>
 </html>
