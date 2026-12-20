@@ -384,3 +384,23 @@ html[data-realm="eclipse"] .chat-bubble.user { color: #06101a; }
   .orbit-track, .passport-grid, .book-spread { grid-template-columns: 1fr; }
   .audio-capsule { right: 12px; bottom: 82px; }
 }
+
+@media (max-width: 600px) {
+  .calm-header { padding: 10px 12px; gap: 8px; }
+  .ch-brand { flex-wrap: wrap; gap: 6px; }
+  .ch-brand h1 { font-size: 22px; }
+  .ch-tag { border-right: none; padding-right: 0; font-size: 11px; }
+  .ch-actions { gap: 5px; }
+  .pill-btn { padding: 6px 10px; font-size: 11.5px; }
+  .scenic-hero { min-height: 170px; padding: 18px 16px; border-radius: 20px; }
+  .card { padding: 16px 14px; border-radius: 18px; }
+  .inner-card { padding: 12px 13px; }
+  .secrets-grid, .grid-auto { grid-template-columns: 1fr; }
+  .audio-capsule { left: 12px; right: 12px; bottom: 82px; max-width: none; justify-content: space-between; }
+  .audio-capsule.expanded { max-width: none; }
+  .book-spread { padding: 16px 14px; gap: 16px; }
+  .book-orig { font-size: 21px; padding-right: 0; border-right: none; border-bottom: 1px solid var(--border-ink); padding-bottom: 12px; }
+  .book-ar { font-size: 20px; }
+  .rail-btn { font-size: 9.5px; padding: 8px 2px; }
+  .card table, .inner-card table, .drawer-body table { display: block; width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
