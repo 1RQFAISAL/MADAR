@@ -1,41 +1,81 @@
-# Quinque Linguae — Complete Polyglot Learning Platform
+# مَدار (MADAR) — Personal University Platform
 
-A full-featured, offline-first 4-week (28-day) polyglot learning platform covering **German (A1)**, **Mandarin Chinese**, **Russian**, **French**, and **Italian**.
+منصة تعليمية شخصية متعددة اللغات والمسارات (Owner: **Faisal Rakan**)، مبنية لتعمل كـ **موقع ثابت متوافق مع GitHub Pages** (`.nojekyll`) مع خادم Python محلي اختياري لتوليد الصوتيات العصبية والربط مع واجهات الذكاء الاصطناعي المحلية.
 
-## Platform Modules
-1. **4-Week Progressive Curriculum (140 Sessions):** Aligned daily themes across Weeks 1–4 (Survival, City Life, Daily Routine, Opinions & Past/Future), each with grammar notes, examples, mini-dialogues, audio playback, and 4-question shuffled Mastery Checks.
-2. **Spaced Repetition Engine (`js/srs.js`):** Real SM-2 algorithm (`Again / Hard / Good / Easy`) with ease factor & interval scheduling, automatic enrollment from completed sessions & starred words, and a dedicated **SRS Review** queue.
-3. **4-Skill Practice Studio (inside every lesson):**
-   - **Study & Dialogue:** Vocab + examples + contextual mini-dialogues (`1.0x`, `0.7x`, `Play All`).
-   - **Flashcards:** Active Recall with instant SM-2 rating and keyboard shortcuts (`Space`, `←`, `→`).
-   - **Listening & Dictation:** Audio dictation with typing + scrambled Word Bank assembly and accuracy scoring.
-   - **Speaking Mic Studio (`js/audio.js`):** Live browser `SpeechRecognition` pronunciation evaluation with Levenshtein similarity scoring.
-4. **Scripts, Tones & Phonetics Lab (`data/scripts_and_roleplay.js`):**
-   - **Mandarin 4 Tones:** Visual SVG pitch contours, minimal pairs, and an interactive **Tone Ear Quiz**.
-   - **Russian Cyrillic Trainer:** Grouped into True Friends, False Friends, and Unique Letters with audio + **Speed-Read Quiz**.
-   - **European Phonetics:** Key German, French, and Italian pronunciation rules with audio samples.
-5. **Roleplay Tutor & Graded Stories:**
-   - **Interactive Offline Roleplay:** Branching real-world scenarios for all 5 languages (Berlin Café, Beijing Tea Shop, Moscow Metro, Paris Bakery, Rome Gelateria).
-   - **Graded Stories:** Progressive short stories with tap-to-reveal translations & full audio.
-   - **Live AI Tutor (BYOK):** Optional free-form conversation via Gemini API using your own locally stored API key.
-6. **Vocabulary Bank & Analytics Studio:**
-   - Searchable 4-week + custom phrase bank with Flashcard Drill.
-   - **12-Week Activity Heatmap**, per-language mastery bars, custom daily study plan presets (`15m / 50m / 75m`), browser reminder notifications, **Mini-CMS Custom Phrase Creator**, Parchment/Dark theme, **EN / عربي (RTL)** UI toggle, JSON Export/Import, and optional Supabase REST Cloud Sync.
+## اللغات والمسارات (7 Tracks)
+- **الإنجليزية (المسار الأساسي):** مرجعية EF SET **50/100 (B1)** بهدف طويل المدى **C1**، منظّمة في 5 مقررات (`ENG301–ENG305`). المرحلة الحالية: تجربة `ENG301` (القراءة والتفكير النقدي).
+- **6 لغات إضافية:** الألمانية، الفرنسية، الإيطالية، الروسية، الصينية (الماندارين)، والإسبانية (مسارات تأسيسية مع أدوات متخصصة).
 
-## Optional Supabase Table Schema (for Cloud Sync)
-```sql
-create table if not exists quinque_sync (
-  profile_id text primary key,
-  payload jsonb not null,
-  updated_at timestamptz default now()
-);
+## هيكل المشروع (Repository Structure)
+```text
+MADAR/
+├── index.html                    # الواجهة الرئيسية للمنصة
+├── styles.css                    # التنسيقات الرئيسية (242 KB — 19 نقطة توقف @media)
+├── curriculum.js                 # بيانات المنهج الأساسي
+├── sw.js                         # Service Worker للتشغيل دون اتصال (60 مساراً مخزناً)
+├── manifest.json                 # إعدادات تطبيق الويب التقدمي (PWA)
+├── icon.svg                      # الأيقونة المتجهة الرئيسية
+├── .nojekyll                     # تعطيل Jekyll لـ GitHub Pages
+├── studio_100_layouts.html       # استوديو تخطيطات الواجهة
+├── studio_100_taiz.html          # صفحة تجربة استوديو إضافية
+├── AGENTS.md                     # تعليمات العمل والنطاق وقواعد التعديل
+│
+├── js/                           # وحدات JavaScript الأساسية والتفاعلية (32 ملف JS)
+│   ├── app.js                    # منطق التطبيق الرئيسي
+│   ├── audio.js                  # محرك الصوت والنطق
+│   ├── srs.js                    # خوارزمية التكرار المتباعد (SM-2)
+│   ├── english_c1_academy.js     # أكاديمية الإنجليزية C1
+│   ├── madar_classic_reader.js   # قارئ الكلاسيكيات
+│   ├── madar_os_core.js          # نواة النظام
+│   └── ...
+│
+├── data/                         # قواعد البيانات والمقررات والمكتبات
+│   ├── classics/                 # 22 ملف JSON للكلاسيكيات (12 إنجليزية + 10 لخمس لغات)
+│   ├── university_pack.js        # حزمة المقررات الجامعية
+│   ├── english_c1_bank.js        # بنك محتوى الإنجليزية C1
+│   ├── madar_200_catalog.js      # كتالوج المحتوى (200 عنصر)
+│   ├── madar_600_directory.js    # دليل المحتوى (600 عنصر)
+│   └── ...
+│
+├── assets/                       # الأصول الثابتة (أيقونات، أغلفة، خطوط محلية)
+│   ├── apple-touch-icon.png
+│   ├── madar_logo_sun.png
+│   ├── madar_logo_eclipse.png
+│   ├── classics/                 # 24 صورة غلاف وبورتريه للكلاسيكيات
+│   └── fonts/                    # 25 ملف خط .woff2 + madar_fonts.css
+│
+├── madar-v2/                     # نسخة/تجربة واجهة v2 (HTML/CSS/JS + assets/)
+├── atlas-100/                    # تطبيق أطلس 100 (6 ملفات data_*.js + assets/)
+├── worlds/                       # العوالم التفاعلية (5 صفحات HTML + worlds_data.js + assets/)
+├── hf_space_voice/               # تجربة خدمة الصوت على Hugging Face Space
+├── audio/                        # ملفات الصوت الثابتة
+├── scripts/                      # سكربتات التثبيت والنشر المحلية
+├── server.py                     # خادم Python المحلي (للاستخدام المحلي فقط)
+├── madar_mobile_api.py           # واجهة API المحلية للجوال
+└── madar_os_api.py               # واجهة API المحلية لنظام مَدار
 ```
 
-## Running Locally (With HD Studio Human Neural Voices)
-Run the included local neural TTS server for broadcast-grade native voices (`Katja/Conrad`, `Xiaoxiao/Yunxi`, `Svetlana/Dmitry`, `Denise/Henri`, `Elsa/Diego`) with local MP3 disk caching:
-
+## التشغيل المحلي
+لتشغيل الموقع كصفحة ثابتة بدون خادم الصوت:
+```bash
+python3 -m http.server 8000
+```
+أو لتشغيل الخادم المحلي الكامل مع الصوتيات العصبية والكاش المحلي:
 ```bash
 .venv/bin/python server.py
 ```
+ثم افتح المتصفح على: `http://localhost:8000`
 
-Then visit `http://localhost:8000` (all audio buttons automatically upgrade to HD Neural MP3s).
+## النشر الثابت (GitHub Pages)
+- يجب الحفاظ على وجود ملف `.nojekyll` في الجذر.
+- أي ميزات تعتمد على `server.py` أو `madar_mobile_api.py` أو `madar_os_api.py` مخصصة للتشغيل المحلي فقط، وتبقى مفصولة عن النشر الثابت.
+- ملاحظة: تم الحفاظ على أسماء مجلدات `assets/` كما هي لتجنب كسر المسارات المرجعية في `sw.js` و`manifest.json` والصفحات الثابتة.
+
+## ملاحظات الفحص والتحديث (2026-12-20)
+- لا توجد روابط محلية مكسورة في ملفات HTML أو `sw.js` أو `manifest.json` أو `madar_fonts.css`.
+- تم توحيد مخطط ملفات `data/classics/*.json`: إضافة `"lang": "en"` إلى 12 كتاباً إنجليزياً، وإضافة حقل `wc` لـ 333 فصلاً عبر 10 كتب للغات الأخرى (الألمانية/الفرنسية/الإيطالية/الروسية/الصينية).
+- تم حذف ملف النسخة الاحتياطية المتروك `js/suite.js.bak`.
+- أبقينا على مسارات `assets/` المرجعية كما هي لحماية التوافق مع `sw.js` و`manifest.json` والنشر الثابت على GitHub Pages (مع توثيق وجود نسخ مطابقة بالبصمة MD5 بين `assets/apple-touch-icon.png` و`madar_logo_*.png`، وبين `madar-v2/assets/` و`atlas-100/assets/`).
+
+---
+© Faisal Rakan — مَدار (MADAR)
